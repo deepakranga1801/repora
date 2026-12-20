@@ -1,3 +1,5 @@
+![Repora: see how a codebase fits together, and what a change will touch. A star chart of Repora's own files and the links between them.](docs/banner.png)
+
 # Repora
 
 Repora scans a repository, works out its architecture and renders it as an interactive, fully offline **star chart**. The project sits at the centre, each domain owns a sector, and modules, files, functions and endpoints sit further out. It also builds the dependency graph and the execution flows (page → component → API → controller → service → repository → database), scores architecture health with evidence, and records scan history so you can compare any two scans.
