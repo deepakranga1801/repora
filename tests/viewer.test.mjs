@@ -25,7 +25,7 @@ const BROKEN = /undefined|\bnull\b|NaN|\[object/;
 test('viewer: the page carries the current version of every viewer script, in order', async () => {
   const html = generateHtml(await scanExample('react-ts-app')), dir = new URL('../src/templates/', import.meta.url);
   let at = 0;
-  for (const name of ['viewer.core.js', 'viewer.render.js', 'viewer.dial.js', 'viewer.inside.js', 'viewer.orbits.js', 'viewer.neural.js', 'viewer.columns.js', 'viewer.flows.js', 'viewer.links.js', 'viewer.learn.js', 'viewer.lists.js', 'viewer.health.js', 'viewer.changes.js', 'viewer.details.js', 'viewer.search.js', 'viewer.ui.js']) {
+  for (const name of ['viewer.core.js', 'viewer.render.js', 'viewer.dial.js', 'viewer.inside.js', 'viewer.orbits.js', 'viewer.neural.js', 'viewer.columns.js', 'viewer.flows.js', 'viewer.links.js', 'viewer.learn.js', 'viewer.lists.js', 'viewer.health.js', 'viewer.changes.js', 'viewer.details.js', 'viewer.code.js', 'viewer.search.js', 'viewer.ui.js']) {
     const found = html.indexOf(fs.readFileSync(new URL(name, dir), 'utf8'), at);
     assert.ok(found > 0, name);
     at = found;
@@ -1251,4 +1251,51 @@ test('viewer: Links of a big project opens on one part, pages through its list a
   p.choose(p.all('#view-controls select')[1], 'map'); p.wait(1000);
   button(p, 'Show everything').click(); p.wait(1000);
   assert.equal(drawn(p).length, 61, 'the map has all linked files');
+});
+
+test('viewer: the address keeps the place, and a copied link leads back to it', async () => {
+  const g = await scanExample('node-backend'), html = generateHtml(g);
+  const p = openPage(html), id = 'file:src/services/userService.js';
+  p.press('7');
+  assert.equal(p.globals.location.hash, '#view=health');
+  p.press('3');
+  p.press('k', { ctrlKey: true });
+  p.type('#palette-input', 'userService.js');
+  p.press('Enter', { on: p.$('#palette-input') });
+  p.wait(1000);
+  assert.equal(p.globals.location.hash, `#view=orbital&at=${encodeURIComponent(id)}`);
+  p.send(p.named('button', 'Copy link'), 'click');
+  const link = p.copied.at(-1);
+  assert.equal(link, `file:///scan.html#view=orbital&at=${encodeURIComponent(id)}`);
+
+  const q = openPage(html, { hash: link.slice(link.indexOf('#')) });
+  assert.equal(q.text('#insp-name'), 'userService.js');
+  assert.equal(q.globals.location.hash, p.globals.location.hash);
+
+  // a flow, and another link opened in the same page
+  const flow = g.flows.backend.at(-1);
+  q.globals.location.hash = `#view=flow&flow=${encodeURIComponent(flow.id)}`;
+  q.send(q.globals.window, 'hashchange');
+  q.wait(1000);
+  assert.equal(q.globals.location.hash, `#view=flow&flow=${encodeURIComponent(flow.id)}`);
+  assert.equal(q.$('.tab.active').getAttribute('data-view'), 'flow');
+  q.globals.location.hash = '#view=nonsense';
+  q.send(q.globals.window, 'hashchange');
+  assert.equal(q.$('.tab.active').getAttribute('data-view'), 'flow', 'an unknown view changes nothing');
+});
+
+test('viewer: a link names the project when the page holds several', async () => {
+  const a = await scanExample('node-backend'), b = await scanExample('fastapi-app');
+  const html = generateHtml([a, b]), p = openPage(html, { hash: `#view=health&project=${encodeURIComponent(b.project.name)}` });
+  assert.equal(p.$('#project-select').value, '1');
+  assert.match(p.globals.location.hash, /^#view=health&project=/);
+});
+
+test('viewer: files of the same name say which folder they are in', async () => {
+  const files = { 'package.json': '{"name":"names"}', 'index.js': "import './src/a/index.js';\nimport './src/b/index.js';\nimport './lib/b/index.js';\nimport './src/only.js';\n" };
+  for (const f of ['src/a/index.js', 'src/b/index.js', 'lib/b/index.js', 'src/only.js']) files[f] = 'export const x = 1;\n';
+  const p = openPage(generateHtml(await scan(files))), label = (id) => p.all('.node').find((n) => n.getAttribute('data-id') === `file:${id}`).querySelectorAll('text').map((t) => t.textContent);
+  p.press('1');
+  assert.deepEqual(['index.js', 'src/a/index.js', 'src/b/index.js', 'lib/b/index.js', 'src/only.js'].map((id) => label(id).filter((t) => /^in |\.js$/.test(t)).join(' ')),
+    ['index.js in the top folder', 'index.js in a', 'index.js in src/b', 'index.js in lib/b', 'only.js']);
 });

@@ -1,7 +1,7 @@
 import type { ParsedFile, SymbolInfo, SymbolKind } from '../ir.js';
 import { BraceDepth, LineIndex, braceNesting, lexicalComplexity, matchBrace, maskSource, normalizeUrl, scanPatterns, snippetSignature, type PatternRule } from './common.js';
 
-/** Lexical parser for brace-based OO languages with annotations/attributes: Kotlin (partial) and C#. Java has its own, in java.ts. */
+/** Lexical parser for Kotlin (partial), and what it shares with the Java and C# parsers. */
 
 export const JAVA_SECURITY: PatternRule[] = [
   { re: /(createQuery|execute(Query|Update)?|prepareStatement|createNativeQuery)\s*\(\s*"[^"]*"\s*\+/, rule: 'sql-string-concatenation', message: 'SQL built by string concatenation (injection risk)', severity: 'high', category: 'injection' },
@@ -20,7 +20,7 @@ export const VERB_ANN = new Map([['GetMapping', 'GET'], ['PostMapping', 'POST'],
 
 interface Annotation { name: string; args: string }
 
-function annotationsBefore(code: string, idx: number, cs: boolean): Annotation[] {
+function annotationsBefore(code: string, idx: number): Annotation[] {
   // walk backwards over annotation/attribute lines
   const before = code.slice(Math.max(0, idx - 1500), idx);
   const lines = before.split('\n');
@@ -28,9 +28,8 @@ function annotationsBefore(code: string, idx: number, cs: boolean): Annotation[]
   for (let i = lines.length - 1; i >= 0; i--) {
     const t = lines[i].trim();
     if (!t) continue;
-    if (cs ? /^\[.*\]$/.test(t) : /^@/.test(t)) {
-      if (cs) for (const m of t.matchAll(/(\w+)(?:\(([^\]]*?)\))?(?=\s*[,\]])/g)) anns.unshift({ name: m[1], args: m[2] ?? '' });
-      else for (const m of t.matchAll(/@(\w+)(?:\(([^)]*(?:\([^)]*\)[^)]*)*)\))?/g)) anns.unshift({ name: m[1], args: m[2] ?? '' });
+    if (/^@/.test(t)) {
+      for (const m of t.matchAll(/@(\w+)(?:\(([^)]*(?:\([^)]*\)[^)]*)*)\))?/g)) anns.unshift({ name: m[1], args: m[2] ?? '' });
       continue;
     }
     // modifiers on the same line as annotations (e.g. "@Override public void x()") are handled by the caller
@@ -39,7 +38,7 @@ function annotationsBefore(code: string, idx: number, cs: boolean): Annotation[]
   }
   // inline annotations on the declaration line
   const lastLine = lines[lines.length - 1] ?? '';
-  if (!cs) for (const m of lastLine.matchAll(/@(\w+)(?:\(([^)]*)\))?/g)) anns.push({ name: m[1], args: m[2] ?? '' });
+  for (const m of lastLine.matchAll(/@(\w+)(?:\(([^)]*)\))?/g)) anns.push({ name: m[1], args: m[2] ?? '' });
   return anns;
 }
 
@@ -48,8 +47,6 @@ function annPath(args: string): string {
 }
 
 interface JvmScan {
-  cs: boolean;
-  lang: 'csharp' | 'kotlin';
   code: string;
   masked: string;
   li: LineIndex;
@@ -71,42 +68,23 @@ interface TypeScope {
   injects: Set<string>;
 }
 
-const CS_TYPE = /\b(?:(?:public|private|protected|internal|static|sealed|abstract|partial|readonly)\s+)*(class|interface|record|struct|enum)\s+(\w+)(?:<[^>{]*>)?(?:\s*\([^)]*\))?(?:\s*:\s*([^{]+?))?\s*(?:where\s+[^{]+)?\{/g;
 const JVM_TYPE = /\b(?:(?:public|private|protected|static|final|abstract|sealed|open|data|internal)\s+)*(class|interface|enum|record|object|@interface)\s+(\w+)(?:<[^>{]*>)?(?:\s*\([^)]*\))?(?:\s+extends\s+([\w.<>, ]+?))?(?:\s+implements\s+([\w.<>, ]+?))?(?:\s*:\s*([^{]+?))?\s*\{/g;
 
-const METHOD: Record<JvmScan['lang'], RegExp> = {
-  csharp: /(?:(?:public|private|protected|internal|static|async|override|virtual|abstract|sealed|new|extern|unsafe)\s+)+([\w<>\[\],.? ]+?)\s+(\w+)\s*(?:<[^>(]*>)?\s*\(/g,
-  kotlin: /\bfun\s+(?:<[^>]*>\s*)?(?:([\w.]+)\.)?(\w+)\s*\(/g,
-};
+const METHOD = /\bfun\s+(?:<[^>]*>\s*)?(?:([\w.]+)\.)?(\w+)\s*\(/g;
 
 const NOT_A_METHOD = /^(if|for|while|switch|catch|return|new|else|throw|using|lock|foreach|synchronized)$/;
 const NOT_A_CALL = /^(if|for|while|switch|catch|return|new|super|this|foreach|using|lock|nameof|typeof|sizeof)$/;
 export const COMMON_TYPES = /^(String|Integer|Long|Boolean|Object|List|Map|Set|Optional|Override|Void|Double|Float|Task|IActionResult|ActionResult|Exception|DateTime|Guid|Int32|Int64|ResponseEntity|HttpStatus|Autowired|Component|Service)$/;
 
-export function parseJvmLike(text: string, rel: string, out: ParsedFile, lang: 'csharp' | 'kotlin'): void {
-  const cs = lang === 'csharp';
-  const { code, masked, commentLines } = maskSource(text, { line: ['//'], block: [['/*', '*/']], quotes: ['"', "'"], triple: !cs });
+export function parseKotlin(text: string, out: ParsedFile): void {
+  const { code, masked, commentLines } = maskSource(text, { line: ['//'], block: [['/*', '*/']], quotes: ['"', "'"], triple: true });
   out.commentLines = commentLines;
-  const s: JvmScan = { cs, lang, code, masked, li: new LineIndex(code), out };
-
-  if (cs) csharpImports(s);
-  else jvmImports(s);
+  const s: JvmScan = { code, masked, li: new LineIndex(code), out };
+  jvmImports(s);
   parseTypes(s);
-  minimalApis(s);
   httpClients(s);
   messaging(s);
-  // EF usage: _context.Users.Where(...)
-  if (cs) for (const r of code.matchAll(/\b_?(?:context|db|dbContext|_db|_context)\.(\w+)\.\w+/gi)) out.modelUses.push({ model: `table:${r[1]}`, line: s.li.line(r.index!), op: 'query' });
-  // repository/service usage by injected field: userRepository.findById → handled via typeRefs/injects
   securityAndRefs(s);
-}
-
-function csharpImports({ code, li, out }: JvmScan): void {
-  const ns = code.match(/^\s*namespace\s+([\w.]+)/m)?.[1];
-  if (ns) out.namespace = ns;
-  for (const m of code.matchAll(/^\s*(?:global\s+)?using\s+(?:static\s+)?(?:(\w+)\s*=\s*)?([\w.]+)\s*;/gm)) {
-    out.imports.push({ specifier: m[2], kind: 'use', locals: m[1] ? { [m[1]]: m[2] } : {}, line: li.line(m.index!) });
-  }
 }
 
 function jvmImports({ code, li, out }: JvmScan): void {
@@ -122,7 +100,7 @@ function jvmImports({ code, li, out }: JvmScan): void {
 function parseTypes(s: JvmScan): void {
   const { masked, out } = s;
   const seenOpen = new Set<number>();
-  for (const m of masked.matchAll(s.cs ? CS_TYPE : JVM_TYPE)) {
+  for (const m of masked.matchAll(JVM_TYPE)) {
     const open = masked.indexOf('{', m.index! + m[0].length - 1);
     if (seenOpen.has(open)) continue;
     seenOpen.add(open);
@@ -130,7 +108,6 @@ function parseTypes(s: JvmScan): void {
     if (close < 0) continue;
     const t = declareType(s, m, open, close);
     if (t.kind === 'model') entityModel(s, t);
-    dbSets(s, t);
     fieldInjection(s, t);
     parseMethods(s, t);
     t.cls.injects = [...t.injects];
@@ -141,31 +118,27 @@ function parseTypes(s: JvmScan): void {
 const commaList = (text: string | undefined, strip?: RegExp): string[] =>
   (text ?? '').split(',').map((x) => (strip ? x.trim().replace(strip, '') : x.trim())).filter(Boolean);
 
-function supertypes(m: RegExpMatchArray, cs: boolean): { ext: string[]; impl: string[] } {
-  if (cs) {
-    const bases = commaList(m[3], /<.*$/);
-    return { ext: bases.filter((b) => !/^I[A-Z]/.test(b)), impl: bases.filter((b) => /^I[A-Z]/.test(b)) };
-  }
+function supertypes(m: RegExpMatchArray): { ext: string[]; impl: string[] } {
   return { ext: [...commaList(m[3]), ...commaList(m[5], /\(.*$/)], impl: commaList(m[4]) };
 }
 
-function typeSignature(m: RegExpMatchArray, ext: string[], impl: string[], cs: boolean): string {
-  const extPart = ext.length ? (cs ? ' : ' : ' extends ') + ext.join(', ') : '';
-  const implPart = impl.length ? (cs ? ', ' : ' implements ') + impl.join(', ') : '';
+function typeSignature(m: RegExpMatchArray, ext: string[], impl: string[]): string {
+  const extPart = ext.length ? ' extends ' + ext.join(', ') : '';
+  const implPart = impl.length ? ' implements ' + impl.join(', ') : '';
   return snippetSignature(`${m[1]} ${m[2]}${extPart}${implPart}`);
 }
 
 function declareType(s: JvmScan, m: RegExpMatchArray, open: number, close: number): TypeScope {
-  const { code, masked, li, out, cs } = s;
+  const { code, masked, li, out } = s;
   const name = m[2];
-  const { ext, impl } = supertypes(m, cs);
-  const anns = annotationsBefore(code, m.index!, cs);
+  const { ext, impl } = supertypes(m);
+  const anns = annotationsBefore(code, m.index!);
   const annNames = anns.map((a) => a.name);
-  const kind = jvmKind(name, annNames, ext, impl, cs);
+  const kind = jvmKind(name, annNames, ext, impl, false);
   const line = li.line(m.index!);
   const endLine = li.line(close);
   const cls: SymbolInfo = {
-    name, qname: name, kind, line, endLine, signature: typeSignature(m, ext, impl, cs),
+    name, qname: name, kind, line, endLine, signature: typeSignature(m, ext, impl),
     exported: !/\bprivate\b/.test(m[0]), complexity: 0, cognitive: 0, loc: endLine - line + 1, params: 0, calls: [], renders: [], decorators: annNames, extends: ext, implements: impl,
   };
   out.declaredTypes.push(name);
@@ -190,25 +163,15 @@ function classRoutePrefix(name: string, anns: Annotation[]): string | null {
   return rm ? annPath(rm.args).replace(/\[controller\]/g, name.replace(/Controller$/, '').toLowerCase()) : null;
 }
 
-function entityModel({ cs, out }: JvmScan, t: TypeScope): void {
+function entityModel({ out }: JvmScan, t: TypeScope): void {
   const relations: { type: string; target: string }[] = [];
   for (const r of t.bodyCode.matchAll(/@(OneToMany|ManyToOne|OneToOne|ManyToMany)[^;]*?\s([\w<>, ]+?)\s+\w+\s*;/g)) relations.push({ type: r[1], target: r[2].replace(/^.*<\s*/, '').replace(/[>\s]/g, '') });
-  if (cs) for (const r of t.bodyCode.matchAll(/public\s+(?:virtual\s+)?(?:ICollection|List|IEnumerable)<(\w+)>\s+\w+/g)) relations.push({ type: 'collection', target: r[1] });
-  out.models.push({ name: t.name, line: t.cls.line, orm: cs ? 'efcore' : 'jpa', table: t.anns.find((a) => a.name === 'Table')?.args.match(/"(\w+)"/)?.[1], relations, fields: [] });
+  out.models.push({ name: t.name, line: t.cls.line, orm: 'jpa', table: t.anns.find((a) => a.name === 'Table')?.args.match(/"(\w+)"/)?.[1], relations, fields: [] });
 }
 
-/** EF DbContext: DbSet<User> Users */
-function dbSets({ li, out }: JvmScan, t: TypeScope): void {
-  for (const r of t.bodyCode.matchAll(/DbSet<(\w+)>\s+(\w+)/g)) {
-    if (!out.models.some((x) => x.name === r[1])) out.models.push({ name: r[1], line: li.line(t.bodyStart + r.index!), orm: 'efcore', table: r[2], relations: [], fields: [] });
-  }
-}
-
-/** `@Autowired private UserService userService;` / `private readonly IUserService _svc;` */
-function fieldInjection({ cs }: JvmScan, t: TypeScope): void {
-  const patterns = cs
-    ? [/private\s+(?:readonly\s+)?([A-Z]\w+)(?:<[^>]+>)?\s+_?\w+\s*;/g]
-    : [/@(?:Autowired|Inject)\s+(?:private\s+|protected\s+)?(?:final\s+)?([A-Z]\w+)/g, /private\s+final\s+([A-Z]\w+)(?:<[^>]+>)?\s+\w+\s*;/g];
+/** `@Autowired private UserService userService;` */
+function fieldInjection(_: JvmScan, t: TypeScope): void {
+  const patterns = [/@(?:Autowired|Inject)\s+(?:private\s+|protected\s+)?(?:final\s+)?([A-Z]\w+)/g, /private\s+final\s+([A-Z]\w+)(?:<[^>]+>)?\s+\w+\s*;/g];
   for (const re of patterns) for (const f of t.bodyCode.matchAll(re)) t.injects.add(f[1]);
 }
 
@@ -233,7 +196,7 @@ function methodExtent(body: string, m: RegExpExecArray): MethodExtent | null {
 /** Methods at depth 0 of the type body. */
 function parseMethods(s: JvmScan, t: TypeScope): void {
   const { body } = t;
-  const re = new RegExp(METHOD[s.lang]);
+  const re = new RegExp(METHOD);
   const braces = new BraceDepth(body);
   let m: RegExpExecArray | null;
   while ((m = re.exec(body))) {
@@ -260,7 +223,7 @@ function declareMethod(s: JvmScan, t: TypeScope, m: RegExpExecArray, extent: Met
   const name = m[2];
   const cx = block === null ? { cyclomatic: 1, cognitive: 0 } : lexicalComplexity(block, braceNesting(block));
   const start = t.bodyStart + m.index;
-  const anns = annotationsBefore(code, start + (m[0].match(/^\s*/)?.[0].length ?? 0), s.cs);
+  const anns = annotationsBefore(code, start + (m[0].match(/^\s*/)?.[0].length ?? 0));
   const params = code.slice(t.bodyStart + extent.pOpen + 1, t.bodyStart + extent.pClose).replace(/\s+/g, ' ').trim();
   const line = li.line(start);
   const endLine = li.line(t.bodyStart + extent.end);
@@ -287,13 +250,13 @@ function routeVerb(a: Annotation): string | undefined {
 
 export const paramPath = (p: string): string => p.replace(/\{(\w+)(?::[^}]*)?\}/g, ':$1');
 
-function annotatedRoute({ cs, out }: JvmScan, t: TypeScope, sym: SymbolInfo, a: Annotation, anns: Annotation[]): void {
+function annotatedRoute({ out }: JvmScan, t: TypeScope, sym: SymbolInfo, a: Annotation, anns: Annotation[]): void {
   const verb = routeVerb(a);
-  if (!verb || !(t.kind === 'controller' || cs || t.routePrefix !== null)) return;
+  if (!verb || !(t.kind === 'controller' || t.routePrefix !== null)) return;
   const sub = annPath(a.args) || annPath(anns.find((x) => x.name === 'Route' || x.name === 'Path')?.args ?? '');
-  const full = sub.startsWith('/') && cs ? sub : `/${t.routePrefix ?? ''}/${sub}`;
+  const full = `/${t.routePrefix ?? ''}/${sub}`;
   out.routes.push({
-    method: verb, path: paramPath(full.replace(/\/+/g, '/').replace(/(.)\/$/, '$1') || '/'), line: sym.line, framework: cs ? 'aspnet' : 'spring', handler: sym.qname, symbol: sym.qname,
+    method: verb, path: paramPath(full.replace(/\/+/g, '/').replace(/(.)\/$/, '$1') || '/'), line: sym.line, framework: 'spring', handler: sym.qname, symbol: sym.qname,
     middleware: [...t.middleware, ...anns.filter((x) => /^(Authorize|PreAuthorize|Secured|RolesAllowed)$/.test(x.name)).map((x) => x.name)],
     confidence: 0.95, evidence: `@${a.name}(${a.args.slice(0, 40)}) on ${sym.qname}`,
   });
@@ -320,25 +283,18 @@ function annotatedListener({ out }: JvmScan, sym: SymbolInfo, a: Annotation, par
   }
 }
 
-/** Minimal APIs (ASP.NET) / Javalin-style. */
-function minimalApis({ code, li, out }: JvmScan): void {
-  for (const r of code.matchAll(/\b(\w+)\.Map(Get|Post|Put|Patch|Delete)\(\s*"([^"]*)"/g)) {
-    out.routes.push({ method: r[2].toUpperCase(), path: paramPath(r[3]) || '/', line: li.line(r.index!), framework: 'aspnet-minimal', middleware: [], confidence: 0.9, evidence: `${r[1]}.Map${r[2]}("${r[3]}")` });
-  }
-}
-
 function clientMethod(call: string): string {
   if (/post/i.test(call)) return 'POST';
   if (/put/i.test(call)) return 'PUT';
   return /delete/i.test(call) ? 'DELETE' : 'GET';
 }
 
-function httpClients({ cs, code, li, out }: JvmScan): void {
+function httpClients({ code, li, out }: JvmScan): void {
   const push = (r: RegExpMatchArray, method: string, client: string) => {
     const nu = normalizeUrl(r[2].replace(/\{[^}]*\}/g, ':param'));
     if (nu) out.httpCalls.push({ method, url: nu.url, host: nu.host, line: li.line(r.index!), client, dynamic: nu.dynamic });
   };
-  for (const r of code.matchAll(/\.(getForObject|getForEntity|postForObject|postForEntity|put|delete|exchange|GetAsync|PostAsync|PutAsync|DeleteAsync|GetFromJsonAsync|PostAsJsonAsync|PutAsJsonAsync|GetStringAsync)\(\s*\$?"([^"]+)"/g)) push(r, clientMethod(r[1]), cs ? 'HttpClient' : 'RestTemplate');
+  for (const r of code.matchAll(/\.(getForObject|getForEntity|postForObject|postForEntity|put|delete|exchange)\(\s*\$?"([^"]+)"/g)) push(r, clientMethod(r[1]), 'RestTemplate');
   for (const r of code.matchAll(/\.(get|post|put|delete|patch)\(\)\s*\.uri\(\s*"([^"]+)"/g)) push(r, r[1].toUpperCase(), 'WebClient');
 }
 

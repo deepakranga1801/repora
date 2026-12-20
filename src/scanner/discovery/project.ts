@@ -12,7 +12,7 @@ export interface DetectedTech {
 export interface DependencyInfo {
   name: string;
   version: string;
-  ecosystem: 'npm' | 'pypi' | 'composer' | 'maven' | 'go' | 'gem' | 'nuget' | 'pub';
+  ecosystem: 'npm' | 'pypi' | 'composer' | 'maven' | 'go' | 'gem' | 'nuget' | 'pub' | 'cargo' | 'conan' | 'vcpkg';
   dev: boolean;
   manifest: string;
 }
@@ -43,6 +43,8 @@ export interface ProjectInfo {
   tsconfigs: string[];
   composerPsr4: { prefix: string; dir: string; base: string }[];
   goModules: { module: string; dir: string }[];
+  /** Rust crates of the project: the name that code uses for them, their folder and the root of their library. */
+  cargoCrates: { name: string; dir: string; lib: string }[];
   dartPackages: { name: string; dir: string }[];
   npmPackages: { name: string; dir: string; main?: string }[];
 }
@@ -117,6 +119,19 @@ const NUGET_RULES: Rule[] = [
   [/^(xunit|NUnit|MSTest)/i, '$0', 'testing'], [/^Npgsql/, 'PostgreSQL', 'database'], [/SqlServer/, 'SQL Server', 'database'],
 ];
 
+const CARGO_RULES: Rule[] = [
+  [/^axum$/, 'axum', 'api'], [/^actix-web$/, 'actix-web', 'api'], [/^rocket$/, 'Rocket', 'api'], [/^warp$/, 'warp', 'api'], [/^tonic$/, 'gRPC (tonic)', 'api'],
+  [/^tokio$/, 'Tokio', 'runtime'], [/^serde$/, 'Serde', 'backend'], [/^diesel$/, 'Diesel', 'orm'], [/^sqlx$/, 'SQLx', 'orm'], [/^sea-orm$/, 'SeaORM', 'orm'],
+  [/^(rusqlite|libsqlite3-sys)$/, 'SQLite', 'database'], [/^(tokio-)?postgres$/, 'PostgreSQL', 'database'], [/^redis$/, 'Redis', 'database'], [/^mongodb$/, 'MongoDB', 'database'],
+  [/^(reqwest|ureq|hyper)$/, '$0', 'http'], [/^(clap|structopt)$/, '$0', 'backend'], [/^(leptos|yew|dioxus)$/, '$0', 'frontend'], [/^tauri$/, 'Tauri', 'frontend'],
+  [/^bevy$/, 'Bevy', 'backend'], [/^(criterion|proptest|insta|mockall)$/, '$0', 'testing'], [/^(jsonwebtoken|argon2|oauth2)$/, '$0', 'auth'],
+];
+
+const NATIVE_RULES: Rule[] = [
+  [/^(gtest|catch2|doctest)$/i, '$0', 'testing'], [/^qt/i, 'Qt', 'frontend'], [/^(sqlite3?|sqlitecpp)$/i, 'SQLite', 'database'], [/^(libcurl|curl|cpr|cpp-httplib)$/i, '$0', 'http'],
+  [/^(drogon|crow|pistache|oatpp)$/i, '$0', 'api'], [/^grpc$/i, 'gRPC', 'api'], [/^(openssl|libsodium)$/i, '$0', 'auth'], [/^boost/i, 'Boost', 'backend'],
+];
+
 const PUB_RULES: Rule[] = [
   [/^flutter$/, 'Flutter', 'mobile'], [/^(provider|flutter_bloc|riverpod|flutter_riverpod|get)$/, '$0', 'state'],
   [/^(dio|http)$/, '$0', 'http'], [/^go_router$/, 'go_router', 'frontend'], [/^(firebase_core|cloud_firestore)$/, 'Firebase', 'integration'],
@@ -185,7 +200,7 @@ class Discovery {
     this.info = {
       name: path.basename(root), description: '', version: '', frameworks: [], packageManagers: [], entryPoints: [],
       buildConfig: [], envFiles: [], databases: [], apiFrameworks: [], testFrameworks: [], infrastructure: [],
-      workspaces: [], isMonorepo: false, dependencies: [], tsconfigs: [], composerPsr4: [], goModules: [],
+      workspaces: [], isMonorepo: false, dependencies: [], tsconfigs: [], composerPsr4: [], goModules: [], cargoCrates: [],
       dartPackages: [], npmPackages: [],
     };
   }
@@ -349,6 +364,54 @@ function csproj(d: Discovery, f: Manifest): void {
   if (/Microsoft\.NET\.Sdk\.Web/.test(t)) d.techs.push({ name: 'ASP.NET Core', category: 'api', evidence: `${f.rel} Sdk=Microsoft.NET.Sdk.Web` });
 }
 
+/** The `[section]` tables of a TOML file: each with its lines. Enough for manifests, which hardly ever need more. */
+function tomlSections(text: string): { name: string; lines: string[] }[] {
+  const sections = [{ name: '', lines: [] as string[] }];
+  for (const line of text.split(/\r?\n/)) {
+    const header = line.match(/^\s*\[+\s*([^\]]+?)\s*\]+/)?.[1];
+    if (header) sections.push({ name: header, lines: [] });
+    else sections[sections.length - 1].lines.push(line);
+  }
+  return sections;
+}
+
+function cargoToml(d: Discovery, f: Manifest): void {
+  const sections = tomlSections(readSmall(f.abs));
+  const value = (section: string, key: string) => sections.find((s) => s.name === section)?.lines.join('\n').match(new RegExp(`^\\s*${key}\\s*=\\s*"([^"]+)"`, 'm'))?.[1];
+  d.packageManagers.add('cargo');
+  const name = value('package', 'name');
+  d.rootMeta(f, name, value('package', 'description'), value('package', 'version'));
+  if (sections.some((s) => s.name === 'workspace')) d.info.isMonorepo = true;
+  if (name) {
+    d.workspace(f, name, 'cargo');
+    const lib = joinRel(f.dir, value('lib', 'path') ?? 'src/lib.rs');
+    d.info.cargoCrates.push({ name: (value('lib', 'name') ?? name).replace(/-/g, '_'), dir: f.dir, lib });
+    for (const entry of [lib, joinRel(f.dir, 'src/main.rs'), joinRel(f.dir, 'build.rs')]) if (d.has(entry)) d.entry(entry, `${f.rel} ${name}`);
+  }
+  for (const s of sections) cargoDependencies(d, f, s);
+}
+
+function cargoDependencies(d: Discovery, f: Manifest, { name, lines }: { name: string; lines: string[] }): void {
+  const single = name.match(/(?:^|\.)(?:dev-|build-)?dependencies\.([\w-]+)$/)?.[1];
+  if (single) { d.dependency(f, 'cargo', CARGO_RULES, single, lines.join('\n').match(/version\s*=\s*"([^"]+)"/)?.[1], name.startsWith('dev-')); return; }
+  if (!/(?:^|\.)(?:dev-|build-)?dependencies$/.test(name)) return;
+  for (const line of lines) {
+    const m = line.match(/^\s*([\w-]+)(?:\.workspace)?\s*=\s*(.*)$/);
+    if (m && !/\bpath\s*=/.test(m[2])) d.dependency(f, 'cargo', CARGO_RULES, m[1], m[2].match(/"([^"]+)"/)?.[1], /(^|\.)dev-dependencies$/.test(name));
+  }
+}
+
+function conanfile(d: Discovery, f: Manifest): void {
+  d.packageManagers.add('conan');
+  for (const m of readSmall(f.abs).matchAll(/^\s*([\w.+-]+)\/([\w.]+)/gm)) d.dependency(f, 'conan', NATIVE_RULES, m[1], m[2]);
+}
+
+function vcpkg(d: Discovery, f: Manifest): void {
+  d.packageManagers.add('vcpkg');
+  const deps = parseJsonLoose(readSmall(f.abs))?.dependencies;
+  for (const dep of Array.isArray(deps) ? deps : []) d.dependency(f, 'vcpkg', NATIVE_RULES, String(dep?.name ?? dep));
+}
+
 function pubspec(d: Discovery, f: Manifest): void {
   const t = readSmall(f.abs);
   d.packageManagers.add('pub');
@@ -369,6 +432,7 @@ function pubspec(d: Discovery, f: Manifest): void {
 const MANIFESTS = new Map<string, ManifestReader>([
   ['package.json', npmManifest], ['composer.json', composerManifest], ['requirements.txt', requirementsTxt],
   ['pyproject.toml', pyprojectToml], ['Pipfile', pyprojectToml], ['go.mod', goMod], ['pom.xml', mavenPom],
+  ['Cargo.toml', cargoToml], ['conanfile.txt', conanfile], ['vcpkg.json', vcpkg],
   ['build.gradle', gradleBuild], ['build.gradle.kts', gradleBuild], ['Gemfile', gemfile], ['pubspec.yaml', pubspec],
 ]);
 
@@ -385,7 +449,7 @@ const BUILD_CONFIG = [
   /^(vite|webpack|rollup|next|nuxt|svelte|astro|babel|esbuild|tsup|angular|vue|metro|remix|tailwind|postcss)\.config\.[cm]?[jt]s$/,
   /^(angular\.json|\.babelrc|babel\.config\.json|Makefile|CMakeLists\.txt|turbo\.json|nx\.json|webpack\.mix\.js|vite\.config\.mjs)$/,
 ];
-const ENTRY_NAME = /^(manage\.py|wsgi\.py|asgi\.py|artisan|Program\.cs|config\.ru|main\.dart|server\.(js|ts)|main\.go)$/;
+const ENTRY_NAME = /^(manage\.py|wsgi\.py|asgi\.py|artisan|Program\.cs|main\.(?:c|cc|cpp)|config\.ru|main\.dart|server\.(js|ts)|main\.go)$/;
 const ENTRY_PATH = /^(public\/index\.php|src\/main\.(ts|tsx|js|jsx)|src\/index\.(ts|tsx|js|jsx)|app\/main\.py|main\.py|app\.py|src\/app\.(ts|js)|app\/layout\.(tsx|jsx)|src\/app\/layout\.(tsx|jsx)|pages\/_app\.(tsx|jsx|js))$/;
 
 /** Lockfiles, build configuration, infrastructure and conventional entry points: recognised by name alone. */

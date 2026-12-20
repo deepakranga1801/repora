@@ -1,6 +1,6 @@
 {
  "schemaVersion": "1.0",
- "generatedAt": "2026-12-20T13:00:47.587Z",
+ "generatedAt": "2026-12-20T16:08:37.922Z",
  "tool": {
   "name": "repora",
   "version": "1.0.0"
@@ -899,7 +899,7 @@
    },
    "meta": {
     "side": "server",
-    "roleConfidence": 0.56,
+    "roleConfidence": 1,
     "exports": [
      "fetchTasks (function)",
      "completeTask (function)"
@@ -3799,7 +3799,7 @@
    },
    {
     "rule": "missing-tests",
-    "title": "No associated tests found",
+    "title": "No test uses this file directly",
     "category": "tests",
     "severity": "low",
     "confidence": 0.6,
@@ -3812,7 +3812,7 @@
    },
    {
     "rule": "missing-tests",
-    "title": "No associated tests found",
+    "title": "No test uses this file directly",
     "category": "tests",
     "severity": "low",
     "confidence": 0.6,
@@ -3825,7 +3825,7 @@
    },
    {
     "rule": "missing-tests",
-    "title": "No associated tests found",
+    "title": "No test uses this file directly",
     "category": "tests",
     "severity": "low",
     "confidence": 0.6,
@@ -3838,7 +3838,7 @@
    },
    {
     "rule": "missing-tests",
-    "title": "No associated tests found",
+    "title": "No test uses this file directly",
     "category": "tests",
     "severity": "low",
     "confidence": 0.6,
@@ -3851,7 +3851,7 @@
    },
    {
     "rule": "missing-tests",
-    "title": "No associated tests found",
+    "title": "No test uses this file directly",
     "category": "tests",
     "severity": "low",
     "confidence": 0.6,
@@ -3886,8 +3886,8 @@
   ]
  },
  "scan": {
-  "startedAt": "2026-12-20T13:00:47.516Z",
-  "durationMs": 75,
+  "startedAt": "2026-12-20T16:08:37.837Z",
+  "durationMs": 92,
   "filesScanned": 19,
   "filesParsed": 19,
   "filesFromCache": 0,
@@ -3910,8 +3910,8 @@
  "history": {
   "snapshots": [
    {
-    "id": "2026-12-17T13-00-47-587Z",
-    "createdAt": "2026-12-17T13:00:47.587Z",
+    "id": "2026-12-17T16-08-37-922Z",
+    "createdAt": "2026-12-17T16:08:37.922Z",
     "score": 82,
     "files": {
      "apps/api/package.json": [
@@ -4110,8 +4110,8 @@
     }
    },
    {
-    "id": "2026-12-20T13-00-47-587Z",
-    "createdAt": "2026-12-20T13:00:47.587Z",
+    "id": "2026-12-20T16-08-37-922Z",
+    "createdAt": "2026-12-20T16:08:37.922Z",
     "score": 83,
     "files": {
      "apps/api/package.json": [
@@ -4320,6 +4320,6 @@
     }
    }
   ],
-  "currentId": "2026-12-20T13-00-47-587Z"
+  "currentId": "2026-12-20T16-08-37-922Z"
  }
 }

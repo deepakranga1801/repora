@@ -59,12 +59,14 @@ function openInspector(id) {
   const more = h('div', { class: `more-acts${STATE.moreActs ? '' : ' hidden'}` });
   acts.append(...[
     n.virtual || n.kind === 'external' || n.kind === 'project' ? null : h('button', { class: 'btn primary', type: 'button', text: 'Plan a change', title: 'See what changing this would lead to', onclick: () => openPlan(id) }),
+    hasCode(n) ? h('button', { class: 'btn', type: 'button', text: 'See the code', title: 'The code, between what uses it and what it uses (C)', onclick: () => openCode(id) }) : null,
     INSIDE_VIEWS.has(STATE.view) && (CUR.kids.get(id) || []).length && n.kind !== 'project' && dialCentre() !== n ? btn('Look inside', () => enterPart(id), 'Put this part in the middle of the chart') : null,
     btn('Dependencies', () => { CUR.depTrail = []; STATE.depFocus = id; STATE.depLevel = n.kind === 'domain' ? 'domain' : n.kind === 'module' || n.kind === 'project' ? 'module' : 'file'; if (n.kind === 'project') STATE.depFocus = null; setView('deps'); }),
     n.kind === 'domain' && !n.virtual && id !== EXTERNAL_DOMAIN ? btn('Tour of this area', () => { STATE.panel = 'guide'; openGuide(id); }, 'What to read first in here') : null,
     h('button', { class: 'btn', type: 'button', text: 'More', 'aria-expanded': String(!!STATE.moreActs), onclick: (e) => { STATE.moreActs = !STATE.moreActs; more.classList.toggle('hidden', !STATE.moreActs); e.currentTarget.setAttribute('aria-expanded', String(STATE.moreActs)); } }),
     more].filter(Boolean));
   more.append(
+    btn('Copy link', copyLink, 'A link that opens this page here, for anyone who can open this file'),
     btn('Copy path', () => copyText(n.path || crumbs.map(displayName).join(' / '), 'path')),
     btn('Copy symbol', () => copyText(n.kind === 'symbol' ? n.id.replace(/^(sym|route|model):[^#]*#/, '') : n.name, 'symbol')),
     btn('Open source', () => openSource(n), root ? 'Open in VS Code' : 'Re-run with --absolute-paths to enable editor links', !(root && n.path)),
@@ -297,6 +299,8 @@ function codeDetails(m) {
   return [['Async', m.async ? 'yes' : ''], ['Parameters', m.params], ['Decorators', joined(m.decorators)], ['Extends', joined(m.extends)], ['Injects', joined(m.injects)], ['Flags', joined(m.flags)], ['Hash', m.hash]];
 }
 function inspIntel(body, n) {
+  const entry = !INSP.find && codeEntry(n);
+  if (entry) body.append(entry);
   const m = n.meta || {};
   const list = (title, arr, row) => detailList(body, title, arr || [], row, { text: textOf, groupOf: () => '' });
   const textOf = (x) => (typeof x === 'string' ? nodeText(x) : x.title || nodeText(x.target || x.id));

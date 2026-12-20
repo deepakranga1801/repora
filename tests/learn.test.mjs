@@ -187,3 +187,34 @@ test('CLI: guide, explain and plan', () => {
   assert.equal(run('plan', app, '--target', 'src/app.js', '--change', 'sideways').status, 2);
   assert.ok(!fs.existsSync(path.join(app, 'src/routes/invoices.js')), 'a plan writes nothing');
 });
+
+test('explain: a file is described by the function that leads the others, and not called a helper without reason', async () => {
+  const g = await scan({
+    'package.json': '{"name":"kinds"}',
+    'src/engine.ts': 'export function tiny(a: string) { return a; }\nexport function small(a: string) { return tiny(a); }\nexport function runEverything() { return small("a") + tiny("b"); }\n',
+    'src/utils/text.ts': 'export function shout(a: string) { return a.toUpperCase(); }\n',
+    'src/notes.ts': 'export function authorDoc(a: string) { return a; }\nexport function useDeclaration(a: string) { return a; }\n',
+    'src/auth.ts': 'export function authUser(req: any, res: any, next: any) { next(); }\n',
+    'src/useThing.ts': "import { useState } from 'react';\nexport function useThing() { return useState(1); }\n",
+  });
+  const file = (p) => explainNode(g, `file:${p}`), type = (name) => node(g, (n) => n.kind === 'symbol' && n.name === name).type;
+  assert.equal(file('src/engine.ts').what, 'Code file');
+  assert.match(file('src/engine.ts').summary, /with runEverything,/);
+  assert.equal(file('src/utils/text.ts').what, 'Helper file');
+  assert.deepEqual(['authorDoc', 'useDeclaration', 'authUser', 'useThing'].map(type), ['function', 'function', 'middleware', 'hook']);
+  assert.equal(file('src/notes.ts').what, 'Code file');
+});
+
+test('explain: a test that gets there through other code counts, and says through what', async () => {
+  const g = await scan({
+    'package.json': '{"name":"reach"}',
+    'src/deep.ts': 'export function deep() { return 1; }\n',
+    'src/entry.ts': "import { deep } from './deep.js';\nexport function entry() { return deep(); }\n",
+    'src/alone.ts': 'export function alone() { return 1; }\n',
+    'tests/entry.test.ts': "import { entry } from '../src/entry.js';\nfunction check() { return entry(); }\ncheck();\n",
+  });
+  const about = (p) => explainNode(g, `file:${p}`).cautions.filter((c) => /test/.test(c));
+  assert.deepEqual(about('src/entry.ts'), []);
+  assert.deepEqual(about('src/deep.ts'), ['No test uses this file directly. 1 test file reaches it through entry.']);
+  assert.deepEqual(about('src/alone.ts'), ['No test was found that reaches this file.']);
+});

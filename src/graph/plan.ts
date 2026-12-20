@@ -7,7 +7,7 @@
  */
 import { analyzeImpact, type ImpactResult } from './impact.js';
 import { checkRules } from './rules.js';
-import { authorDoc, counted, flowPath, graphIndex, insideOf, isCovered, isTestCode, listed, nameWords, ownerOf, pluralOf, type GraphIndex } from './explain.js';
+import { authorDoc, counted, flowPath, graphIndex, insideOf, isCovered, isTestCode, listed, nameWords, ownerOf, pluralOf, testsReaching, type GraphIndex } from './explain.js';
 import type { ArchitectureGraph, GraphEdge, GraphNode, RuleViolation } from './types.js';
 
 /** add: something new; edit: other behaviour, called as before; signature: renamed or called differently; connect: a new dependency. */
@@ -480,7 +480,7 @@ export function planChange(g: ArchitectureGraph, request: PlanRequest): PlanResu
   const draft = change === 'add' ? draftAddition(g, ix, matcher, wish, unknown, given) : draftChange(ix, change, meant, impactOf(change === 'connect' ? [] : meant));
   const targets = draft.targets.map((t) => ix.byId.get(t.id)!), impact = impactOf(targets), links = checkNewLinks(g, ix, targets, uses);
   const files = [...new Set(targets.map((n) => ownerOf(ix, n.id)!))];
-  const untested = files.filter((f) => f.kind === 'file' && f.metrics.functions > 0 && !isTestCode(f) && !isCovered(ix, f.id)).map((f) => f.path ?? f.name);
+  const untested = files.filter((f) => f.kind === 'file' && f.metrics.functions > 0 && !isTestCode(f) && !isCovered(ix, f.id) && !testsReaching(ix, f.id).tests.length).map((f) => f.path ?? f.name);
   if (uses) draft.steps.push({ action: 'reuse', path: uses.path ?? uses.name, id: uses.id, why: `What ${listed(targets.map((t) => t.name))} is going to use`, certainty: 'confirmed' });
   // what is only added to needs its own tests; what is altered needs those of everything it reaches
   const tests = change === 'add' || change === 'connect' ? impact.tests.filter((t) => files.some((f) => t.reason === `covers ${f.path}`)) : impact.tests;

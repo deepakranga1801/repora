@@ -16,11 +16,15 @@ import { guideProject } from '../graph/guide.js';
 import { planChange } from '../graph/plan.js';
 import { explainText, guideText, planText } from '../renderer/learn.js';
 import { diffImpact, parseDiff } from '../graph/diff-impact.js';
+import { reviewChange } from '../graph/review.js';
+import { reviewMarkdown } from '../renderer/review.js';
+import { projectFingerprint, watchProject, type WatchOptions } from '../scanner/watch.js';
 import { isQuery, queryGraph } from '../graph/query-language.js';
 import { checkRules, parseRules, RULES_FILE } from '../graph/rules.js';
 import { readRules } from '../scanner/rules-file.js';
 import { rulesMarkdown, rulesSarif, rulesText } from '../renderer/rules.js';
 import { generateHtml } from '../renderer/html.js';
+import { collectCode } from '../scanner/source-code.js';
 import { generateSvg } from '../renderer/svg.js';
 import { architectureReport, dependencyReport, diffReport, flowReport, healthReport, textSummary } from '../renderer/markdown.js';
 import { ALL_FORMATS, prepareOutputDir, renderFormat, writeExports, type ExportFormat, type ExportResult } from '../renderer/exporter.js';
@@ -36,14 +40,18 @@ export type { Explanation, ExplainPoint, ExplainRef } from '../graph/explain.js'
 export type { GuideArea, GuideChapter, GuideStop, ProjectGuide } from '../graph/guide.js';
 export type { ChangeKind, PlanRequest, PlanResult, PlanStep } from '../graph/plan.js';
 export type { ImpactFile, ImpactItem, ImpactOptions, ImpactPage, ImpactResult, ImpactStep, ImpactTest } from '../graph/impact.js';
+export type { ChangeReview } from '../graph/review.js';
+export type { CodeOptions, ProjectCode } from '../scanner/source-code.js';
+export type { WatchOptions } from '../scanner/watch.js';
 export type { ChangedFile, DiffFile, DiffImpact } from '../graph/diff-impact.js';
 export type { QueryResult } from '../graph/query-language.js';
 export type { AccessRule, ArchitectureRule, CheckOptions, CycleRule, DependencyRule, ForbidRule, HealthRule } from '../graph/rules.js';
 export type { ExportFormat, ExportResult } from '../renderer/exporter.js';
 export {
-  scanProject, TOOL_VERSION, generateHtml, generateSvg, architectureReport, dependencyReport, healthReport, flowReport, diffReport, textSummary,
+  scanProject, TOOL_VERSION, collectCode, generateHtml, generateSvg, architectureReport, dependencyReport, healthReport, flowReport, diffReport, textSummary,
   searchGraph, traceDependencyPath, changeImpact, hierarchy, moduleHealth, resolveNodeRef, pruneGraph, diffSnapshots, makeSnapshot, writeExports, renderFormat, ALL_FORMATS,
   queryGraph, isQuery, diffImpact, parseDiff, checkRules, parseRules, readRules, rulesText, rulesMarkdown, rulesSarif, RULES_FILE,
+  reviewChange, reviewMarkdown, watchProject, projectFingerprint,
   explainNode, guideProject, planChange, planFor, explainText, guideText, planText,
 };
 
@@ -122,6 +130,10 @@ export class Repora {
     return { graph, ...result, html: result.files.find((f) => f.format === 'html')?.path };
   }
 
+  /** Scans now and after every change of the files, until `close` is called. */
+  watch(projectPath: string, options: Omit<WatchOptions, 'projectPath'>): ReturnType<typeof watchProject> {
+    return watchProject({ historyDir: this.historyDir, cacheDir: this.cacheDir, ...options, projectPath });
+  }
   compare(projectPath: string, baseId?: string, targetId?: string): CompareResult {
     if (!this.historyDir) throw new Error('History is disabled for this instance');
     return compareProjectScans(projectPath, { historyDir: this.historyDir, baseId, targetId });
@@ -131,6 +143,7 @@ export class Repora {
   trace = traceDependencyPath;
   impact = changeImpact;
   diffImpact = diffImpact;
+  review = reviewChange;
   query = queryGraph;
   check = checkRules;
   explain = explainNode;

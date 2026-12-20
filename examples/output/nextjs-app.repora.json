@@ -1,6 +1,6 @@
 {
  "schemaVersion": "1.0",
- "generatedAt": "2026-12-20T13:00:46.069Z",
+ "generatedAt": "2026-12-20T16:08:35.454Z",
  "tool": {
   "name": "repora",
   "version": "1.0.0"
@@ -407,7 +407,7 @@
    },
    "meta": {
     "side": "server",
-    "roleConfidence": 0.92,
+    "roleConfidence": 1,
     "exports": [
      "POST (function)"
     ],
@@ -492,7 +492,7 @@
    },
    "meta": {
     "side": "server",
-    "roleConfidence": 0.92,
+    "roleConfidence": 1,
     "exports": [
      "GET (function)"
     ],
@@ -580,7 +580,7 @@
    ],
    "meta": {
     "side": "server",
-    "roleConfidence": 0.92,
+    "roleConfidence": 1,
     "exports": [
      "POST (function)"
     ],
@@ -1363,7 +1363,7 @@
    "id": "module:Authentication:lib",
    "kind": "module",
    "name": "lib",
-   "type": "util",
+   "type": "module",
    "parent": "domain:Authentication",
    "path": "lib",
    "domain": "Authentication",
@@ -1383,7 +1383,7 @@
     "transitive": 0,
     "children": 1
    },
-   "description": "1 util",
+   "description": "1 module",
    "health": {
     "score": 100,
     "complexityScore": 100,
@@ -1396,7 +1396,7 @@
    "id": "file:lib/auth.ts",
    "kind": "file",
    "name": "auth.ts",
-   "type": "util",
+   "type": "module",
    "parent": "module:Authentication:lib",
    "path": "lib/auth.ts",
    "domain": "Authentication",
@@ -1425,7 +1425,7 @@
    ],
    "meta": {
     "side": "shared",
-    "roleConfidence": 1,
+    "roleConfidence": 4,
     "flags": [
      "auth"
     ],
@@ -1487,7 +1487,7 @@
    "id": "module:Utilities:lib",
    "kind": "module",
    "name": "lib",
-   "type": "util",
+   "type": "module",
    "parent": "domain:Utilities",
    "path": "lib",
    "domain": "Utilities",
@@ -1507,7 +1507,7 @@
     "transitive": 0,
     "children": 3
    },
-   "description": "3 util",
+   "description": "3 module",
    "health": {
     "score": 100,
     "complexityScore": 100,
@@ -1520,7 +1520,7 @@
    "id": "file:lib/db.ts",
    "kind": "file",
    "name": "db.ts",
-   "type": "util",
+   "type": "module",
    "parent": "module:Utilities:lib",
    "path": "lib/db.ts",
    "domain": "Utilities",
@@ -1546,7 +1546,7 @@
    },
    "meta": {
     "side": "server",
-    "roleConfidence": 1,
+    "roleConfidence": 4,
     "exports": [
      "prisma (const)"
     ],
@@ -1568,7 +1568,7 @@
    "id": "file:lib/orders.ts",
    "kind": "file",
    "name": "orders.ts",
-   "type": "util",
+   "type": "module",
    "parent": "module:Utilities:lib",
    "path": "lib/orders.ts",
    "domain": "Utilities",
@@ -1594,7 +1594,7 @@
    },
    "meta": {
     "side": "shared",
-    "roleConfidence": 1,
+    "roleConfidence": 4,
     "exports": [
      "createOrder (function)"
     ],
@@ -1652,7 +1652,7 @@
    "id": "module:Integrations:lib",
    "kind": "module",
    "name": "lib",
-   "type": "util",
+   "type": "module",
    "parent": "domain:Integrations",
    "path": "lib",
    "domain": "Integrations",
@@ -1672,7 +1672,7 @@
     "transitive": 0,
     "children": 1
    },
-   "description": "1 util",
+   "description": "1 module",
    "health": {
     "score": 100,
     "complexityScore": 100,
@@ -1685,7 +1685,7 @@
    "id": "file:lib/payments.ts",
    "kind": "file",
    "name": "payments.ts",
-   "type": "util",
+   "type": "module",
    "parent": "module:Integrations:lib",
    "path": "lib/payments.ts",
    "domain": "Integrations",
@@ -1714,7 +1714,7 @@
    ],
    "meta": {
     "side": "shared",
-    "roleConfidence": 1,
+    "roleConfidence": 4,
     "exports": [
      "createPaymentIntent (function)"
     ],
@@ -1736,7 +1736,7 @@
    "id": "file:lib/products.ts",
    "kind": "file",
    "name": "products.ts",
-   "type": "util",
+   "type": "module",
    "parent": "module:Utilities:lib",
    "path": "lib/products.ts",
    "domain": "Utilities",
@@ -1762,7 +1762,7 @@
    },
    "meta": {
     "side": "shared",
-    "roleConfidence": 1,
+    "roleConfidence": 4,
     "exports": [
      "listProducts (function)",
      "getProduct (function)"
@@ -4912,7 +4912,7 @@
   "issues": [
    {
     "rule": "missing-tests",
-    "title": "No associated tests found",
+    "title": "No test uses this file directly",
     "category": "tests",
     "severity": "low",
     "confidence": 0.6,
@@ -4925,7 +4925,7 @@
    },
    {
     "rule": "missing-tests",
-    "title": "No associated tests found",
+    "title": "No test uses this file directly",
     "category": "tests",
     "severity": "low",
     "confidence": 0.6,
@@ -4938,7 +4938,7 @@
    },
    {
     "rule": "missing-tests",
-    "title": "No associated tests found",
+    "title": "No test uses this file directly",
     "category": "tests",
     "severity": "low",
     "confidence": 0.6,
@@ -4951,7 +4951,7 @@
    },
    {
     "rule": "missing-tests",
-    "title": "No associated tests found",
+    "title": "No test uses this file directly",
     "category": "tests",
     "severity": "low",
     "confidence": 0.6,
@@ -4986,8 +4986,8 @@
   ]
  },
  "scan": {
-  "startedAt": "2026-12-20T13:00:45.984Z",
-  "durationMs": 95,
+  "startedAt": "2026-12-20T16:08:35.331Z",
+  "durationMs": 132,
   "filesScanned": 24,
   "filesParsed": 24,
   "filesFromCache": 0,
@@ -5010,8 +5010,8 @@
  "history": {
   "snapshots": [
    {
-    "id": "2026-12-17T13-00-46-069Z",
-    "createdAt": "2026-12-17T13:00:46.069Z",
+    "id": "2026-12-17T16-08-35-454Z",
+    "createdAt": "2026-12-17T16:08:35.454Z",
     "score": 90,
     "files": {
      "__tests__/orders.test.ts": [
@@ -5290,8 +5290,8 @@
     }
    },
    {
-    "id": "2026-12-20T13-00-46-069Z",
-    "createdAt": "2026-12-20T13:00:46.069Z",
+    "id": "2026-12-20T16-08-35-454Z",
+    "createdAt": "2026-12-20T16:08:35.454Z",
     "score": 90,
     "files": {
      "__tests__/orders.test.ts": [
@@ -5575,6 +5575,6 @@
     }
    }
   ],
-  "currentId": "2026-12-20T13-00-46-069Z"
+  "currentId": "2026-12-20T16-08-35-454Z"
  }
 }

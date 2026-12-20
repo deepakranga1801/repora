@@ -1,5 +1,9 @@
 import type { ParsedFile, SymbolInfo, SymbolKind } from '../ir.js';
-import { BraceDepth, LineIndex, braceNesting, lexicalComplexity, matchBrace, maskSource, normalizeUrl, scanPatterns, snippetSignature, type PatternRule } from './common.js';
+import { LineIndex, matchBrace, maskSource, normalizeUrl, scanPatterns, type PatternRule } from './common.js';
+import { phpClassNames, phpDeclarations } from './php-symbols.js';
+import { parseTree, syntaxErrorNote, type Syn } from './syntax.js';
+
+/** PHP: what Laravel and Blade files mean. Classes, functions and calls are read in php-symbols.ts. */
 
 const PHP_SECURITY: PatternRule[] = [
   { re: /DB::raw\s*\(\s*["'][^"']*\$|whereRaw\s*\(\s*["'][^"']*\$|DB::(select|statement|unprepared)\s*\(\s*["'][^"']*\$/, rule: 'sql-string-interpolation', message: 'Raw SQL with interpolated variables (injection risk)', severity: 'high', category: 'injection' },
@@ -26,11 +30,6 @@ interface PhpScan {
 
 const FACADES = /^(Route|DB|Auth|Cache|Log|Http|Event|Schema|Storage|Validator|Session|Config|Request|Response|Redirect|View|Mail|Queue|Str|Arr|Carbon|Hash|Gate|Bus|Notification|URL|Cookie|Crypt|App|Artisan|File|Lang|Password|RateLimiter|Broadcast)$/;
 const ELOQUENT_CALL = new RegExp(`\\b([A-Z]\\w+)::(${ELOQUENT_OPS})\\s*\\(`, 'g');
-const PHP_CLASS = /\b(?:(abstract|final|readonly)\s+)*(class|interface|trait|enum)\s+(\w+)(?:\s*:\s*\w+)?(?:\s+extends\s+([\w\\]+))?(?:\s+implements\s+([\w\\,\s]+?))?\s*\{/g;
-const PHP_METHOD = /\b((?:public|protected|private|static|final|abstract)\s+)*function\s+(\w+)\s*\(/g;
-const PHP_CALL = /(\$this->\w+(?:->\w+)?|\$\w+->\w+|[A-Z]\w*::\w+|(?<![>:$\w])[a-z_]\w*)\s*\(/g;
-const NOT_A_CALL = /^(if|foreach|for|while|switch|array|isset|empty|count|function|fn|return|match|list|compact|sprintf|in_array|unset)$/;
-
 /** Last segment of a namespaced name. */
 const shortName = (name: string): string => name.split('\\').pop()!;
 
@@ -39,14 +38,15 @@ export function parsePhp(text: string, rel: string, out: ParsedFile): void {
   out.commentLines = commentLines;
   const s: PhpScan = { code, masked, rel, li: new LineIndex(code), uses: new Map(), out };
   phpImports(s);
-  const classRanges = phpClasses(s);
-  phpFunctions(s, classRanges);
+  const { root, errorLine } = parseTree('php', text);
+  if (errorLine !== undefined) out.parseErrors.push(syntaxErrorNote(errorLine));
+  phpClasses(s, root);
   if (/Route::/.test(code)) parseLaravelRoutes(s);
   phpModelsAndViews(s);
   phpNavigation(s);
   phpHttp(s);
   phpEventsAndJobs(s);
-  phpSecurityAndRefs(s);
+  phpSecurityAndRefs(s, root);
 }
 
 /** Resolves a class name as written in the file to its fully qualified name. */
@@ -86,113 +86,28 @@ function phpImports({ code, li, uses, out }: PhpScan): void {
   out.meta.uses = Object.fromEntries(uses);
 }
 
-/** Declares every class-like type with its members; returns the source ranges they cover. */
-function phpClasses(s: PhpScan): [number, number][] {
-  const { masked, out } = s;
-  const ranges: [number, number][] = [];
-  for (const m of masked.matchAll(PHP_CLASS)) {
-    const open = masked.indexOf('{', m.index! + m[0].length - 1);
-    const close = matchBrace(masked, open);
-    if (close < 0) continue;
-    ranges.push([m.index!, close]);
-    const cls = declareClass(s, m, open, close);
-    if (cls.kind === 'model') eloquentModel(s, cls, s.code.slice(open, close));
+/** Declares classes and functions, then adds what Laravel makes of them. */
+function phpClasses(s: PhpScan, root: Syn): void {
+  const { out, rel } = s;
+  const classes = phpDeclarations(out, root, (name) => qualify(s, name), (name, ext, impl, body) => phpClassKind(name, ext, impl, rel, body));
+  for (const { sym: cls, body } of classes) {
+    if (cls.kind === 'model') eloquentModel(s, cls, body);
     if (cls.kind === 'job') {
       out.jobs.push({ name: cls.name, kind: 'queue-worker', line: cls.line, symbol: cls.name });
       out.events.push({ kind: 'listen', name: cls.name, channel: 'queue', line: cls.line, symbol: cls.name });
     }
-    phpMethods(s, cls, open + 1, close);
-    cls.complexity = out.symbols.filter((x) => x.parent === cls.name).reduce((a, x) => a + x.complexity, 0);
+    const handle = out.symbols.find((m) => m.parent === cls.name && m.name === 'handle');
+    if (!handle) continue;
+    if (cls.kind === 'middleware') handle.kind = 'middleware';
+    const event = /Listener/.test(rel + cls.name) && handle.signature.match(/handle\(([\w\\]+)\s+\$/)?.[1];
+    if (event) out.events.push({ kind: 'listen', name: shortName(event), channel: 'event', line: handle.line, symbol: handle.qname });
   }
-  return ranges;
-}
-
-function declareClass(s: PhpScan, m: RegExpMatchArray, open: number, close: number): SymbolInfo {
-  const { masked, rel, li, out } = s;
-  const name = m[3];
-  const ext = m[4] ? [shortName(m[4])] : [];
-  const impl = m[5] ? m[5].split(',').map((x) => shortName(x.trim())) : [];
-  const line = li.line(m.index!);
-  const endLine = li.line(close);
-  const heritage = `${ext.length ? ' extends ' + ext[0] : ''}${impl.length ? ' implements ' + impl.join(', ') : ''}`;
-  const cls: SymbolInfo = {
-    name, qname: name, kind: phpClassKind(name, ext, impl, rel, masked.slice(open + 1, close)), line, endLine, signature: snippetSignature(`${m[2]} ${name}${heritage}`),
-    exported: true, complexity: 0, cognitive: 0, loc: endLine - line + 1, params: 0, calls: [], renders: [], decorators: [], extends: ext.map((e) => qualify(s, e)), implements: impl,
-  };
-  out.declaredTypes.push(name);
-  out.symbols.push(cls);
-  out.exports.push({ name, kind: m[2], line });
-  return cls;
 }
 
 function eloquentModel({ out }: PhpScan, cls: SymbolInfo, body: string): void {
   const relations = [...body.matchAll(/->(hasMany|hasOne|belongsTo|belongsToMany|morphMany|morphOne|morphToMany|hasManyThrough|hasOneThrough)\(\s*([\w\\]+)::class/g)].map((r) => ({ type: r[1], target: shortName(r[2]) }));
   const fillable = body.match(/\$fillable\s*=\s*\[([^\]]*)\]/)?.[1] ?? '';
   out.models.push({ name: cls.name, line: cls.line, orm: 'eloquent', table: body.match(/\$table\s*=\s*["'](\w+)["']/)?.[1], relations, fields: [...fillable.matchAll(/["'](\w+)["']/g)].map((x) => x[1]) });
-}
-
-/** Methods with a body, declared directly in the class whose body spans `start`..`close`. */
-function phpMethods(s: PhpScan, cls: SymbolInfo, start: number, close: number): void {
-  const { code, masked } = s;
-  const body = masked.slice(start, close);
-  const braces = new BraceDepth(body);
-  for (const m of body.matchAll(PHP_METHOD)) {
-    if (braces.advanceTo(m.index!) !== 0) continue;
-    const pOpen = body.indexOf('(', m.index! + m[0].length - 1);
-    const pClose = matchBrace(body, pOpen, '(', ')');
-    if (pClose < 0) continue;
-    const after = body.slice(pClose + 1, pClose + 200);
-    const brace = after.search(/[{;]/);
-    if (brace < 0 || after[brace] !== '{') continue;
-    const bOpen = start + pClose + 1 + brace;
-    const bClose = matchBrace(masked, bOpen);
-    if (bClose <= 0) continue;
-    const params = code.slice(start + pOpen + 1, start + pClose).replace(/\s+/g, ' ').trim();
-    const returns = after.slice(0, brace).match(/:\s*([\w\\?|]+)/)?.[1];
-    declareMethod(s, cls, { modifiers: m[1] ?? '', name: m[2], params, returns, start: start + m.index!, end: bClose, block: masked.slice(bOpen, bClose + 1) });
-  }
-}
-
-interface PhpMethod { modifiers: string; name: string; params: string; returns?: string; start: number; end: number; block: string }
-
-function phpCalls(block: string, owner: string): string[] {
-  return [...block.matchAll(PHP_CALL)]
-    .map((x) => x[1].replace(/^\$this->/, `${owner}.`).replace(/^\$(\w+)->/, '$1.').replace(/->|::/g, '.'))
-    .filter((c) => !NOT_A_CALL.test(c));
-}
-
-function declareMethod(s: PhpScan, cls: SymbolInfo, m: PhpMethod): void {
-  const { li, out } = s;
-  const cx = lexicalComplexity(m.block, braceNesting(m.block));
-  const line = li.line(m.start);
-  const endLine = li.line(m.end);
-  const qname = `${cls.name}.${m.name}`;
-  out.symbols.push({
-    name: m.name, qname, kind: cls.kind === 'middleware' && m.name === 'handle' ? 'middleware' : 'method', line, endLine,
-    signature: snippetSignature(`${m.modifiers.trim()} function ${m.name}(${m.params})${m.returns ? ': ' + m.returns : ''}`),
-    exported: !/private/.test(m.modifiers), parent: cls.name, complexity: cx.cyclomatic, cognitive: cx.cognitive, loc: endLine - line + 1,
-    params: m.params ? m.params.split(',').length : 0, calls: phpCalls(m.block, cls.name), renders: [], decorators: [],
-  });
-  // Listener: handle(SomeEvent $event)
-  const event = m.name === 'handle' && /Listener/.test(s.rel + cls.name) && m.params.match(/^([\w\\]+)\s+\$event/);
-  if (event) out.events.push({ kind: 'listen', name: shortName(event[1]), channel: 'event', line, symbol: qname });
-  // Constructor injection
-  if (m.name === '__construct') cls.injects = [...m.params.matchAll(/([A-Z][\w\\]*)\s+\$\w+/g)].map((x) => qualify(s, x[1]));
-}
-
-/** Functions outside any class. */
-function phpFunctions({ masked, li, out }: PhpScan, classRanges: [number, number][]): void {
-  for (const m of masked.matchAll(/(?:^|\n)\s*function\s+(\w+)\s*\(/g)) {
-    if (classRanges.some(([a, b]) => m.index! >= a && m.index! <= b)) continue;
-    const bOpen = masked.indexOf('{', m.index! + m[0].length);
-    const bClose = matchBrace(masked, bOpen);
-    if (bClose < 0) continue;
-    const block = masked.slice(bOpen, bClose + 1);
-    const cx = lexicalComplexity(block, braceNesting(block));
-    const line = li.line(m.index! + 1);
-    const endLine = li.line(bClose);
-    out.symbols.push({ name: m[1], qname: m[1], kind: 'function', line, endLine, signature: `function ${m[1]}()`, exported: true, complexity: cx.cyclomatic, cognitive: cx.cognitive, loc: endLine - line + 1, params: 0, calls: [], renders: [], decorators: [] });
-  }
 }
 
 function phpModelsAndViews({ code, li, out }: PhpScan): void {
@@ -235,15 +150,15 @@ function scheduledName(m: RegExpMatchArray, target: RegExp): string {
   return (m[2].match(target)?.slice(1).find(Boolean) ?? m[1]).slice(0, 60);
 }
 
-function phpSecurityAndRefs(s: PhpScan): void {
-  const { code, masked, rel, li, out } = s;
+function phpSecurityAndRefs(s: PhpScan, root: Syn): void {
+  const { code, rel, li, out } = s;
   if (/(Auth|Hash|Sanctum|Passport|Fortify|Gate)::|auth\(\)|Authenticatable|Illuminate\\Auth/.test(code) || /auth|login|register|password/i.test(rel)) {
     out.flags.push('auth');
     out.security.push({ rule: 'auth-sensitive-area', line: 1, severity: 'info', category: 'auth', message: 'Authentication / authorization code' });
   }
   out.security.push(...scanPatterns(code, li, PHP_SECURITY));
-  const declared = new Set(out.declaredTypes);
-  out.typeRefs = [...new Set([...masked.matchAll(/(?:new\s+|\b)([A-Z]\w+)(?=::|\s+\$|\s*\(|\))/g)].map((x) => x[1]).filter((x) => !declared.has(x)))].slice(0, 300).map((x) => qualify(s, x));
+  const declared = new Set(out.declaredTypes.map((t) => qualify(s, t)));
+  out.typeRefs = phpClassNames(root, (name) => qualify(s, name)).filter((x) => !declared.has(x)).slice(0, 300);
 }
 
 function phpClassKind(name: string, ext: string[], impl: string[], rel: string, body: string): SymbolKind {

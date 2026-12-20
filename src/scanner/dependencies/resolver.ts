@@ -3,6 +3,7 @@ import path from 'node:path';
 import type { ImportRef, ParsedFile } from '../ir.js';
 import type { ProjectInfo } from '../discovery/project.js';
 import { parseJsonLoose } from '../discovery/project.js';
+import { Includes, RustModules } from './native.js';
 
 export type EdgeType =
   | 'imports' | 'dynamic-import' | 'requires' | 're-exports' | 'type-import' | 'includes' | 'references'
@@ -53,7 +54,7 @@ const EDGE_TYPE_OF_KIND = new Map<string, EdgeType>([['dynamic', 'dynamic-import
 const TYPE_REF_LANGS = new Set(['php', 'java', 'kotlin', 'csharp', 'ruby']);
 
 function stripExt(p: string): string {
-  return p.replace(/\.(d\.ts|[cm]?[jt]sx?|vue|svelte|py|php|rb|dart|go|java|kt|cs)$/, '');
+  return p.replace(/\.(d\.ts|[cm]?[jt]sx?|vue|svelte|py|php|rb|dart|go|java|kt|cs|rs)$/, '');
 }
 
 function pushTo<K, V>(m: Map<K, V[]>, k: K, v: V): void {
@@ -216,7 +217,10 @@ class JsResolver {
 
   /** Resolution for CSS/HTML references: relative to the file, then to the root. */
   resolveAsset(from: string, spec: string): JsResolution {
-    return { file: this.fx.js(path.posix.join(path.posix.dirname(from), spec)) ?? this.fx.js(spec.replace(/^\.\//, '')) ?? undefined };
+    const beside = path.posix.join(path.posix.dirname(from), spec);
+    // Sass: `@import "variables"` also means `_variables.scss`
+    const partial = path.posix.join(path.posix.dirname(beside), `_${path.posix.basename(beside).replace(/\.s[ac]ss$/, '')}`);
+    return { file: this.fx.js(beside) ?? this.fx.js(spec.replace(/^\.\//, '')) ?? (/\.s[ac]ss$/.test(from) ? this.fx.exists(`${partial}.scss`) ?? this.fx.exists(`${partial}.sass`) : null) ?? undefined };
   }
 
   private found(file: string | null): JsResolution {
@@ -388,6 +392,11 @@ class TypeIndex {
     }
   }
 
+  /** Whether the project declares types in a C# namespace or below it. */
+  hasNamespace(name: string): boolean {
+    return this.nsTypes.has(name) || [...this.nsTypes.keys()].some((n) => n.startsWith(`${name}.`));
+  }
+
   /** PHP class file via composer PSR-4 prefixes, falling back to the Laravel `App\` → `app/` convention. */
   psr4(fq: string): string | null {
     for (const p of this.project.composerPsr4) {
@@ -403,6 +412,12 @@ class TypeIndex {
   }
 }
 
+/** `A.B.C`, `A.B` and `A`: code in a C# namespace sees the types of those around it. */
+function enclosingNamespaces(name: string): string[] {
+  const parts = name.split('.');
+  return [...parts.map((_, i) => parts.slice(0, parts.length - i).join('.')), ''];
+}
+
 // ===================================================================== linking
 
 interface TypeRefTarget { target: string; certainty: 'confirmed' | 'inferred'; confidence: number; why: string }
@@ -412,19 +427,23 @@ class Linker {
   readonly res: ResolveResult = { edges: [], externals: new Map(), unresolved: [], bindings: new Map(), builtins: 0, resolve: () => undefined, scriptSource: () => undefined, fqcn: new Map(), declaredByName: new Map(), pyModule: () => undefined };
   private readonly edgeKeys = new Set<string>();
   private readonly byPath: Map<string, ParsedFile>;
+  /** C#: namespaces that one file opens for the whole project. */
+  private readonly globalUsings: string[];
   private readonly goDirFiles = new Map<string, string[]>();
   private readonly linkers: Map<string, (f: ParsedFile, imp: ImportRef, type: EdgeType, ev: string) => void>;
 
   constructor(files: ParsedFile[], private readonly project: ProjectInfo, private readonly fx: FileIndex, private readonly js: JsResolver, private readonly py: PyResolver, private readonly types: TypeIndex) {
     this.byPath = new Map(files.map((f) => [f.path, f]));
+    this.globalUsings = files.flatMap((f) => (f.meta.globalUsings as string[] | undefined) ?? []);
     for (const f of files) if (f.language === 'go' && !f.isTest) pushTo(this.goDirFiles, dirOf(f.path), f.path);
     const jsLike = this.linkJs.bind(this);
     const jvm = this.linkJvm.bind(this);
+    const includes = new Includes(files).linker(this);
     this.linkers = new Map(Object.entries({
       typescript: jsLike, javascript: jsLike, vue: jsLike, svelte: jsLike, css: jsLike, html: jsLike, erb: jsLike,
       python: this.linkPython.bind(this), php: this.linkPhp.bind(this), java: jvm, kotlin: jvm,
       csharp: this.linkCsharp.bind(this), go: this.linkGo.bind(this), ruby: this.linkRuby.bind(this),
-      dart: this.linkDart.bind(this), rust: this.linkRust.bind(this),
+      dart: this.linkDart.bind(this), rust: new RustModules(files, project).linker(this), c: includes, cpp: includes,
     }));
   }
 
@@ -436,7 +455,7 @@ class Linker {
 
   // ---------------------------------------------------------------- recording
 
-  private addEdge(e: FileEdge): void {
+  addEdge(e: FileEdge): void {
     if (e.from === e.to) return;
     const k = `${e.from}|${e.to}|${e.type}`;
     if (this.edgeKeys.has(k)) return;
@@ -444,23 +463,23 @@ class Linker {
     this.res.edges.push(e);
   }
 
-  private confirmed(f: ParsedFile, to: string, type: EdgeType, evidence: string, line: number | undefined, confidence = 1): void {
+  confirmed(f: ParsedFile, to: string, type: EdgeType, evidence: string, line: number | undefined, confidence = 1): void {
     this.addEdge({ from: f.path, to, type, certainty: 'confirmed', confidence, evidence, line });
   }
 
-  private addExternal(name: string, ecosystem: string, from: string): void {
+  addExternal(name: string, ecosystem: string, from: string): void {
     const ex = this.res.externals.get(name) ?? { ecosystem, files: new Set<string>() };
     ex.files.add(from);
     this.res.externals.set(name, ex);
   }
 
-  private bind(from: string, local: string, b: Binding): void {
+  bind(from: string, local: string, b: Binding): void {
     let m = this.res.bindings.get(from);
     if (!m) this.res.bindings.set(from, (m = new Map()));
     pushTo(m, local, b);
   }
 
-  private unresolved(f: ParsedFile, imp: ImportRef): void {
+  unresolved(f: ParsedFile, imp: ImportRef): void {
     this.res.unresolved.push({ from: f.path, specifier: imp.specifier, line: imp.line });
   }
 
@@ -531,7 +550,11 @@ class Linker {
   }
 
   private linkCsharp(f: ParsedFile, imp: ImportRef): void {
-    if (!this.types.nsTypes.has(imp.specifier) && !/^(System|Microsoft)(\.|$)/.test(imp.specifier)) this.addExternal(imp.specifier.split('.').slice(0, 2).join('.'), 'nuget', f.path);
+    const type = this.types.fqcn.get(imp.specifier); // `using Money = Shop.Core.Money` and `using static Shop.Core.Money`
+    if (type) {
+      this.confirmed(f, type, 'imports', `using ${imp.specifier}`, imp.line);
+      for (const [local, name] of Object.entries(imp.locals)) this.bind(f.path, local, { file: type, name });
+    } else if (!this.types.hasNamespace(imp.specifier) && !/^(System|Microsoft)(\.|$)/.test(imp.specifier)) this.addExternal(imp.specifier.split('.').slice(0, 2).join('.'), 'nuget', f.path);
   }
 
   private linkGo(f: ParsedFile, imp: ImportRef): void {
@@ -583,29 +606,6 @@ class Linker {
     for (const t of this.byPath.get(target)!.declaredTypes) this.bind(f.path, t, { file: target, name: t });
   }
 
-  private linkRust(f: ParsedFile, imp: ImportRef, _type: EdgeType, ev: string): void {
-    const c = imp.specifier.startsWith('mod:') ? this.rustModule(f, imp.specifier.slice(4))
-      : imp.specifier.startsWith('crate::') ? this.rustCratePath(f, imp.specifier.slice(7).split('::'))
-      : null;
-    if (c) this.confirmed(f, c, 'imports', ev, imp.line);
-  }
-
-  private rustModule(f: ParsedFile, name: string): string | null {
-    const dir = path.posix.dirname(f.path);
-    return this.fx.exists(`${dir}/${name}.rs`) ?? this.fx.exists(`${dir}/${name}/mod.rs`);
-  }
-
-  /** Longest prefix of `crate::a::b::Item` that names a module file under the crate's `src/`. */
-  private rustCratePath(f: ParsedFile, parts: string[]): string | null {
-    const srcRoot = f.path.includes('src/') ? f.path.slice(0, f.path.indexOf('src/') + 4) : '';
-    for (let i = parts.length; i > 0; i--) {
-      const mod = parts.slice(0, i).join('/');
-      const c = this.fx.exists(`${srcRoot}${mod}.rs`) ?? this.fx.exists(`${srcRoot}${mod}/mod.rs`);
-      if (c) return c;
-    }
-    return null;
-  }
-
   private linkRelative(f: ParsedFile, imp: ImportRef, type: EdgeType, ev: string): void {
     const c = imp.specifier.startsWith('.') ? this.fx.exists(path.posix.join(path.posix.dirname(f.path), imp.specifier)) : null;
     if (c) this.confirmed(f, c, type, ev, imp.line);
@@ -615,7 +615,7 @@ class Linker {
 
   /** Type references (same namespace/package, Rails autoload, C# usings) link files without an import. */
   private linkTypeRefs(f: ParsedFile): void {
-    const usings = f.language === 'csharp' ? new Set([f.namespace ?? '', ...f.imports.map((i) => i.specifier)]) : new Set<string>();
+    const usings = f.language === 'csharp' ? new Set([...enclosingNamespaces(f.namespace ?? ''), ...f.imports.map((i) => i.specifier), ...this.globalUsings]) : new Set<string>();
     for (const ref of f.typeRefs) {
       const t = this.typeRefTarget(f, ref, usings);
       if (!t || t.target === f.path) continue;
@@ -638,7 +638,7 @@ class Linker {
       case 'csharp': {
         for (const ns of usings) {
           const target = this.types.nsTypes.get(ns)?.get(ref);
-          if (target) return { target, certainty: 'inferred', confidence: 0.8, why: `type ${ref} via namespace ${ns || '(same)'}` };
+          if (target) return { target, certainty: 'confirmed', confidence: 0.9, why: `type ${ref} via namespace ${ns || '(same)'}` };
         }
         return undefined;
       }

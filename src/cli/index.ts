@@ -1,9 +1,11 @@
 #!/usr/bin/env node
 /* Repora CLI */
-import fs from 'node:fs';
 import path from 'node:path';
-import { spawn } from 'node:child_process';
-import { scanProject, TOOL_VERSION, type ScanOptions } from '../scanner/index.js';
+import { TOOL_VERSION } from '../scanner/index.js';
+import { codeFor, codeNote, count, list, num, openFile, parseArgs, print, projectPath, readDiff, scanFrom, scanOptions, text, UsageError, wantsJson, writeFileSafe, type Command, type Parsed } from './common.js';
+import { setupCommand } from './setup.js';
+import { watchCommand } from './watch.js';
+import { reviewCommand } from './review.js';
 import { ALL_FORMATS, writeExports, type ExportFormat } from '../renderer/exporter.js';
 import { textSummary, architectureReport } from '../renderer/markdown.js';
 import { compareProjectScans, defaultDirs, historyKeyFor } from '../sdk/index.js';
@@ -41,6 +43,9 @@ Usage:
   repora impact <path> --diff FILE      What may break because of a diff ("-" reads it from stdin)
   repora query <path> <query>           Find code by its properties and links (syntax: README, "Queries")
   repora check <path> [--rules FILE]    Check architecture rules (default: <path>/${RULES_FILE})
+  repora watch <path> [options]         Keep the HTML universe up to date while you work
+  repora review <path> --diff FILE      What a change affects and which rules it newly breaks, for a pull request
+  repora setup [tool...]                Connect AI tools to this project: claude, cursor, vscode, gemini, codex
   repora mcp [--allow-root dir] [--output-dir dir]   Start the MCP server on stdio
 
 Scan options:
@@ -73,7 +78,14 @@ Output options:
   --format text|json|md|sarif   check: output format (default text)
   --baseline FILE            check: ignore the violations recorded in this file
   --save-baseline FILE       check: record all current violations in this file
-  --open                     visualize: open the HTML in the default browser
+  --compare-to DIR           review: a copy of the project before the change, to report only what is new
+  --interval MS              watch: time between two looks at the files (default 1000)
+  --project DIR              setup: the project the AI tools may read (default: the current folder)
+  --global                   setup: for all projects of the user instead of this one (cursor, gemini, codex)
+  --dry-run, --remove        setup: only show what would change; undo an earlier setup
+  --print                    setup: print the entry, for a tool that is not listed
+  --include-code             visualize/watch: put the source code into the page, secrets removed (default: no code)
+  --open                     visualize/watch: open the HTML in the default browser
 
 Examples:
   repora scan ./my-project
@@ -85,80 +97,11 @@ Examples:
   repora impact ./my-project src/models/User.ts
   git diff main | repora impact . --diff -
   repora query ./my-project "type:function complexity>15 tests=0 sort:complexity"
+  repora watch ./my-project --open
+  repora setup claude cursor
   repora check ./my-project --format sarif --out architecture.sarif
   repora mcp
 `;
-
-const BOOL_FLAGS = new Set(['metrics', 'open', 'quiet', 'no-gitignore', 'no-default-ignores', 'follow-symlinks', 'absolute-paths', 'no-cache', 'no-history', 'no-workers', 'help', 'version', 'json']);
-interface Parsed { cmd: string; pos: string[]; flags: Record<string, string | boolean>; multi: Record<string, string[]> }
-function parseArgs(argv: string[]): Parsed {
-  const out: Parsed = { cmd: '', pos: [], flags: {}, multi: {} };
-  for (let i = 0; i < argv.length; i++) {
-    const a = argv[i];
-    if (a === '-h') { out.flags.help = true; continue; }
-    if (a === '-v') { out.flags.version = true; continue; }
-    if (a.startsWith('--')) {
-      let [k, v] = a.slice(2).split(/=(.*)/s, 2) as [string, string | undefined];
-      if (v === undefined) {
-        if (BOOL_FLAGS.has(k)) { out.flags[k] = true; continue; }
-        v = argv[i + 1];
-        if (v === undefined || v.startsWith('--')) throw new UsageError(`Option --${k} needs a value`);
-        i++;
-      }
-      out.flags[k] = v;
-      (out.multi[k] ??= []).push(v);
-      continue;
-    }
-    if (!out.cmd) out.cmd = a; else out.pos.push(a);
-  }
-  return out;
-}
-class UsageError extends Error {}
-
-const list = (v: string | boolean | undefined) => (typeof v === 'string' ? v.split(',').map((s) => s.trim()).filter(Boolean) : undefined);
-const num = (v: string | boolean | undefined, name: string, min: number, max: number) => {
-  if (v === undefined) return undefined;
-  const n = Number(v);
-  if (!Number.isInteger(n) || n < min || n > max) throw new UsageError(`--${name} must be an integer between ${min} and ${max}`);
-  return n;
-};
-
-function scanOptions(p: Parsed, projectPath: string): ScanOptions & { outputDir: string } {
-  const f = p.flags;
-  const dirs = defaultDirs(typeof f['output-dir'] === 'string' ? f['output-dir'] : undefined);
-  const quiet = !!f.quiet;
-  let last = 0;
-  return {
-    projectPath,
-    outputDir: dirs.outputDir,
-    ignorePatterns: list(f.ignore),
-    maxFiles: num(f['max-files'], 'max-files', 1, 1_000_000),
-    maxFileSize: num(f['max-file-size'], 'max-file-size', 1024, 100 * 1024 * 1024),
-    maxDepth: num(f.depth, 'depth', 1, 4),
-    respectGitignore: !f['no-gitignore'],
-    useDefaultIgnores: !f['no-default-ignores'],
-    followSymlinks: !!f['follow-symlinks'],
-    includeAbsolutePaths: !!f['absolute-paths'],
-    cacheDir: f['no-cache'] ? false : dirs.cacheDir,
-    historyDir: f['no-history'] ? false : dirs.historyDir,
-    workers: !f['no-workers'],
-    onProgress: quiet ? undefined : (stage, detail) => {
-      const now = Date.now();
-      if (now - last < 80 && stage === 'parse') return;
-      last = now;
-      process.stderr.write(`\r\x1b[2K  ⋯ ${stage}${detail ? ': ' + String(detail).slice(0, 70) : ''}`);
-    },
-  };
-}
-const doneProgress = (p: Parsed) => { if (!p.flags.quiet) process.stderr.write('\r\x1b[2K'); };
-
-function writeFileSafe(file: string, content: string) {
-  const abs = path.resolve(file);
-  if (fs.existsSync(abs) && fs.lstatSync(abs).isSymbolicLink()) throw new SecurityError(`Refusing to overwrite symbolic link ${abs}`);
-  fs.mkdirSync(path.dirname(abs), { recursive: true });
-  fs.writeFileSync(abs, content, 'utf8');
-  return abs;
-}
 
 function parseFormats(v: string | boolean | undefined, d: ExportFormat[]): ExportFormat[] {
   const l = list(v);
@@ -172,28 +115,6 @@ function parseFormats(v: string | boolean | undefined, d: ExportFormat[]): Expor
   });
 }
 
-function openFile(file: string) {
-  const [cmd, args] = process.platform === 'win32' ? ['explorer.exe', [file]] : process.platform === 'darwin' ? ['open', [file]] : ['xdg-open', [file]];
-  try { spawn(cmd, args, { detached: true, stdio: 'ignore', shell: false }).unref(); } catch { /* ignore */ }
-}
-
-/** Runs one subcommand; resolves to the exit code, or -1 to keep the process running. */
-type Command = (p: Parsed) => Promise<number> | number;
-
-const text = (v: string | boolean | undefined): string | undefined => (typeof v === 'string' ? v : undefined);
-const print = (content: string): void => { process.stdout.write(content + '\n'); };
-
-function projectPath(p: Parsed): string {
-  if (!p.pos[0]) throw new UsageError(`"${p.cmd}" needs a project path`);
-  return p.pos[0];
-}
-
-/** Scans the project named on the command line, clearing the progress line afterwards. */
-async function scanFrom(p: Parsed, opts: ScanOptions): Promise<ArchitectureGraph> {
-  const g = await scanProject(opts);
-  doneProgress(p);
-  return g;
-}
 
 function renderScan(g: ArchitectureGraph, format: string): string {
   switch (format) {
@@ -240,10 +161,12 @@ const visualizeCommand: Command = async (p) => {
   // the HTML is written here rather than by writeExports so that it can carry the initial view
   const res = writeExports(g, { outputDir, formats: formats.filter((f) => f !== 'html') });
   const htmlPath = path.join(res.outputDir, `${safeFileName(g.project.name)}.repora.html`);
-  if (html) writeFileSafe(htmlPath, generateHtml(g, { view }));
+  const code = html ? codeFor(p, opts, g) : undefined;
+  if (html) writeFileSafe(htmlPath, generateHtml(g, { view, code }));
   console.log(textSummary(g));
   console.log('');
   if (html) console.log(`  ✦ Universe: ${htmlPath}`);
+  if (code) console.log(`  ! ${codeNote(code)}`);
   for (const f of res.files) console.log(`  · ${f.format.padEnd(16)} ${f.path}`);
   if (html && p.flags.open) openFile(htmlPath);
   return 0;
@@ -306,7 +229,6 @@ const traceCommand: Command = async (p) => {
   return 0;
 };
 
-const count = (n: number, one: string): string => `${n} ${one}${n === 1 ? '' : 's'}`;
 const mark = (certainty: string): string => (certainty === 'inferred' ? '  [inferred]' : '');
 
 function printList(title: string, lines: string[], limit: number): void {
@@ -355,14 +277,6 @@ function printImpact(r: ImpactResult, limit: number): void {
   console.log(`\n${r.note}`);
 }
 
-/** Reads a diff from a file, or from standard input for "-". */
-function readDiff(source: string): string {
-  if (source !== '-' && !fs.existsSync(source)) throw new UsageError(`--diff: file not found: ${source}`);
-  const raw = fs.readFileSync(source === '-' ? 0 : source);
-  // PowerShell 5 writes UTF-16 when it redirects output to a file
-  return raw[0] === 0xff && raw[1] === 0xfe ? raw.toString('utf16le') : raw.toString('utf8');
-}
-
 async function diffCommand(p: Parsed, source: string, limit: number, maxDistance: number | undefined): Promise<number> {
   if (p.pos.length > 1) throw new UsageError('impact takes either targets or --diff, not both');
   const diff = readDiff(source);
@@ -389,7 +303,6 @@ const impactCommand: Command = async (p) => {
   return r.targets.length ? 0 : 1;
 };
 
-const wantsJson = (p: Parsed): boolean => p.flags.format === 'json' || !!p.flags.json;
 
 const guideCommand: Command = async (p) => {
   const guide = guideProject(await scanFrom(p, { ...scanOptions(p, projectPath(p)), historyDir: false }), text(p.flags.area));
@@ -483,6 +396,7 @@ const mcpCommand: Command = (p) => {
 const COMMANDS = new Map<string, Command>([
   ['scan', scanCommand], ['visualize', visualizeCommand], ['report', reportCommand], ['compare', compareCommand],
   ['snapshots', snapshotsCommand], ['search', searchCommand], ['trace', traceCommand], ['impact', impactCommand], ['query', queryCommand], ['guide', guideCommand], ['explain', explainCommand], ['plan', planCommand], ['check', checkCommand], ['mcp', mcpCommand],
+  ['watch', watchCommand], ['setup', setupCommand], ['review', reviewCommand],
 ]);
 
 async function main(argv: string[]): Promise<number> {

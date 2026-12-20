@@ -1,6 +1,6 @@
 {
  "schemaVersion": "1.0",
- "generatedAt": "2026-12-20T13:00:46.866Z",
+ "generatedAt": "2026-12-20T16:08:37.193Z",
  "tool": {
   "name": "repora",
   "version": "1.0.0"
@@ -290,7 +290,7 @@
     "transitive": 0,
     "children": 2
    },
-   "description": "1 module, 1 util",
+   "description": "2 module",
    "health": {
     "score": 100,
     "complexityScore": 100,
@@ -347,7 +347,7 @@
    "id": "file:app/db.py",
    "kind": "file",
    "name": "db.py",
-   "type": "util",
+   "type": "module",
    "parent": "module:Backend:app",
    "path": "app/db.py",
    "domain": "Backend",
@@ -373,7 +373,7 @@
    },
    "meta": {
     "side": "server",
-    "roleConfidence": 1,
+    "roleConfidence": 4,
     "imports": [
      "sqlalchemy {create_engine}",
      "sqlalchemy.orm {sessionmaker, DeclarativeBase}"
@@ -1319,7 +1319,7 @@
    },
    "meta": {
     "side": "server",
-    "roleConfidence": 0.56,
+    "roleConfidence": 1,
     "imports": [
      "app.models {Transaction, Account}"
     ],
@@ -1400,7 +1400,7 @@
    ],
    "meta": {
     "side": "server",
-    "roleConfidence": 0.56,
+    "roleConfidence": 1,
     "flags": [
      "auth"
     ],
@@ -1791,7 +1791,7 @@
    },
    "meta": {
     "side": "server",
-    "roleConfidence": 0.94,
+    "roleConfidence": 1,
     "isTest": true,
     "imports": [
      "app.services.ledger {post_transaction}"
@@ -5153,7 +5153,7 @@
    },
    {
     "rule": "missing-tests",
-    "title": "No associated tests found",
+    "title": "No test uses this file directly",
     "category": "tests",
     "severity": "low",
     "confidence": 0.6,
@@ -5166,7 +5166,7 @@
    },
    {
     "rule": "missing-tests",
-    "title": "No associated tests found",
+    "title": "No test uses this file directly",
     "category": "tests",
     "severity": "low",
     "confidence": 0.6,
@@ -5179,7 +5179,7 @@
    },
    {
     "rule": "missing-tests",
-    "title": "No associated tests found",
+    "title": "No test uses this file directly",
     "category": "tests",
     "severity": "low",
     "confidence": 0.6,
@@ -5192,7 +5192,7 @@
    },
    {
     "rule": "missing-tests",
-    "title": "No associated tests found",
+    "title": "No test uses this file directly",
     "category": "tests",
     "severity": "low",
     "confidence": 0.6,
@@ -5205,7 +5205,7 @@
    },
    {
     "rule": "missing-tests",
-    "title": "No associated tests found",
+    "title": "No test uses this file directly",
     "category": "tests",
     "severity": "low",
     "confidence": 0.6,
@@ -5218,7 +5218,7 @@
    },
    {
     "rule": "missing-tests",
-    "title": "No associated tests found",
+    "title": "No test uses this file directly",
     "category": "tests",
     "severity": "low",
     "confidence": 0.6,
@@ -5231,7 +5231,7 @@
    },
    {
     "rule": "missing-tests",
-    "title": "No associated tests found",
+    "title": "No test uses this file directly",
     "category": "tests",
     "severity": "low",
     "confidence": 0.6,
@@ -5244,7 +5244,7 @@
    },
    {
     "rule": "missing-tests",
-    "title": "No associated tests found",
+    "title": "No test uses this file directly",
     "category": "tests",
     "severity": "low",
     "confidence": 0.6,
@@ -5257,7 +5257,7 @@
    },
    {
     "rule": "missing-tests",
-    "title": "No associated tests found",
+    "title": "No test uses this file directly",
     "category": "tests",
     "severity": "low",
     "confidence": 0.6,
@@ -5319,8 +5319,8 @@
   ]
  },
  "scan": {
-  "startedAt": "2026-12-20T13:00:46.687Z",
-  "durationMs": 185,
+  "startedAt": "2026-12-20T16:08:37.032Z",
+  "durationMs": 175,
   "filesScanned": 18,
   "filesParsed": 18,
   "filesFromCache": 0,
@@ -5343,8 +5343,8 @@
  "history": {
   "snapshots": [
    {
-    "id": "2026-12-17T13-00-46-866Z",
-    "createdAt": "2026-12-17T13:00:46.866Z",
+    "id": "2026-12-17T16-08-37-193Z",
+    "createdAt": "2026-12-17T16:08:37.193Z",
     "score": 89,
     "files": {
      "app/__init__.py": [
@@ -5589,8 +5589,8 @@
     }
    },
    {
-    "id": "2026-12-20T13-00-46-866Z",
-    "createdAt": "2026-12-20T13:00:46.866Z",
+    "id": "2026-12-20T16-08-37-193Z",
+    "createdAt": "2026-12-20T16:08:37.193Z",
     "score": 89,
     "files": {
      "app/__init__.py": [
@@ -5848,6 +5848,6 @@
     }
    }
   ],
-  "currentId": "2026-12-20T13-00-46-866Z"
+  "currentId": "2026-12-20T16-08-37-193Z"
  }
 }

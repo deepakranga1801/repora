@@ -312,7 +312,7 @@ test('worker threads give the same graph as the main thread', async () => {
 test('vendored grammars match their recorded checksums and licences', () => {
   for (const dir of ['src/grammars', 'dist/grammars']) {
     const readme = fs.readFileSync(path.join(ROOT, dir, 'README.md'), 'utf8');
-    for (const language of ['python', 'java', 'go']) {
+    for (const language of ['python', 'java', 'go', 'rust', 'c', 'cpp', 'csharp', 'php']) {
       const hash = crypto.createHash('sha256').update(fs.readFileSync(path.join(ROOT, dir, `tree-sitter-${language}.wasm`))).digest('hex');
       assert.ok(readme.includes(hash), `${dir}: ${language}`);
       assert.match(fs.readFileSync(path.join(ROOT, dir, `tree-sitter-${language}.LICENSE`), 'utf8'), /MIT License/);

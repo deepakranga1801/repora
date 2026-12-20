@@ -202,7 +202,7 @@ class Page {
     const schedule = (run, after = 0) => { this.#due.push({ id: ++this.#lastId, at: this.#now + Math.max(1, after), run }); return this.#lastId; };
     class Blob { constructor(parts) { this.text = parts.join(''); } }
     this.globals = {
-      document, window, Node, Blob, location: { hash: '' }, innerWidth: this.width, innerHeight: this.height,
+      document, window, Node, Blob, location: { hash: '', href: 'file:///scan.html' }, history: { replaceState: (_, __, url) => { this.globals.location.hash = url; } }, innerWidth: this.width, innerHeight: this.height,
       navigator: { clipboard: { writeText: async (text) => { this.copied.push(text); } } },
       matchMedia: () => ({ matches: false }), performance: { now: () => this.#now },
       requestAnimationFrame: (run) => schedule(() => run(this.#now), 16), setTimeout: schedule, clearTimeout: (id) => { this.#due = this.#due.filter((t) => t.id !== id); },
@@ -254,8 +254,10 @@ class Page {
 }
 
 /** Opens a generated page and lets its opening animation finish. */
-export function openPage(html) {
-  const page = new Page(html).start();
+export function openPage(html, { hash = '' } = {}) {
+  const page = new Page(html);
+  page.globals.location.hash = hash;
+  page.start();
   page.wait(3000);
   return page;
 }

@@ -1,9 +1,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { projectFingerprint } from '../scanner/watch.js';
 import { scanProject, TOOL_VERSION } from '../scanner/index.js';
 import { changeImpact, hierarchy, moduleHealth, planFor, resolveNodeRef, searchGraph, traceDependencyPath } from '../graph/query.js';
 import { diffImpact } from '../graph/diff-impact.js';
-import type { ImpactResult } from '../graph/impact.js';
 import { explainNode } from '../graph/explain.js';
 import { guideProject } from '../graph/guide.js';
 import { CHANGE_KINDS, type ChangeKind } from '../graph/plan.js';
@@ -14,7 +14,8 @@ import { ALL_FORMATS, prepareOutputDir, writeExports, type ExportFormat } from '
 import { generateHtml } from '../renderer/html.js';
 import { compareProjectScans } from '../sdk/index.js';
 import { assertWithin, assertWithinAny, realpathSafe, safeFileName, SecurityError } from '../utils/paths.js';
-import type { ArchitectureGraph } from '../graph/types.js';
+import type { ArchitectureGraph, Issue } from '../graph/types.js';
+import { DEFAULT_MAX_CHARS, FLOW_SHAPES, fitAnswer, impactAnswer, issuesAnswer, outlineOf, type Answer } from './answers.js';
 
 export interface McpConfig {
   /** Project roots the server may scan (projectPath must be inside one of them). */
@@ -31,23 +32,26 @@ const ignoreSchema = { type: 'array', items: { type: 'string' }, description: 'E
 const projectPathSchema = { type: 'string', description: 'Path of the repository to analyse. Must be inside one of the server\'s allowed roots.' };
 const maxFilesSchema = { type: 'integer', minimum: 1, maximum: 200000, description: 'Maximum number of files to scan (default 20000).' };
 
-/** MCP tool definitions with JSON Schemas (draft 2020-12 compatible). */
-export const TOOL_DEFINITIONS = [
+const maxCharsSchema = { type: 'integer', minimum: 1000, maximum: 1000000, default: DEFAULT_MAX_CHARS, description: 'Longest answer, in characters (four are about one token). Longer lists are cut and counted in "omitted".' };
+
+interface ToolDefinition { name: string; title: string; description: string; inputSchema: { type: string; properties: Record<string, object>; required: string[]; additionalProperties: boolean } }
+
+const DEFINITIONS: ToolDefinition[] = [
   {
     name: 'visualize_project_universe',
     title: 'Visualize project universe',
-    description: 'Scans a repository (read-only, never executes code) and generates a standalone, offline interactive HTML "universe" of its architecture: domains, modules, files, functions/endpoints, dependency and execution-flow graphs, health scores and scan history. Returns project metadata, graph JSON, counts, scan summary, warnings and the generated HTML path.',
+    description: 'Scans a repository (read-only, never executes code) and generates a standalone, offline interactive HTML "universe" of its architecture: domains, modules, files, functions/endpoints, dependency and execution-flow graphs, health scores and scan history. Returns counts, health, warnings and the paths of the HTML and JSON files. To read the architecture yourself, use get_project_architecture instead.',
     inputSchema: {
       type: 'object',
       properties: {
         projectPath: projectPathSchema,
         maxDepth: { type: 'integer', minimum: 1, maximum: 4, default: 4, description: 'Hierarchy depth to include: 1 domains, 2 modules, 3 files, 4 functions/endpoints.' },
-        includeMetrics: { type: 'boolean', default: true, description: 'Include per-node metrics and health data in the returned graph JSON.' },
+        includeMetrics: { type: 'boolean', default: true, description: 'With includeGraph: include metrics and health data of each node.' },
         outputPath: { type: 'string', description: 'HTML file path or directory for the output. Must be inside the approved output directory. Defaults to the approved output directory.' },
         ignorePatterns: ignoreSchema,
         viewMode: { type: 'string', enum: VIEW_MODES, default: 'neural', description: 'Initial view of the generated HTML.' },
         maxFiles: maxFilesSchema,
-        includeGraph: { type: 'boolean', default: true, description: 'Return the full graph JSON in the response (omitted automatically above 4000 nodes; the JSON file is always written).' },
+        includeGraph: { type: 'boolean', default: false, description: 'Also return the graph JSON, if it fits into "maxChars". It is very large, and the JSON file is always written.' },
       },
       required: ['projectPath'],
       additionalProperties: false,
@@ -56,8 +60,8 @@ export const TOOL_DEFINITIONS = [
   {
     name: 'get_project_architecture',
     title: 'Get project architecture',
-    description: 'Returns discovered architecture: stack, languages, frameworks, entry points, databases, infrastructure, front-end/back-end boundaries, and the Core → Domains → Modules → Files hierarchy with metrics.',
-    inputSchema: { type: 'object', properties: { projectPath: projectPathSchema, maxDepth: { type: 'integer', minimum: 1, maximum: 4, default: 2 }, ignorePatterns: ignoreSchema, maxFiles: maxFilesSchema }, required: ['projectPath'], additionalProperties: false },
+    description: 'Returns discovered architecture: stack, languages, frameworks, entry points, databases, infrastructure, front-end/back-end boundaries, and the outline of domains, modules and files with their size and health.',
+    inputSchema: { type: 'object', properties: { projectPath: projectPathSchema, maxDepth: { type: 'integer', minimum: 1, maximum: 4, default: 2, description: '1 domains, 2 modules, 3 files, 4 functions.' }, area: { type: 'string', description: 'Only this domain, module or file, one level deeper.' }, ignorePatterns: ignoreSchema, maxFiles: maxFilesSchema }, required: ['projectPath'], additionalProperties: false },
   },
   {
     name: 'search_project_symbols',
@@ -75,7 +79,7 @@ export const TOOL_DEFINITIONS = [
     name: 'analyze_change_impact',
     title: 'Analyze change impact',
     description: 'Answers "what breaks if I change this?". Call it before editing or removing a file, function, class, model, route or package. Returns the affected files and symbols by distance, the routes and pages that reach the change, and the tests to run. Every entry is marked confirmed or inferred and names the code link behind it. After editing, pass the output of "git diff" as `diff` instead of `targets` to check the edits that were made.',
-    inputSchema: { type: 'object', properties: { projectPath: projectPathSchema, targets: { type: 'array', items: { type: 'string', minLength: 1 }, minItems: 1, maxItems: 50, description: 'What is about to change: file paths, "path#symbol", symbol names, routes ("GET /api/users"), modules or packages. Several targets are analysed as one change. Give either this or diff.' }, diff: { type: 'string', minLength: 1, maxLength: 4000000, description: 'A unified diff whose edits are already in the project, such as the output of "git diff".' }, maxDistance: { type: 'integer', minimum: 1, maximum: 50, description: 'Stop after this many hops (1 = direct users only). Default: no limit.' }, limit: { type: 'integer', minimum: 1, maximum: 2000, default: 100, description: 'Maximum entries per list; "omitted" reports how many were left out.' } }, required: ['projectPath'], additionalProperties: false },
+    inputSchema: { type: 'object', properties: { projectPath: projectPathSchema, targets: { type: 'array', items: { type: 'string', minLength: 1 }, minItems: 1, maxItems: 50, description: 'What is about to change: file paths, "path#symbol", symbol names, routes ("GET /api/users"), modules or packages. Several targets are analysed as one change. Give either this or diff.' }, diff: { type: 'string', minLength: 1, maxLength: 4000000, description: 'A unified diff whose edits are already in the project, such as the output of "git diff".' }, maxDistance: { type: 'integer', minimum: 1, maximum: 50, description: 'Stop after this many hops (1 = direct users only). Default: no limit.' }, limit: { type: 'integer', minimum: 1, maximum: 2000, default: 25, description: 'Maximum entries per list; "omitted" reports how many were left out.' } }, required: ['projectPath'], additionalProperties: false },
   },
   {
     name: 'get_project_guide',
@@ -105,19 +109,19 @@ export const TOOL_DEFINITIONS = [
     name: 'check_architecture_rules',
     title: 'Check architecture rules',
     description: `Checks the project against its architecture rules and returns every violation with file, line, evidence and certainty. Call it after editing code in a project that has a ${RULES_FILE}. Pass "rules" to try out rules without saving them.`,
-    inputSchema: { type: 'object', properties: { projectPath: projectPathSchema, rules: { type: 'array', maxItems: 200, items: { type: 'object' }, description: 'Rules to check instead of those in the project. Each has a "name", optionally "reason", "severity" ("error" or "warning") and "tests" (also apply to test files), and one of: {"from": query, "mustNotUse": query, "indirect"?: true}, {"target": query, "onlyUsedBy": query}, {"forbid": query}, {"noCycles": true}, {"minHealth": 0-100}. Queries are those of query_code_graph.' }, fresh: { type: 'boolean', default: false, description: 'Scan again instead of using a scan of the last two minutes. Set this after editing files.' }, limit: { type: 'integer', minimum: 1, maximum: 5000, default: 200 } }, required: ['projectPath'], additionalProperties: false },
+    inputSchema: { type: 'object', properties: { projectPath: projectPathSchema, rules: { type: 'array', maxItems: 200, items: { type: 'object' }, description: 'Rules to check instead of those in the project. Each has a "name", optionally "reason", "severity" ("error" or "warning") and "tests" (also apply to test files), and one of: {"from": query, "mustNotUse": query, "indirect"?: true}, {"target": query, "onlyUsedBy": query}, {"forbid": query}, {"noCycles": true}, {"minHealth": 0-100}. Queries are those of query_code_graph.' }, limit: { type: 'integer', minimum: 1, maximum: 5000, default: 50 } }, required: ['projectPath'], additionalProperties: false },
   },
   {
     name: 'analyze_module_health',
     title: 'Analyze module health',
     description: 'Health analysis for the whole project or one domain/module/file: scores with methodology, findings with evidence, severity, confidence and remediation, most complex functions and coupling. Static analysis only — not runtime security, performance or real coverage.',
-    inputSchema: { type: 'object', properties: { projectPath: projectPathSchema, module: { type: 'string', description: 'Domain, module, file or symbol reference. Omit for the whole project.' }, ignorePatterns: ignoreSchema }, required: ['projectPath'], additionalProperties: false },
+    inputSchema: { type: 'object', properties: { projectPath: projectPathSchema, module: { type: 'string', description: 'Domain, module, file or symbol reference. Omit for the whole project.' }, limit: { type: 'integer', minimum: 1, maximum: 5000, default: 25, description: 'Maximum findings, worst first. "byRule" always counts all.' }, ignorePatterns: ignoreSchema }, required: ['projectPath'], additionalProperties: false },
   },
   {
     name: 'get_application_flow',
     title: 'Get application flow',
     description: 'Returns discovered execution flows: HTTP routes, backend chains (route → middleware → controller → service → repository → model → database), cross-system UI → API → DB flows, website map, user journeys, jobs, events and integrations. Inferred steps are marked.',
-    inputSchema: { type: 'object', properties: { projectPath: projectPathSchema, kind: { type: 'string', enum: ['all', 'routes', 'backend', 'cross-system', 'website', 'journeys', 'jobs', 'events', 'integrations'], default: 'all' }, filter: { type: 'string', description: 'Case-insensitive substring filter on flow titles / route paths.' }, limit: { type: 'integer', minimum: 1, maximum: 1000, default: 50 } }, required: ['projectPath'], additionalProperties: false },
+    inputSchema: { type: 'object', properties: { projectPath: projectPathSchema, kind: { type: 'string', enum: ['all', 'routes', 'backend', 'cross-system', 'website', 'journeys', 'jobs', 'events', 'integrations'], default: 'all', description: '"all" gives the number of each kind and a few examples.' }, filter: { type: 'string', description: 'Case-insensitive substring filter on flow titles / route paths.' }, limit: { type: 'integer', minimum: 1, maximum: 1000, default: 25 } }, required: ['projectPath'], additionalProperties: false },
   },
   {
     name: 'compare_project_scans',
@@ -131,7 +135,18 @@ export const TOOL_DEFINITIONS = [
     description: 'Writes exports into the approved output directory: standalone HTML, JSON graph, SVG, and Markdown architecture / dependency / health / flow reports.',
     inputSchema: { type: 'object', properties: { projectPath: projectPathSchema, formats: { type: 'array', items: { type: 'string', enum: ALL_FORMATS }, default: ['architecture-md', 'health-md', 'json'] }, outputPath: { type: 'string', description: 'Directory inside the approved output directory.' }, ignorePatterns: ignoreSchema, maxFiles: maxFilesSchema }, required: ['projectPath'], additionalProperties: false },
   },
-] as const;
+];
+
+/** MCP tool definitions with JSON Schemas (draft 2020-12 compatible). */
+export const TOOL_DEFINITIONS = DEFINITIONS.map((t) => ({ ...t, inputSchema: { ...t.inputSchema, properties: { ...t.inputSchema.properties, maxChars: maxCharsSchema } } }));
+
+/** How to get what did not fit into an answer, per tool. */
+const NARROWER: Record<string, string> = {
+  get_project_architecture: 'use "area" for one domain', search_project_symbols: 'use a more exact query, "kinds" or "types"',
+  analyze_change_impact: 'name a function instead of a file, or use "maxDistance"', query_code_graph: 'add terms to the query',
+  analyze_module_health: 'use "module" for one part of the project', get_application_flow: 'use "kind" and "filter"',
+  get_project_guide: 'use "area" for one area', explain_code: 'ask for fewer targets', visualize_project_universe: 'read the file at "jsonPath"',
+};
 
 export class ToolError extends Error {}
 
@@ -172,7 +187,7 @@ const FLOW_KINDS: [string, keyof ArchitectureGraph['flows']][] = [
 
 /** Stateful tool runner (holds a small scan cache). */
 export class ToolRunner {
-  private cache = new Map<string, { at: number; graph: ArchitectureGraph }>();
+  private cache = new Map<string, { state: string; graph: Promise<ArchitectureGraph> }>();
   constructor(private cfg: McpConfig) {
     if (!cfg.allowedRoots.length) throw new Error('At least one allowed root is required');
   }
@@ -189,18 +204,20 @@ export class ToolRunner {
     return assertWithin(base, path.resolve(base, p), 'outputPath');
   }
 
-  private async graphFor(projectPath: string, opts: { ignorePatterns?: string[]; maxFiles?: number; maxDepth?: number; fresh?: boolean } = {}): Promise<ArchitectureGraph> {
+  /** The graph of the project as it is now: an earlier scan is used again only if no file has changed since. */
+  private graphFor(projectPath: string, opts: { ignorePatterns?: string[]; maxFiles?: number; maxDepth?: number; record?: boolean } = {}): Promise<ArchitectureGraph> {
     const root = this.resolveProject(projectPath);
+    const scan = { projectPath: root, ignorePatterns: opts.ignorePatterns, maxFiles: opts.maxFiles, maxDepth: opts.maxDepth, followSymlinks: false };
     const key = JSON.stringify([root, opts.ignorePatterns ?? [], opts.maxFiles ?? null, opts.maxDepth ?? 4]);
-    const hit = this.cache.get(key);
-    if (hit && !opts.fresh && Date.now() - hit.at < 120_000) return hit.graph;
+    const state = projectFingerprint(scan), known = this.cache.get(key);
+    if (known && !opts.record && known.state === state) return known.graph;
     this.cfg.log?.(`scanning ${root}`);
-    const graph = await scanProject({
-      projectPath: root, ignorePatterns: opts.ignorePatterns, maxFiles: opts.maxFiles, maxDepth: opts.maxDepth,
-      historyDir: this.cfg.historyDir, cacheDir: this.cfg.cacheDir, followSymlinks: false,
-    });
-    this.cache.set(key, { at: Date.now(), graph });
+    // the first scan of a session is recorded, and those asked for; not one for every edit in between
+    const graph = scanProject({ ...scan, historyDir: this.cfg.historyDir, cacheDir: this.cfg.cacheDir, recordHistory: opts.record || !known });
+    this.cache.delete(key);
+    this.cache.set(key, { state, graph });
     if (this.cache.size > 8) this.cache.delete(this.cache.keys().next().value!);
+    graph.catch(() => { if (this.cache.get(key)?.graph === graph) this.cache.delete(key); });
     return graph;
   }
 
@@ -225,19 +242,28 @@ export class ToolRunner {
     if (typeof args !== 'object' || args === null || Array.isArray(args)) throw new ToolError('Arguments must be an object');
     const tool = this.tools.get(name);
     if (!tool) throw new ToolError(`Unknown tool: ${name}`);
-    return tool(args);
+    const maxChars = int(args, 'maxChars', 1000, 1_000_000, DEFAULT_MAX_CHARS)!;
+    return fitAnswer(await tool(args), maxChars, NARROWER[name]);
   }
 
-  private async architecture(args: Args): Promise<Record<string, unknown>> {
+  private async architecture(args: Args): Promise<Answer> {
     const g = await this.graphFor(str(args, 'projectPath', true)!, { ignorePatterns: strArr(args, 'ignorePatterns'), maxFiles: int(args, 'maxFiles', 1, 200000) });
-    const depth = int(args, 'maxDepth', 1, 4, 2)!;
-    return { tool: { name: 'repora', version: TOOL_VERSION }, project: g.project, health: { score: g.health.score, grade: g.health.grade }, hierarchy: hierarchy(g, depth, 150), scan: summarizeScan(g), warnings: g.warnings };
+    const area = str(args, 'area'), start = area === undefined ? undefined : resolveNodeRef(g, area);
+    if (start === null) throw new ToolError(`Nothing in the project matches "${area}"`);
+    const outline = outlineOf(hierarchy(g, int(args, 'maxDepth', 1, 4, start ? 1 : 2), 150, start));
+    if (start) return { project: g.project.name, outline };
+    const { externals, envFiles, ...project } = g.project;
+    return {
+      tool: { name: 'repora', version: TOOL_VERSION },
+      project: { ...project, envFiles: envFiles.map((f) => ({ path: f.path, keys: f.keys.length })), mostUsedPackages: externals.slice(0, 15).map((x) => `${x.name} (${x.files})`) },
+      health: { score: g.health.score, grade: g.health.grade }, outline, scan: summarizeScan(g), warnings: g.warnings,
+    };
   }
 
   private async search(args: Args): Promise<Record<string, unknown>> {
     const g = await this.graphFor(str(args, 'projectPath', true)!);
     const hits = searchGraph(g, str(args, 'query', true)!, { kinds: strArr(args, 'kinds'), types: strArr(args, 'types'), limit: int(args, 'limit', 1, 500, 25) });
-    return { query: args.query, count: hits.length, hits };
+    return { query: args.query, count: hits.length, hits: hits.map(({ id: _id, ...h }) => h) };
   }
 
   private async trace(args: Args): Promise<Record<string, unknown>> {
@@ -247,33 +273,44 @@ export class ToolRunner {
 
   private async health(args: Args): Promise<Record<string, unknown>> {
     const g = await this.graphFor(str(args, 'projectPath', true)!, { ignorePatterns: strArr(args, 'ignorePatterns') });
-    const ref = str(args, 'module');
-    if (ref) return moduleHealth(g, ref) as Record<string, unknown>;
-    const H = g.health;
-    return { score: H.score, grade: H.grade, methodology: H.methodology, categories: H.categories, cycles: H.cycles.slice(0, 50), issueCount: H.issues.length, issues: H.issues.slice(0, 150), duplicates: H.duplicates.slice(0, 30), coverage: H.coverage, disclaimers: H.disclaimers };
+    const ref = str(args, 'module'), limit = int(args, 'limit', 1, 5000, 25)!, H = g.health;
+    if (ref) {
+      const part = moduleHealth(g, ref) as Answer & { issues?: Issue[] };
+      if (part.error) throw new ToolError(String(part.error));
+      const { issues, recommendations: _advice, ...rest } = part;
+      return { ...rest, ...issuesAnswer(issues ?? [], limit) };
+    }
+    return {
+      score: H.score, grade: H.grade, methodology: H.methodology,
+      categories: H.categories.map(({ name, score, weight, severity, evidence }) => ({ name, score, weight, severity, evidence })),
+      ...issuesAnswer(H.issues, limit),
+      cycles: H.cycles.slice(0, 10).map((c) => c.path), duplicates: H.duplicates.slice(0, 10), coverage: H.coverage, disclaimers: H.disclaimers,
+    };
   }
 
   private async flows(args: Args): Promise<Record<string, unknown>> {
     const g = await this.graphFor(str(args, 'projectPath', true)!);
     const kind = str(args, 'kind') ?? 'all';
     const filter = (str(args, 'filter') ?? '').toLowerCase();
-    const limit = int(args, 'limit', 1, 1000, 50)!;
+    const limit = int(args, 'limit', 1, 1000, kind === 'all' ? 5 : 25)!;
     const matches = (x: { title?: string; path?: string; name?: string }): boolean => !filter || (x.title ?? x.path ?? x.name ?? '').toLowerCase().includes(filter);
-    const out: Record<string, unknown> = { project: g.project.name };
+    const out: Answer = { project: g.project.name }, counts: Record<string, number> = {};
     for (const [name, key] of FLOW_KINDS) {
       if (kind !== 'all' && kind !== name) continue;
-      const found = g.flows[key];
-      out[key] = Array.isArray(found) ? (found as object[]).filter(matches).slice(0, limit) : found;
+      const found = g.flows[key], shape = FLOW_SHAPES[key] as (x: unknown) => unknown;
+      if (!Array.isArray(found)) { out[key] = shape(found); continue; }
+      const wanted = (found as object[]).filter(matches);
+      counts[key] = wanted.length;
+      out[key] = wanted.slice(0, limit).map(shape);
     }
-    out.note = 'Flows are reconstructed from static evidence; edges with certainty "inferred" come from conventions or heuristics.';
-    return out;
+    return { ...out, found: counts, note: 'Worked out from the code without running it. "→" is a confirmed link, "⇢" one inferred from conventions.' };
   }
 
   private async compare(args: Args): Promise<Record<string, unknown>> {
     const p = str(args, 'projectPath', true)!;
-    if (bool(args, 'rescan', false)) await this.graphFor(p, { fresh: true });
+    if (bool(args, 'rescan', false)) await this.graphFor(p, { record: true });
     const r = compareProjectScans(this.resolveProject(p), { historyDir: this.cfg.historyDir, baseId: str(args, 'baseId'), targetId: str(args, 'targetId') });
-    return { diff: r.diff, snapshots: r.snapshots, report: r.markdown };
+    return { diff: r.diff, snapshots: r.snapshots.slice(-10), snapshotCount: r.snapshots.length };
   }
 
   private async export(args: Args): Promise<Record<string, unknown>> {
@@ -301,7 +338,7 @@ export class ToolRunner {
     if (change && !CHANGE_KINDS.includes(change as ChangeKind)) throw new ToolError(`change must be one of ${CHANGE_KINDS.join(', ')}`);
     const r = planFor(await this.graphFor(str(args, 'projectPath', true)!), { text: request, targets, change: change as ChangeKind | undefined, uses: str(args, 'uses') });
     if (r.unresolved.length) throw new ToolError(`Nothing in the project matches ${r.unresolved.map((x) => `"${x}"`).join(', ')}. Use search_project_symbols to find the right name.`);
-    return { ...r, steps: r.steps.slice(0, 200), tests: r.tests.slice(0, 100), reach: { files: r.reach.files.slice(0, 200), routes: r.reach.routes.slice(0, 200), pages: r.reach.pages.slice(0, 200) }, totals: { steps: r.steps.length, tests: r.tests.length, files: r.reach.files.length } };
+    return { ...r, totals: { steps: r.steps.length, tests: r.tests.length, files: r.reach.files.length } };
   }
 
   private async query(args: Args): Promise<Record<string, unknown>> {
@@ -309,16 +346,16 @@ export class ToolRunner {
     const r = queryGraph(await this.graphFor(str(args, 'projectPath', true)!), q, limit);
     if (r.error) throw new ToolError(r.error);
     const nodes = r.nodes.map((n) => ({ id: n.id, name: n.name, kind: n.kind, type: n.type, path: n.path, line: n.line, domain: n.domain, signature: n.signature, loc: n.metrics.loc, complexity: n.metrics.complexity, fanIn: n.metrics.fanIn, fanOut: n.metrics.fanOut, health: n.health?.score }));
-    return { query: r.query, total: r.total, shown: nodes.length, nodes };
+    return { query: r.query, total: r.total, shown: nodes.length, nodes: nodes.map(({ id: _id, ...n }) => n) };
   }
 
   private async checkRules(args: Args): Promise<Record<string, unknown>> {
     const projectPath = str(args, 'projectPath', true)!, root = this.resolveProject(projectPath);
-    const fresh = bool(args, 'fresh', false), limit = int(args, 'limit', 1, 5000, 200)!;
+    const limit = int(args, 'limit', 1, 5000, 50)!;
     try {
       const rules: ArchitectureRule[] | undefined = args.rules == null ? readProjectRules(root) : parseRules(args.rules);
       if (!rules) throw new Error(`The project has no ${RULES_FILE}. Pass "rules" to check rules without one.`);
-      return { ...checkRules(await this.graphFor(projectPath, { fresh }), rules, { limit }) };
+      return { ...checkRules(await this.graphFor(projectPath), rules, { limit }) };
     } catch (e) {
       throw e instanceof SecurityError ? e : new ToolError((e as Error).message);
     }
@@ -328,27 +365,27 @@ export class ToolRunner {
     const { diff } = args;
     if (args.targets != null) throw new ToolError('Give either "targets" or "diff", not both');
     if (typeof diff !== 'string' || !diff.trim() || diff.length > 4_000_000) throw new ToolError('Argument "diff" must be a unified diff of at most 4,000,000 characters');
-    const r = diffImpact(await this.graphFor(str(args, 'projectPath', true)!, { fresh: true }), diff, { maxDistance });
+    const r = diffImpact(await this.graphFor(str(args, 'projectPath', true)!), diff, { maxDistance });
     if (!r.changed.length && !r.notInProject.length) throw new ToolError('Argument "diff" contains no changed files; pass the output of "git diff"');
-    return limitImpact(r, limit);
+    return impactAnswer(r, limit);
   }
 
   private async impact(args: Args): Promise<Record<string, unknown>> {
-    if (args.diff != null) return this.impactOfDiff(args, int(args, 'limit', 1, 2000, 100)!, int(args, 'maxDistance', 1, 50));
+    if (args.diff != null) return this.impactOfDiff(args, int(args, 'limit', 1, 2000, 25)!, int(args, 'maxDistance', 1, 50));
     const targets = strArr(args, 'targets') ?? [];
     if (!targets.length || targets.length > 50 || targets.some((t) => !t.trim() || t.length > 4096)) throw new ToolError('Argument "targets" must list 1 to 50 non-empty references');
     const maxDistance = int(args, 'maxDistance', 1, 50);
-    const limit = int(args, 'limit', 1, 2000, 100)!;
+    const limit = int(args, 'limit', 1, 2000, 25)!;
     const r = changeImpact(await this.graphFor(str(args, 'projectPath', true)!), targets, { maxDistance });
     if (!r.targets.length) throw new ToolError(`Nothing in the project matches ${targets.map((t) => `"${t}"`).join(', ')}. Use search_project_symbols to find the right name.`);
-    return limitImpact(r, limit);
+    return impactAnswer(r, limit);
   }
 
   private async visualize(args: Args): Promise<Record<string, unknown>> {
     const maxDepth = int(args, 'maxDepth', 1, 4, 4)!;
     const viewMode = str(args, 'viewMode') ?? 'neural';
     if (!VIEW_MODES.includes(viewMode)) throw new ToolError(`viewMode must be one of ${VIEW_MODES.join(', ')}`);
-    const g = await this.graphFor(str(args, 'projectPath', true)!, { ignorePatterns: strArr(args, 'ignorePatterns'), maxFiles: int(args, 'maxFiles', 1, 200000), maxDepth, fresh: true });
+    const g = await this.graphFor(str(args, 'projectPath', true)!, { ignorePatterns: strArr(args, 'ignorePatterns'), maxFiles: int(args, 'maxFiles', 1, 200000), maxDepth, record: true });
     const out = str(args, 'outputPath');
     let htmlPath: string;
     const base = safeFileName(g.project.name);
@@ -361,9 +398,8 @@ export class ToolRunner {
     fs.writeFileSync(htmlPath, generateHtml(g, { view: viewMode }), 'utf8');
     const jsonPath = path.join(path.dirname(htmlPath), `${base}.repora.json`);
     fs.writeFileSync(assertWithin(this.cfg.outputDir, jsonPath, 'outputPath'), JSON.stringify(g), 'utf8');
-    const includeMetrics = bool(args, 'includeMetrics', true);
-    const includeGraph = bool(args, 'includeGraph', true) && g.nodes.length <= 4000;
-    const graph = includeGraph ? (includeMetrics ? g : stripMetrics(g)) : undefined;
+    const graph = bool(args, 'includeGraph', false) ? JSON.stringify(bool(args, 'includeMetrics', true) ? g : stripMetrics(g)) : undefined;
+    const fits = graph !== undefined && graph.length + 2000 <= int(args, 'maxChars', 1000, 1_000_000, DEFAULT_MAX_CHARS)!;
     return {
       project: { name: g.project.name, description: g.project.description, version: g.project.version, stack: g.project.stack, languages: g.project.languages, frameworks: g.project.frameworks.map((f) => f.name), totals: g.project.totals, isMonorepo: g.project.isMonorepo },
       nodeCount: g.nodes.length,
@@ -374,21 +410,9 @@ export class ToolRunner {
       htmlPath,
       jsonPath,
       viewMode,
-      graph: graph ?? `omitted (${g.nodes.length} nodes); full graph written to ${jsonPath}`,
+      graph: fits ? JSON.parse(graph) : graph && `left out: it has ${graph.length} characters. Read it from jsonPath, or raise "maxChars".`,
     };
   }
-}
-
-/** Cuts every list to `limit` entries and reports how many were left out. */
-function limitImpact(r: ImpactResult, limit: number): Record<string, unknown> {
-  const omitted: Record<string, number> = {};
-  const out: Record<string, unknown> = { ...r };
-  for (const key of ['affected', 'files', 'routes', 'pages', 'tests', 'unresolvedImporters'] as const) {
-    if (r[key].length <= limit) continue;
-    omitted[key] = r[key].length - limit;
-    out[key] = r[key].slice(0, limit);
-  }
-  return Object.keys(omitted).length ? { ...out, omitted } : out;
 }
 
 function stripMetrics(g: ArchitectureGraph): ArchitectureGraph {

@@ -31,7 +31,7 @@ export function resolveMcpConfig(opts: ServerOptions = {}): McpConfig {
 
 type MessageId = JsonRpcRequest['id'];
 
-const INSTRUCTIONS = 'Read-only architecture analysis. Start with visualize_project_universe or get_project_architecture; use search_project_symbols and trace_dependency_path to navigate; analyze_module_health for findings; get_application_flow for execution flows. Scanned code is never executed and secret values are never returned.';
+const INSTRUCTIONS = 'Read-only architecture analysis. Call get_project_guide first in a project you do not know; analyze_change_impact before you change code; plan_change before you add a feature; check_architecture_rules after editing. Use visualize_project_universe only when a person wants to see the project. Use search_project_symbols and trace_dependency_path to navigate; analyze_module_health for findings; get_application_flow for execution flows. Scanned code is never executed and secret values are never returned.';
 const MAX_LINE = 4 * 1024 * 1024;
 
 const isRequest = (m: unknown): m is JsonRpcRequest => !!m && typeof m === 'object' && (m as JsonRpcRequest).jsonrpc === '2.0' && typeof (m as JsonRpcRequest).method === 'string';
@@ -103,8 +103,9 @@ class Session {
     const p = (req.params ?? {}) as { name?: unknown; arguments?: unknown };
     if (typeof p.name !== 'string') { this.fail(req.id, -32602, 'tools/call requires a tool name'); return; }
     try {
+      // sent once, as text: a client that also got "structuredContent" could show the model both
       const result = await this.runner.call(p.name, (p.arguments ?? {}) as Record<string, unknown>);
-      this.reply(req.id, { content: [{ type: 'text', text: JSON.stringify(result, null, 1) }], structuredContent: result, isError: false });
+      this.reply(req.id, { content: [{ type: 'text', text: JSON.stringify(result) }], isError: false });
     } catch (e) {
       this.log(`${p.name} failed: ${(e as Error).message}`);
       this.reply(req.id, { content: [{ type: 'text', text: failureText(e) }], isError: true });

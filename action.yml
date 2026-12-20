@@ -1,0 +1,47 @@
+name: Repora pull request review
+description: Comments on a pull request with what the change affects, the tests to run, and the architecture rules it newly breaks.
+branding: { icon: git-pull-request, color: purple }
+inputs:
+  path:
+    description: Folder of the project inside the repository.
+    default: .
+  comment:
+    description: Write the comment on the pull request. The report is always in the job summary.
+    default: 'true'
+  fail-on-broken-rules:
+    description: Fail the job when the change newly breaks a rule of severity "error".
+    default: 'true'
+  limit:
+    description: Entries shown per list.
+    default: '15'
+  github-token:
+    description: Token that may write pull request comments.
+    default: ${{ github.token }}
+outputs:
+  report:
+    description: Path of the report, as Markdown.
+    value: ${{ steps.review.outputs.report }}
+  broken-rules:
+    description: Whether the change newly breaks a rule of severity "error".
+    value: ${{ steps.review.outputs.broken-rules }}
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v4
+      with: { node-version: 22 }
+    - name: Build Repora
+      shell: bash
+      working-directory: ${{ github.action_path }}
+      run: npm ci --ignore-scripts --no-audit --no-fund && npm run build
+    - name: Review the change
+      id: review
+      shell: bash
+      env: # passed as variables, so that nothing from the pull request can become part of a command
+        REPORA_PATH: ${{ inputs.path }}
+        REPORA_COMMENT: ${{ inputs.comment }}
+        REPORA_FAIL: ${{ inputs.fail-on-broken-rules }}
+        REPORA_LIMIT: ${{ inputs.limit }}
+        REPORA_TOKEN: ${{ inputs.github-token }}
+        REPORA_BASE: ${{ github.event.pull_request.base.sha }}
+        REPORA_PULL: ${{ github.event.pull_request.number }}
+      run: node "$GITHUB_ACTION_PATH/action/run.mjs"

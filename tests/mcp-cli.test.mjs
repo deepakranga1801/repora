@@ -39,7 +39,13 @@ class McpClient {
   }
   raw(line, id) { return new Promise((resolve) => { this.pending.set(id, resolve); this.proc.stdin.write(line + '\n'); }); }
   notify(method, params) { this.proc.stdin.write(JSON.stringify({ jsonrpc: '2.0', method, params }) + '\n'); }
-  call(name, args) { return this.request('tools/call', { name, arguments: args }); }
+  /** `data` is the answer, which the server sends once, as text. */
+  async call(name, args) {
+    const m = await this.request('tools/call', { name, arguments: args });
+    assert.equal(m.result.structuredContent, undefined, 'not sent twice');
+    if (!m.result.isError) m.result.data = JSON.parse(m.result.content[0].text);
+    return m;
+  }
   close() { this.proc.kill(); }
 }
 
@@ -68,68 +74,71 @@ test('MCP server: handshake, tools, security boundaries', async () => {
     assert.equal(list.result.tools.length, 14);
     const app = path.join(EXAMPLES, 'node-backend');
     const answer = async (name, args) => (await client.call(name, { projectPath: app, ...args })).result;
-    assert.ok((await answer('get_project_guide', {})).structuredContent.chapters.length);
-    const area = (await answer('get_project_guide', {})).structuredContent.areas[0];
-    assert.equal((await answer('get_project_guide', { area: area.name })).structuredContent.area, area.id);
+    assert.ok((await answer('get_project_guide', {})).data.chapters.length);
+    const area = (await answer('get_project_guide', {})).data.areas[0];
+    assert.equal((await answer('get_project_guide', { area: area.name })).data.area, area.id);
     assert.equal((await answer('get_project_guide', { area: 'nowhere' })).isError, true);
-    const explained = (await answer('explain_code', { targets: ['src/app.js', 'noSuchThing'] })).structuredContent;
+    const explained = (await answer('explain_code', { targets: ['src/app.js', 'noSuchThing'] })).data;
     assert.equal(explained.explanations[0].path, 'src/app.js');
     assert.deepEqual(explained.unresolved, ['noSuchThing']);
-    assert.ok((await answer('plan_change', { request: 'add an endpoint to list invoices' })).structuredContent.steps.length);
+    assert.ok((await answer('plan_change', { request: 'add an endpoint to list invoices' })).data.steps.length);
     assert.equal((await answer('plan_change', {})).isError, true);
     assert.equal((await answer('plan_change', { targets: ['noSuchThing'], change: 'edit' })).isError, true);
 
     const vis = await client.call('visualize_project_universe', { projectPath: path.join(EXAMPLES, 'fastapi-app'), viewMode: 'flow' });
     assert.equal(vis.result.isError, false, vis.result.content[0].text);
-    const r = vis.result.structuredContent;
+    const r = vis.result.data;
     assert.ok(r.nodeCount > 10 && r.edgeCount > 10);
     assert.ok(fs.existsSync(r.htmlPath) && r.htmlPath.startsWith(out), 'HTML written inside the approved output dir');
-    assert.ok(r.graph.nodes, 'graph JSON returned');
+    assert.equal(r.graph, undefined, 'the graph is left in the file');
+    const whole = await client.call('visualize_project_universe', { projectPath: path.join(EXAMPLES, 'fastapi-app'), includeGraph: true, maxChars: 1_000_000 });
+    assert.equal(whole.result.data.graph.nodes.length, r.nodeCount);
+    assert.match((await client.call('visualize_project_universe', { projectPath: path.join(EXAMPLES, 'fastapi-app'), includeGraph: true })).result.data.graph, /left out/);
     assert.ok(r.scanSummary.filesScanned > 0);
     assert.ok(!JSON.stringify(r).includes('change-me-in-production-9f8a7b6c5d4e3f2a1b0c'), 'no secrets in tool output');
 
     const search = await client.call('search_project_symbols', { projectPath: path.join(EXAMPLES, 'node-backend'), query: 'register' });
-    assert.ok(search.result.structuredContent.hits.some((h) => h.breadcrumb.length >= 4));
+    assert.ok(search.result.data.hits.some((h) => h.breadcrumb.length >= 4));
 
     const trace = await client.call('trace_dependency_path', { projectPath: path.join(EXAMPLES, 'node-backend'), from: 'src/controllers/userController.js', to: 'src/repositories/userRepository.js' });
-    assert.ok(trace.result.structuredContent.paths.length >= 1);
+    assert.ok(trace.result.data.paths.length >= 1);
     const impact = await client.call('analyze_change_impact', { projectPath: path.join(EXAMPLES, 'node-backend'), targets: ['src/models/User.js'], limit: 2 });
-    assert.equal(impact.result.structuredContent.routes.length, 2);
-    assert.ok(impact.result.structuredContent.omitted.routes > 0, 'cut lists say so');
+    assert.equal(impact.result.data.routes.length, 2);
+    assert.ok(impact.result.data.omitted.routes > 0, 'cut lists say so');
     const noTarget = await client.call('analyze_change_impact', { projectPath: path.join(EXAMPLES, 'node-backend'), targets: ['zzqqx'] });
     assert.equal(noTarget.result.isError, true, 'an unknown name is an error, not "no impact"');
 
     const project = path.join(EXAMPLES, 'node-backend');
     const queried = await client.call('query_code_graph', { projectPath: project, query: 'type:route reaches:User' });
-    assert.ok(queried.result.structuredContent.nodes.some((n) => n.name === 'POST /api/users/login'));
+    assert.ok(queried.result.data.nodes.some((n) => n.name === 'POST /api/users/login'));
     assert.match((await client.call('query_code_graph', { projectPath: project, query: 'colour:red' })).result.content[0].text, /no field "colour"/);
     const own = await client.call('check_architecture_rules', { projectPath: project });
-    assert.equal(own.result.structuredContent.passed, false, 'uses the rules in the project');
+    assert.equal(own.result.data.passed, false, 'uses the rules in the project');
     const tried = await client.call('check_architecture_rules', { projectPath: project, rules: [{ name: 'x', from: 'path:src/utils/', mustNotUse: 'path:src/routes/' }] });
-    assert.equal(tried.result.structuredContent.passed, true);
+    assert.equal(tried.result.data.passed, true);
     assert.equal((await client.call('check_architecture_rules', { projectPath: path.join(EXAMPLES, 'laravel-app') })).result.isError, true, 'no rules is an error, not a pass');
     const diff = '--- a/src/services/userService.js\n+++ b/src/services/userService.js\n@@ -20 +20 @@\n-a\n+b\n';
     const ofDiff = await client.call('analyze_change_impact', { projectPath: project, diff });
-    assert.deepEqual(ofDiff.result.structuredContent.changed[0].symbols, ['sym:src/services/userService.js#list']);
+    assert.deepEqual(ofDiff.result.data.changed[0].symbols, ['sym:src/services/userService.js#list']);
     assert.equal((await client.call('analyze_change_impact', { projectPath: project, diff, targets: ['a'] })).result.isError, true);
     assert.equal((await client.call('analyze_change_impact', { projectPath: project, diff: 'nothing' })).result.isError, true);
 
     const health = await client.call('analyze_module_health', { projectPath: path.join(EXAMPLES, 'laravel-app') });
-    assert.ok(health.result.structuredContent.score > 0 && health.result.structuredContent.methodology);
+    assert.ok(health.result.data.score > 0 && health.result.data.methodology);
 
     const flows = await client.call('get_application_flow', { projectPath: path.join(EXAMPLES, 'laravel-app'), kind: 'journeys' });
-    assert.equal(flows.result.structuredContent.journeys.length, 1);
+    assert.equal(flows.result.data.journeys.length, 1);
 
     const arch = await client.call('get_project_architecture', { projectPath: path.join(EXAMPLES, 'monorepo') });
-    assert.ok(arch.result.structuredContent.project.isMonorepo);
+    assert.ok(arch.result.data.project.isMonorepo);
 
     const exp = await client.call('export_architecture_report', { projectPath: path.join(EXAMPLES, 'react-ts-app'), formats: ['architecture-md', 'svg'] });
-    assert.equal(exp.result.structuredContent.files.length, 2);
+    assert.equal(exp.result.data.files.length, 2);
 
     await client.call('visualize_project_universe', { projectPath: path.join(EXAMPLES, 'fastapi-app') });
     const cmp = await client.call('compare_project_scans', { projectPath: path.join(EXAMPLES, 'fastapi-app') });
     assert.equal(cmp.result.isError, false, cmp.result.content[0].text);
-    assert.ok(cmp.result.structuredContent.snapshots.length >= 2);
+    assert.ok(cmp.result.data.snapshots.length >= 2);
 
     // --- security boundaries ---
     const outside = await client.call('get_project_architecture', { projectPath: ROOT });

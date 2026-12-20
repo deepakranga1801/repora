@@ -85,6 +85,7 @@ function loadEmbedded() {
   try { raw = JSON.parse($('repora-data').textContent || '{}'); } catch (e) { raw = {}; }
   const list = Array.isArray(raw.projects) ? raw.projects : raw && Array.isArray(raw.nodes) ? [raw] : [];
   EMBED_SETTINGS = raw && raw.settings && typeof raw.settings === 'object' ? raw.settings : {};
+  list.forEach((g, i) => { const code = Array.isArray(raw.code) && raw.code[i]; if (validGraph(g) && code && code.files) CODE_OF.set(g, code); });
   return list.filter(validGraph);
 }
 function validGraph(g) { return g && typeof g === 'object' && Array.isArray(g.nodes) && Array.isArray(g.edges) && g.nodes.some((n) => n && n.kind === 'project'); }
@@ -288,7 +289,7 @@ const capital = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 function kindLabel(n) {
   if (!n) return '';
   if (n.kind === 'symbol') return capital(n.type);
-  if (n.kind === 'file') return n.type === 'file' ? 'File' : `${capital(n.type)} file`;
+  if (n.kind === 'file') return n.type === 'file' ? 'File' : n.type === 'module' ? 'Code file' : `${capital(n.type)} file`;
   if (n.kind === 'external') return `External ${n.type}`;
   return capital(n.kind);
 }
