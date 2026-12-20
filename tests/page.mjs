@@ -254,8 +254,10 @@ class Page {
 }
 
 /** Opens a generated page and lets its opening animation finish. */
-export function openPage(html) {
-  const page = new Page(html).start();
+export function openPage(html, { hash = '' } = {}) {
+  const page = new Page(html);
+  page.globals.location.hash = hash;
+  page.start();
   page.wait(3000);
   return page;
 }

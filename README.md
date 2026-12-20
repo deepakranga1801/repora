@@ -2,12 +2,13 @@
 
 Repora scans a repository, works out its architecture and renders it as an interactive, fully offline **star chart**. The project sits at the centre, each domain owns a sector, and modules, files, functions and endpoints sit further out. It also builds the dependency graph and the execution flows (page → component → API → controller → service → repository → database), scores architecture health with evidence, and records scan history so you can compare any two scans.
 
-It works four ways:
+It works five ways:
 
 | Interface | Entry point |
 |---|---|
-| **CLI** | `repora guide / explain / plan / scan / visualize / report / compare / snapshots / search / query / trace / impact / check / mcp` |
+| **CLI** | `repora guide / explain / plan / scan / visualize / report / compare / snapshots / search / query / trace / impact / check / watch / review / setup / mcp` |
 | **MCP server** | `repora mcp`: stdio JSON-RPC with 14 tools |
+| **GitHub Action** | A comment on every pull request: what it affects, which tests to run, which rules it breaks |
 | **SDK** | `import { Repora } from 'repora'` |
 | **Standalone viewer** | One `.repora.html` file: no server, no CDN, no network access |
 
@@ -56,6 +57,9 @@ repora impact <path> <target>... [--max-distance N] [--limit N] [--format json]
 repora impact <path> --diff <file|-> [--max-distance N] [--limit N] [--format json]
 repora query <path> "<query>"  [--limit N] [--format json]
 repora check <path>       [--rules file] [--baseline file] [--save-baseline file] [--format text|json|md|sarif] [--out file]
+repora watch <path>       [--interval MS] [--open]
+repora review <path> --diff <file|-> [--compare-to dir] [--limit N] [--format text|json|md]
+repora setup [tool…]      [--project dir] [--global] [--dry-run] [--remove] [--print]
 repora mcp                [--allow-root dir]… [--output-dir dir]
 ```
 
@@ -75,6 +79,36 @@ Common scan options:
 
 Exit codes are `0` for success, `1` for an error (including security refusals, a broken architecture rule in `check`, and an `explain` or `plan` that matches nothing) and `2` for a usage error.
 
+`repora watch . --open` keeps the HTML file up to date while you work: it looks at the files once a second and scans again when one has changed. Reload the page to see the result.
+
+## Connecting an AI tool
+
+```bash
+repora setup                 # every known tool that is installed on this computer
+repora setup claude cursor   # only these: claude, cursor, vscode, gemini, codex
+```
+
+This adds one entry to the configuration of the tool and leaves everything else in it as it is. `--dry-run` shows the change without making it, `--remove` takes the entry out again, and `--print` prints the entry for a tool that is not listed.
+
+## Pull request reviews
+
+```yaml
+# .github/workflows/review.yml
+name: Review
+on: pull_request
+permissions:
+  contents: read
+  pull-requests: write
+jobs:
+  repora:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: deepakranga1801/repora@main
+```
+
+The comment names the routes, pages and files that the change can affect, the tests to run, and the architecture rules that it *newly* breaks. It is updated with every push rather than written again. The code of the pull request is only read, never run. The settings are described in [`action.yml`](action.yml), and `repora review . --diff -` gives the same report on your own machine.
+
 ## MCP server
 
 ```bash
@@ -85,7 +119,7 @@ repora mcp --allow-root /home/me/code --output-dir /home/me/repora-output
 * **The approved output directory** comes from `--output-dir` or `REPORA_OUTPUT_DIR`. Every file a tool writes must resolve inside it.
 * Protocol: newline-delimited JSON-RPC 2.0 over stdio, protocol versions `2025-06-18`, `2025-03-26` and `2024-11-05`. Logs go to stderr only.
 
-Claude Code / Claude Desktop configuration:
+[`repora setup`](#connecting-an-ai-tool) writes this entry for you. By hand:
 
 ```json
 {
@@ -101,6 +135,8 @@ Claude Code / Claude Desktop configuration:
 ### Tools
 
 The JSON Schemas are in [`src/mcp/tools.ts`](src/mcp/tools.ts) (`TOOL_DEFINITIONS`).
+
+Answers are kept short, so that they leave an assistant room to work: the most important entries come first, each list says how many more there are, and `limit` or a narrower question brings the rest.
 
 | Tool | Purpose | Key inputs |
 |---|---|---|
@@ -290,12 +326,14 @@ The signal is worked out over all linked code, also over what is behind a “+N 
 * **Ecosystems:**
   * JavaScript and TypeScript, parsed with the TypeScript compiler AST: React, Next.js (app and pages router), Vue/Nuxt, Angular, Svelte, Express, NestJS, Fastify, Koa.
   * Python, parsed with a tree-sitter syntax tree: Django, Flask, FastAPI, Celery, SQLAlchemy.
-  * PHP: Laravel routes, controllers, DI, Eloquent, Blade, jobs and scheduler.
+  * PHP, parsed with a tree-sitter syntax tree: Laravel routes, controllers, DI, Eloquent, Blade, jobs and scheduler.
   * Java, parsed with a tree-sitter syntax tree: Spring Boot, JAX-RS, JPA.
   * Kotlin: Spring Boot.
   * Go, parsed with a tree-sitter syntax tree: net/http, Gin, Echo, Fiber, Chi, GORM.
+  * C#, parsed with a tree-sitter syntax tree: ASP.NET Core controllers and minimal APIs, EF Core, MediatR and MassTransit messages.
+  * Rust, parsed with a tree-sitter syntax tree: axum, Actix Web, Rocket, Cargo workspaces.
+  * C and C++, parsed with a tree-sitter syntax tree: includes, and functions defined in another file than the header that declares them.
   * Ruby on Rails.
-  * .NET: ASP.NET Core and EF Core.
   * Flutter/Dart.
   * Anything else gets a generic fallback (files, imports, sizes).
 * **Domains** come from path, role and framework signals (API, Authentication, Frontend, Services, Database, Background Jobs, Integrations, Infrastructure, Testing…), so they are not hard-coded per project.
@@ -344,48 +382,53 @@ src/
   sdk/          programmatic API
   scanner/
     discovery/  file walk (ignores, limits, symlinks) + project/stack detection
-    parsers/    syntax-tree parsers for JS/TS (TypeScript), Python, Java and Go (tree-sitter); lexical parsers for PHP, Kotlin, Ruby, Dart, C#; data files
+    parsers/    syntax-tree parsers for JS/TS (TypeScript), Python, Java, Go, Rust, C, C++, C# and PHP (tree-sitter); lexical parsers for Kotlin, Ruby, Dart; data files
     analyzers/  role classification, domain discovery, route extraction
-    dependencies/ import resolution (tsconfig paths, workspaces, PSR-4, Python packages, Go modules)
+    dependencies/ import resolution (tsconfig paths, workspaces, PSR-4, Python packages, Go modules, C# namespaces, Cargo crates, C includes)
     metrics/    health engine
     flows/      execution-flow, journey and integration discovery
-  grammars/     prebuilt tree-sitter grammars for Python, Java and Go, with licences and checksums
-  graph/        graph builder, type-based call resolution (Python, Java, Go), algorithms, metrics, queries (search/trace/hierarchy), query language, change and diff impact, architecture rules, explanations, project guide, change planning
+  grammars/     prebuilt tree-sitter grammars for eight languages, with licences and checksums
+  graph/        graph builder, type-based call resolution, algorithms, metrics, queries (search/trace/hierarchy), query language, change and diff impact, architecture rules, explanations, project guide, change planning
   history/      snapshots and diffs
   renderer/     HTML, SVG, Markdown, SARIF, exporter (safe writes)
   templates/    viewer (HTML/CSS/JS; inlined into one file at build)
   utils/        paths (traversal guards), ignore rules, redaction, hashing
-tests/          node:test suites (ecosystems, security, renderer/exports/history, queries + rules + diffs, explanations + guide + plans, imports of built files, the viewer used by clicks and keys on a stand-in page, MCP + CLI)
+action/         the GitHub Action (with action.yml)
+tests/          node:test suites (ecosystems, calls per language, security, renderer/exports/history, queries + rules + diffs, explanations + guide + plans, imports of built files, the viewer used by clicks and keys on a stand-in page, MCP + CLI)
 examples/       react-ts-app, nextjs-app, laravel-app, fastapi-app, node-backend, monorepo + output/
 scripts/        copy-templates (build), generate-examples
 ```
 
 ## Dependencies
 
-There are two runtime dependencies: `typescript` (the JS/TS parser) and `web-tree-sitter` (the WebAssembly runtime for the other syntax trees). The three grammars in `src/grammars` are unchanged copies of the prebuilt files in the official npm packages, so nothing is compiled, downloaded or run at install time.
+There are two runtime dependencies: `typescript` (the JS/TS parser) and `web-tree-sitter` (the WebAssembly runtime for the other syntax trees). The eight grammars in `src/grammars` (13 MB) are unchanged copies of the prebuilt files in the official npm packages, so nothing is compiled, downloaded or run at install time.
 
 ## Development
 
 ```bash
 npm run build        # tsc + copy viewer templates and grammars
-npm test             # build + 177 tests (≈20 s)
+npm test             # build + 205 tests (1–2 min)
 npm run examples     # regenerate examples/output
 ```
 
 ## Known limitations
 
-* JS/TS, Python, Java and Go are parsed into a full syntax tree. The other languages use careful lexical parsers (comments and strings are masked first). In any language, dynamic imports built from variables, reflection, or Rails/Laravel magic beyond common conventions may be missed or marked as inferred.
+* JS/TS, Python, Java, Go, Rust, C, C++, C# and PHP are parsed into a full syntax tree. Kotlin, Ruby and Dart use careful lexical parsers (comments and strings are masked first). In any language, dynamic imports built from variables, reflection, or Rails/Laravel magic beyond common conventions may be missed or marked as inferred.
 * Call resolution is static. When there is no evidence, no connection is drawn. Links found by convention are marked inferred.
 * Build output is not scanned. An import from it, such as `../dist/cli.js`, leads to the source: as confirmed when a tsconfig gives `outDir` and `rootDir`, otherwise as inferred, by trying `src` in place of `dist`, `build`, `lib` or `out`. Bundles whose files are named differently from their source stay unresolved.
 * A test counts for the files it imports, also through an index file, and, as inferred, for scripts it names with `path.join` or `new URL`. A script may also be named apart from its folder, as in `read('cli.js')`, when the test names the folder too and the file is in it. Paths put together in other ways are not seen.
-* In Python, Java and Go, a call is linked through the type of the object it is made on: annotations, declared types, constructor calls, return types, inheritance and injected fields.
+* In all languages with a syntax tree except JS/TS, a call is linked through the type of the object it is made on: annotations, declared types, constructor calls, return types, inheritance and injected fields.
   * A call through an interface links to its implementation, as inferred, when the project has exactly one. Otherwise it links to the interface.
-  * Overloaded Java methods are told apart by the number of arguments only. When several take the same number, the link goes to the first of them, as inferred.
+  * Overloaded Java, C# and C++ methods are told apart by the number of arguments only. When several take the same number, the link goes to the first of them, as inferred.
   * Methods that a tool such as Lombok generates, and the accessors of Java records, have no declaration to link to.
   * When a Go function returns several values, only the type of the first is followed.
   * A variable that holds different types in different places, or an untyped Python parameter, gives no link.
   * Go files left out of a plain Linux build (build tags, file names such as `_windows.go`) are used only when nothing else declares a name.
   * Go route prefixes are followed through functions that receive or return a router. Go route paths may use constants from any file or package of the project; a path held in a variable or struct field is not read. Java prefixes held in a constant of another file show as a parameter.
+* C and C++: the preprocessor is not run. Code that macros produce is not seen. The branches of an `#if` are all read when each is complete in itself, otherwise only the first. Templates are read, but not worked out for each type.
+* Rust: code that macros produce is not seen, and the types of values that come out of other crates are unknown.
+* C#: Razor files (`.razor`, `.cshtml`) are not read, only the code beside them. An extension method is linked, as inferred, when the project has only one of that name. A route whose handler is a lambda has no link to what the lambda calls.
+* PHP: what Eloquent's own methods return, such as `Order::find()`, is known by name and so marked as inferred.
 * Health and security findings are heuristics with stated confidence, not proofs.
 
 ## Licence

@@ -263,7 +263,7 @@ function voteByEntry(v: RoleVotes, f: ParsedFile, ctx: ClassifyContext): void {
 }
 
 const CLIENT_LANGS = new Set(['vue', 'svelte', 'dart', 'css', 'html', 'blade', 'erb']);
-const SERVER_LANGS = new Set(['python', 'php', 'java', 'kotlin', 'go', 'ruby', 'csharp', 'rust', 'sql', 'prisma']);
+const SERVER_LANGS = new Set(['python', 'php', 'java', 'kotlin', 'go', 'ruby', 'csharp', 'rust', 'c', 'cpp', 'sql', 'prisma']);
 const CLIENT_ROLES = new Set<Role>(['page', 'layout', 'component', 'hook', 'store', 'style', 'view']);
 const SERVER_ROLES = new Set<Role>(['api-route', 'controller', 'middleware', 'repository', 'model', 'migration', 'job', 'service']);
 const CLIENT_LIBS = /^(react|react-dom|vue|@angular\/|svelte|next\/(link|router|navigation|image)|react-router|@tanstack\/react|zustand|pinia|redux|@reduxjs)/;
@@ -342,7 +342,7 @@ export function classifyFiles(files: ParsedFile[], project: ProjectInfo): Map<st
 }
 
 const WEB_ROLES = new Set<Role>(['page', 'layout', 'component', 'api-route', 'controller', 'middleware', 'model', 'repository', 'migration', 'view', 'store', 'hook', 'job', 'service']);
-const CONTAINER_DIRS = new Set(['src', 'lib', 'source', 'sources', 'pkg', 'internal', 'app', 'main', 'java', 'kotlin', 'python', 'packages', 'apps', 'modules', 'crates']);
+const CONTAINER_DIRS = new Set(['src', 'lib', 'source', 'sources', 'pkg', 'internal', 'app', 'main', 'java', 'kotlin', 'python', 'packages', 'apps', 'modules', 'crates', 'include']);
 const ACRONYMS = new Set(['cli', 'mcp', 'sdk', 'api', 'ui', 'db', 'io', 'http', 'grpc', 'rpc', 'ast', 'ir', 'gui', 'llm', 'orm', 'sql']);
 
 /** Domain name from the first meaningful source folder: src/scanner/parsers/x.ts → "Scanner". */

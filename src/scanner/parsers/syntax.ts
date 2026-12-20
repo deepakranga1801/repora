@@ -6,7 +6,7 @@ import type { Language as SourceLanguage } from '../ir.js';
 import { LineIndex } from './common.js';
 
 /**
- * Syntax trees for Python, Java and Go, from tree-sitter grammars compiled to WebAssembly.
+ * Syntax trees for every language except JavaScript and TypeScript, from tree-sitter grammars compiled to WebAssembly.
  * The grammars ship with this package; nothing is compiled or downloaded.
  */
 
@@ -31,8 +31,8 @@ export class Syn {
   get endLine(): number { return this.source.lines.line(this.end); }
 }
 
-export type TreeLanguage = 'python' | 'java' | 'go';
-const TREE_LANGUAGES: readonly TreeLanguage[] = ['python', 'java', 'go'];
+export type TreeLanguage = 'python' | 'java' | 'go' | 'rust' | 'c' | 'cpp' | 'csharp' | 'php';
+const TREE_LANGUAGES: readonly TreeLanguage[] = ['python', 'java', 'go', 'rust', 'c', 'cpp', 'csharp', 'php'];
 export const isTreeLanguage = (l: SourceLanguage): l is TreeLanguage => (TREE_LANGUAGES as readonly string[]).includes(l);
 
 const PARSE_TIMEOUT_MS = 10_000;
@@ -47,7 +47,9 @@ let runtime: Promise<void> | null = null;
  * A grammar that cannot be loaded is reported by `parseTree`, for each file that needs it, and does not stop the scan.
  */
 export async function loadGrammars(languages: Iterable<SourceLanguage>): Promise<void> {
-  for (const language of new Set(languages)) {
+  const wanted = new Set(languages);
+  if (wanted.has('c')) wanted.add('cpp'); // a .h file can turn out to be C++
+  for (const language of wanted) {
     if (!isTreeLanguage(language) || parsers.has(language) || failures.has(language)) continue;
     try {
       await (runtime ??= Parser.init());
@@ -126,19 +128,21 @@ export function walk(root: Syn | undefined, visit: (n: Syn) => boolean | void): 
 
 /**
  * Visits every node once, in source order and without recursion, passing along the scope around it.
- * `visit` returns the scope for the node's body; its other parts, such as default values, stay in the outer scope.
+ * `visit` returns the scope for the node's body (the children in `bodies`); its other parts, such as default values, stay in the outer scope.
  */
-export function walkScoped<S>(root: Syn, outer: S, visit: (n: Syn, scope: S) => S): void {
+export function walkScoped<S>(root: Syn, outer: S, visit: (n: Syn, scope: S) => S, bodies: ReadonlySet<string> = BODY): void {
   const stack: { n: Syn; scope: S }[] = [{ n: root, scope: outer }];
   while (stack.length) {
     const { n, scope } = stack.pop()!;
     const inner = visit(n, scope);
     for (let i = n.children.length - 1; i >= 0; i--) {
       const c = n.children[i];
-      stack.push({ n: c, scope: c.field === 'body' ? inner : scope });
+      stack.push({ n: c, scope: c.field && bodies.has(c.field) ? inner : scope });
     }
   }
 }
+
+const BODY: ReadonlySet<string> = new Set(['body']);
 
 /** How one language writes closures. */
 export interface ClosureRules {
@@ -147,6 +151,8 @@ export interface ClosureRules {
   declares: (n: Syn) => (Syn | undefined)[];
   /** Whether an identifier names a variable, rather than a method or field. */
   isVariable: (n: Syn) => boolean;
+  /** Node type of a name; "identifier" unless given. */
+  name?: string;
 }
 
 /** A closure with the new names of the variables it declares. */
@@ -162,8 +168,10 @@ export function isolateClosures(root: Syn, rules: ClosureRules): void {
     const closure = rules.isClosure(n) ? { names: new Map<string, string>(), outer } : outer;
     if (closure !== outer) count++;
     if (closure) {
-      declareIn(closure, rules.declares(n), count);
-      if (n.type === 'identifier' && rules.isVariable(n)) uses.push({ n, closure });
+      const declared = rules.declares(n);
+      declareIn(closure, declared, count);
+      // a parameter written as a bare name, `x => …`, can have a node type of its own
+      if (declared[0] === n || n.type === (rules.name ?? 'identifier') && rules.isVariable(n)) uses.push({ n, closure });
     }
     for (let i = n.children.length - 1; i >= 0; i--) stack.push({ n: n.children[i], outer: closure });
   }
@@ -217,8 +225,8 @@ function effortOf(n: Syn, depth: number, rules: ComplexityRules): number | undef
   return undefined;
 }
 
-/** `else if`, which Java and Go nest as an if statement inside the alternative of another. */
-const isElseIf = (n: Syn): boolean => n.type === 'if_statement' && n.field === 'alternative';
+/** `else if`, which most grammars nest as an if inside the alternative of another, with or without a node for the `else`. */
+const isElseIf = (n: Syn): boolean => /^if_(statement|expression)$/.test(n.type) && (n.field === 'alternative' || n.parent?.type === 'else_clause');
 
 /** True when the operator repeats the one of its left operand, as in `a && b && c`. */
 const continuesLogical = (op: Syn): boolean => !!child(op.parent!, 'left')?.children.some((c) => !c.named && c.type === op.type);

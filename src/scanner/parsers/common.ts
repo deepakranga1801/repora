@@ -302,11 +302,16 @@ export function normalizeUrl(raw: string): { url: string; host?: string; dynamic
   return { url: s, host, dynamic };
 }
 
-export function finalizeSymbols(symbols: SymbolInfo[]): SymbolInfo[] {
+export function finalizeSymbols(symbols: SymbolInfo[], routes: ParsedFile['routes'] = []): SymbolInfo[] {
   const seen = new Map<string, number>();
   for (const s of symbols) {
     const n = seen.get(s.qname) ?? 0;
-    if (n > 0) s.qname = `${s.qname}#${n + 1}`;
+    if (n > 0) {
+      const qname = `${s.qname}#${n + 1}`;
+      // a route written on an overload keeps pointing at it
+      for (const r of routes) if (r.symbol === s.qname && r.line === s.line) r.symbol = r.handler = qname;
+      s.qname = qname;
+    }
     seen.set(s.qname.replace(/#\d+$/, ''), n + 1);
     s.calls = [...new Set(s.calls)].slice(0, 600);
     s.renders = [...new Set(s.renders)].slice(0, 100);
@@ -326,8 +331,8 @@ export function symbolAtLine(symbols: SymbolInfo[], line: number): string | unde
 
 export function isTestPath(rel: string): boolean {
   return /(^|\/)(__tests__|__mocks__|tests?|spec|specs|e2e|cypress|test_?\w*)\//i.test(rel) ||
-    /\.(test|spec|e2e|cy)\.[a-z]+$/i.test(rel) || /(^|\/)test_[^/]+\.py$/.test(rel) || /_test\.(py|go|rb|dart)$/.test(rel) ||
-    /_spec\.rb$/.test(rel) || /(Test|Tests|IT)\.(java|kt|cs)$/.test(rel);
+    /\.(test|spec|e2e|cy)\.[a-z]+$/i.test(rel) || /(^|\/)test_[^/]+\.py$/.test(rel) || /_(test|unittest)\.(py|go|rb|dart|rs|c|cc|cpp|cxx)$/.test(rel) ||
+    /_spec\.rb$/.test(rel) || /(Test|Tests|IT)\.(java|kt|cs|php|cpp|cc)$/.test(rel) || /(^|\/)(tests?|test_[^/]+)\.(rs|c|cc|cpp)$/.test(rel);
 }
 
 export function attachSymbols(p: ParsedFile): void {

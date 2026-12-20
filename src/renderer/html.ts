@@ -60,6 +60,8 @@ export interface HtmlOptions {
   title?: string;
   /** Initial view mode: neural (the default) | universe | orbital | hierarchy | flow | deps | health | change */
   view?: string;
+  /** The file is written again after every change: the page reads it again when the reader comes back to it. */
+  live?: boolean;
 }
 
 /**
@@ -72,7 +74,7 @@ export function generateHtml(graphs: ArchitectureGraph | ArchitectureGraph[], op
   const t = loadTemplate();
   const title = escapeHtml(opts.title ?? `${list[0].project.name} — Repora`);
   const view = opts.view && /^(neural|universe|orbital|hierarchy|flow|deps|health|change)$/.test(opts.view) ? opts.view : undefined;
-  const data = serializeForScript({ projects: list, settings: { view } });
+  const data = serializeForScript({ projects: list, settings: { view, live: opts.live } });
   // Single pass with a replacer function: "$" sequences are never interpreted and inserted content is never re-scanned.
   const parts: Record<string, string> = { __REPORA_TITLE__: title, '/*__REPORA_CSS__*/': t.css, '/*__REPORA_JS__*/': t.js, __REPORA_DATA__: data };
   return t.html.replace(/__REPORA_TITLE__|\/\*__REPORA_CSS__\*\/|\/\*__REPORA_JS__\*\/|__REPORA_DATA__/g, (m) => parts[m]);

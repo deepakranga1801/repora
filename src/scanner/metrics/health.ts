@@ -5,7 +5,7 @@ import type { ParsedFile } from '../ir.js';
 import type { ResolveResult } from '../dependencies/resolver.js';
 import type { FileClass } from '../analyzers/classify.js';
 
-const SOURCE_LANGS = new Set(['typescript', 'javascript', 'vue', 'svelte', 'python', 'php', 'java', 'kotlin', 'go', 'ruby', 'csharp', 'dart', 'rust']);
+const SOURCE_LANGS = new Set(['typescript', 'javascript', 'vue', 'svelte', 'python', 'php', 'java', 'kotlin', 'go', 'ruby', 'csharp', 'dart', 'rust', 'c', 'cpp']);
 const AST_LANGS = new Set(['typescript', 'javascript', 'vue', 'svelte']);
 const NON_LOGIC_ROLES = new Set(['test', 'config', 'infra', 'style', 'types', 'migration', 'view']);
 const LAYER_RANK: Record<string, number> = { entry: 7, page: 6, layout: 6, view: 6, component: 5, hook: 5, store: 5, 'api-route': 4, controller: 4, middleware: 4, job: 3, service: 3, repository: 2, model: 1, schema: 1, migration: 1 };
@@ -16,6 +16,8 @@ const SEV_ORDER: Record<Severity, number> = { critical: 0, high: 1, medium: 2, l
 const FRAMEWORK_ROLES = new Set(['page', 'layout', 'api-route', 'controller', 'job', 'model', 'migration', 'middleware', 'config']);
 /** Languages whose classes are loaded by name (autoloading, reflection, DI containers). */
 const NAME_LOADED_LANGS = new Set(['php', 'java', 'csharp', 'ruby', 'kotlin']);
+/** C and C++ sources: the build lists them, and other files use their functions by name without importing the file. */
+const LINKED_BY_BUILD = /\.(c|cc|cpp|cxx|c\+\+)$/i;
 const SERVER_ONLY_ROLES = new Set(['repository', 'model', 'controller', 'api-route', 'migration']);
 
 export interface HealthInput {
@@ -206,6 +208,7 @@ function testsCategory(s: Scope, coverage: HealthReport['coverage']): CategorySc
   const testFiles = s.files.filter((f) => f.isTest);
   const tested = new Set<string>();
   for (const e of s.edges.values()) if (e.type === 'tests') tested.add(e.target);
+  for (const f of s.files) if (f.flags.includes('inline-tests')) tested.add(fileId(f.path)); // Rust keeps unit tests in the file they test
   const testable = s.srcFiles.filter((f) => !['page', 'layout', 'entry', 'component'].includes(s.role(f.path)) || f.symbols.some((x) => x.complexity > 3));
   const untested = testable.filter((f) => !tested.has(fileId(f.path)));
   for (const f of untested) {
@@ -246,7 +249,7 @@ function deadCodeCategory(s: Scope): CategoryScore {
 function isOrphan(s: Scope, f: ParsedFile, discovered: boolean, referenced: Set<string>): boolean {
   const n = s.fileNode(f.path);
   const referencedElsewhere = referenced.has(n.id) || f.symbols.some((x) => referenced.has(`sym:${f.path}#${x.qname}`));
-  if (n.metrics.fanIn !== 0 || discovered || referencedElsewhere || NAME_LOADED_LANGS.has(f.language)) return false;
+  if (n.metrics.fanIn !== 0 || discovered || referencedElsewhere || NAME_LOADED_LANGS.has(f.language) || LINKED_BY_BUILD.test(f.path)) return false;
   s.issues.add({ rule: 'orphan-file', title: 'Orphan module (potential dead code)', category: 'dead-code', severity: 'low', confidence: 0.6, nodeId: n.id, path: f.path, message: `${f.path} is not imported by any scanned file`, evidence: 'fan-in 0; not an entry point, page, route or framework-discovered file', remediation: 'Confirm it is loaded dynamically or by tooling; otherwise remove it.' });
   return true;
 }

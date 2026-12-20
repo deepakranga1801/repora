@@ -78,7 +78,7 @@ interface Ref { id: string; certainty: Certainty; confidence: number; evidence: 
 /** Last segment of a qualified name: App\Services\Mailer → Mailer, a.b.C → C. */
 const shortName = (s: string) => s.split('\\').pop()!.split('.').pop()!;
 /** Languages whose classes can extend each other. */
-const languageFamily = (l = 'other'): string => (/^(typescript|javascript|vue|svelte)$/.test(l) ? 'js' : /^(java|kotlin)$/.test(l) ? 'jvm' : /^(php|blade)$/.test(l) ? 'php' : /^(ruby|erb)$/.test(l) ? 'ruby' : l);
+const languageFamily = (l = 'other'): string => (/^(typescript|javascript|vue|svelte)$/.test(l) ? 'js' : /^(java|kotlin)$/.test(l) ? 'jvm' : /^(php|blade)$/.test(l) ? 'php' : /^(c|cpp)$/.test(l) ? 'c' : /^(ruby|erb)$/.test(l) ? 'ruby' : l);
 const normField = (s: string) => s.replace(/^_+/, '').toLowerCase();
 const normType = (s: string) => (/^I[A-Z]/.test(s) ? s.slice(1) : s).toLowerCase();
 
@@ -101,7 +101,7 @@ class SymbolResolver {
         all.set(s.qname, s);
         this.located.set(symId(f.path, s.qname), { file: f.path, sym: s });
         if (!s.parent && !top.has(s.name)) top.set(s.name, s);
-        for (const i of s.implements ?? []) this.implementers.set(i, [...(this.implementers.get(i) ?? []), s.name]);
+        for (const i of (s.implements ?? []).map(shortName)) this.implementers.set(i, [...(this.implementers.get(i) ?? []), s.name]);
       }
       this.symIndex.set(f.path, all);
       this.topByName.set(f.path, top);
@@ -420,7 +420,7 @@ function functionMount(b: Build, f: ParsedFile, mt: Mount, m: Mounts): void {
   if (!at || (f.isTest && !b.byPath.get(at.file)!.isTest)) return;
   const evidence = `${plainName(mt.target)} called in ${f.path}:${mt.line}`;
   m.functions.set(ref.id, [...(m.functions.get(ref.id) ?? []), { caller: symId(f.path, mt.scope!), prefix: mt.prefix, evidence }]);
-  if (at.file !== f.path) m.edges.push({ from: f.path, to: at.file, ev: `mounted at "${mt.prefix || '/'}" (go, line ${mt.line})` });
+  if (at.file !== f.path) m.edges.push({ from: f.path, to: at.file, ev: `mounted at "${mt.prefix || '/'}" (${mt.framework}, line ${mt.line})` });
 }
 
 const MAX_MOUNTS = 8;
@@ -883,7 +883,7 @@ function addSymbolEdges(b: Build, sink: EdgeSink, f: ParsedFile, s: SymbolInfo):
     if (r) sink.add(sid, r.id, 'extends', r.certainty, r.confidence, `extends ${short}`);
   }
   for (const iface of s.implements ?? []) {
-    const short = iface.split('.').pop()!.replace(/<.*$/, '');
+    const short = shortName(iface).replace(/<.*$/, '');
     const r = TYPED_LANGUAGES.has(f.language) ? b.R.baseOf(f.path, iface) : b.R.resolve(f.path, undefined, short);
     if (r) sink.add(sid, r.id, 'implements', r.certainty, r.confidence, `implements ${short}`);
   }
@@ -1034,6 +1034,11 @@ function addIndirectTests(b: Build, sink: EdgeSink, f: ParsedFile): void {
   for (const bindings of b.resolved.bindings.get(f.path)?.values() ?? []) for (const bd of bindings) {
     const id = b.R.lookupExport(bd.file, bd.name), from = id && b.nodes.get(id)?.path;
     if (from && from !== bd.file) cover(from, bd.guess ? 'inferred' : 'confirmed', `test imports ${bd.name} through ${bd.file}`);
+  }
+  // C and C++: testing what a header announces covers the source file that defines it
+  for (const bd of f.language === 'c' || f.language === 'cpp' ? b.R.bindings(f.path, '*') : []) {
+    const stem = (p: string) => path.posix.basename(p).replace(/\.\w+$/, '');
+    for (const g of b.files) if (g.path !== bd.file && (g.language === 'c' || g.language === 'cpp') && stem(g.path) === stem(bd.file)) cover(g.path, 'inferred', `test includes ${bd.file}`);
   }
   for (const spec of f.scriptPaths ?? []) cover(b.resolved.scriptSource(f.path, spec), 'inferred', `test names the file ${spec}`);
   const { folders = [], names = [] } = f.scriptFolders ?? {};

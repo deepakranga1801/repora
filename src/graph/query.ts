@@ -228,7 +228,7 @@ export interface HierarchyNode {
   children?: HierarchyNode[];
 }
 
-export function hierarchy(g: ArchitectureGraph, maxDepth = 3, maxChildren = 200): HierarchyNode {
+export function hierarchy(g: ArchitectureGraph, maxDepth = 3, maxChildren = 200, start = 'project'): HierarchyNode {
   const kids = new Map<string, GraphNode[]>();
   for (const n of g.nodes) if (n.parent) (kids.get(n.parent) ?? kids.set(n.parent, []).get(n.parent)!).push(n);
   const build = (n: GraphNode, d: number): HierarchyNode => {
@@ -238,8 +238,7 @@ export function hierarchy(g: ArchitectureGraph, maxDepth = 3, maxChildren = 200)
     else if (c.length) (h as HierarchyNode & { childCount?: number }).childCount = c.length;
     return h;
   };
-  const root = g.nodes.find((n) => n.kind === 'project')!;
-  return build(root, 0);
+  return build(g.nodes.find((n) => n.id === start) ?? g.nodes.find((n) => n.kind === 'project')!, 0);
 }
 
 export function moduleHealth(g: ArchitectureGraph, ref: string) {

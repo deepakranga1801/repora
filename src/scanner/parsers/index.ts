@@ -6,8 +6,11 @@ import { parseJsLike, parseSfc } from './typescript.js';
 import { parsePython } from './python.js';
 import { parseBlade, parsePhp } from './php.js';
 import { parseJava } from './java.js';
-import { parseJvmLike } from './jvm.js';
+import { parseCsharp } from './csharp.js';
+import { parseKotlin } from './jvm.js';
 import { parseGo } from './golang.js';
+import { parseRust } from './rust.js';
+import { parseC } from './cfamily.js';
 import { parseDart, parseRuby } from './ruby-dart.js';
 import { attachDocs } from './docs.js';
 import { parseConfig, parseCss, parseGeneric, parseHtml, parsePrisma, parseSql } from './data.js';
@@ -21,7 +24,7 @@ export interface ParseTask {
   oversized: boolean;
 }
 
-const CODE_LANGS = new Set<Language>(['typescript', 'javascript', 'vue', 'svelte', 'python', 'php', 'java', 'kotlin', 'go', 'ruby', 'csharp', 'dart', 'rust', 'shell', 'blade']);
+const CODE_LANGS = new Set<Language>(['typescript', 'javascript', 'vue', 'svelte', 'python', 'php', 'java', 'kotlin', 'go', 'ruby', 'csharp', 'dart', 'rust', 'c', 'cpp', 'shell', 'blade']);
 
 /** Files whose text can hold a credential. */
 const MAY_HOLD_SECRETS = new Set<Language>([...CODE_LANGS, 'yaml', 'json', 'xml', 'toml', 'other']);
@@ -31,15 +34,16 @@ const PARSERS: Partial<Record<Language, Parser>> = {
   typescript: parseJsLike, javascript: parseJsLike, vue: parseSfc, svelte: parseSfc,
   python: parsePython, php: parsePhp, blade: parseBlade, go: parseGo, ruby: parseRuby, dart: parseDart,
   java: (text, _, out) => parseJava(text, out),
-  kotlin: (text, rel, out) => parseJvmLike(text, rel, out, 'kotlin'),
-  csharp: (text, rel, out) => parseJvmLike(text, rel, out, 'csharp'),
+  kotlin: (text, _, out) => parseKotlin(text, out),
+  csharp: parseCsharp,
+  rust: parseRust, c: parseC, cpp: parseC,
   erb: parseHtml, html: parseHtml, css: parseCss, prisma: parsePrisma, sql: parseSql,
   yaml: parseConfig, json: parseConfig, toml: parseConfig, xml: parseConfig, docker: parseConfig, terraform: parseConfig, other: parseConfig,
 };
 
 /**
  * Parses one file into the normalized IR. Never executes code: files are read as text and
- * analysed with a syntax tree (TypeScript compiler API for JS/TS, tree-sitter for Python, Java and Go) or
+ * analysed with a syntax tree (TypeScript compiler API for JS/TS, tree-sitter for most other languages) or
  * structured lexical parsers.
  * Any exception is contained and reported as a parse error for that file only.
  */
@@ -63,7 +67,7 @@ export function parseFile(task: ParseTask): ParsedFile {
   if (MAY_HOLD_SECRETS.has(task.language)) out.security.push(...scanSecrets(text, new LineIndex(text)));
   if (isCode && !out.isTest) out.fingerprints = fingerprints(text);
   if (isCode && out.language !== 'blade') attachDocs(text, out);
-  finalizeSymbols(out.symbols);
+  finalizeSymbols(out.symbols, out.routes);
   attachSymbols(out);
   limitSize(out);
   if (out.isTest) out.security = secretsInTests(out.security);

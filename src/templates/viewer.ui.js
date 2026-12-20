@@ -616,6 +616,27 @@ function arrowKey(key) {
 let resizeT = 0;
 window.addEventListener('resize', () => { clearTimeout(resizeT); resizeT = setTimeout(() => { initStars(); drawMinimap(); if (fitted) fitView(true); }, 120); });
 
+// ---------------------------------------------------------------- pages that "repora watch" keeps up to date
+/** A page may not read its file again without loading anew, so it does that when the reader comes back, and goes where they were. */
+function followFile() {
+  let left = 0;
+  const leave = () => { left = left || performance.now(); };
+  const comeBack = () => {
+    const away = left && performance.now() - left;
+    left = 0;
+    if (away < 1500) return;
+    location.hash = `view=${STATE.view}${STATE.focus ? `&at=${encodeURIComponent(STATE.focus)}` : ''}`;
+    location.reload();
+  };
+  window.addEventListener('blur', leave);
+  window.addEventListener('focus', comeBack);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') leave(); else comeBack(); });
+}
+/** The node named in the address, if this scan still has it. */
+function nodeInAddress() {
+  try { return CUR.byId.get(decodeURIComponent((location.hash.match(/at=([^&]+)/) || [])[1] || '')); } catch (e) { return undefined; }
+}
+
 // ---------------------------------------------------------------- boot
 function boot() {
   for (const el of document.querySelectorAll('svg[data-icon]')) el.replaceWith(icon(el.getAttribute('data-icon')));
@@ -637,7 +658,9 @@ function boot() {
   const hashView = (location.hash.match(/view=(\w+)/) || [])[1] || EMBED_SETTINGS.view;
   if (hashView && VIEWS.some((v) => v[0] === hashView)) STATE.view = hashView;
   selectProject(0);
-  openingTurn();
+  const at = nodeInAddress();
+  if (at) navigateTo(at.id, { view: STATE.view }); else openingTurn();
+  if (EMBED_SETTINGS.live) followFile();
   if (RENDER.neural) setTimeout(fireSignal, 500);
   requestAnimationFrame(() => $('app').classList.remove('booting'));
   requestAnimationFrame(loop);

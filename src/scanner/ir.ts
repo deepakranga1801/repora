@@ -6,7 +6,7 @@
 
 export type Language =
   | 'typescript' | 'javascript' | 'vue' | 'svelte' | 'python' | 'php' | 'blade' | 'java' | 'kotlin'
-  | 'go' | 'ruby' | 'csharp' | 'dart' | 'rust' | 'prisma' | 'sql' | 'css' | 'html' | 'erb'
+  | 'go' | 'ruby' | 'csharp' | 'dart' | 'rust' | 'c' | 'cpp' | 'prisma' | 'sql' | 'css' | 'html' | 'erb'
   | 'json' | 'yaml' | 'toml' | 'xml' | 'env' | 'docker' | 'terraform' | 'shell' | 'graphql' | 'other';
 
 export type SymbolKind =
@@ -52,7 +52,11 @@ export interface Typing {
   fields?: Record<string, TypeText>;
   /** What a function or method returns. */
   returns?: TypeText;
-  /** Java: the class around a nested class, whose members it can use. */
+  /** How many of the last parameters may be left out. */
+  optional?: number;
+  /** C#: one of several parts of the same class. */
+  partial?: boolean;
+  /** Java and C#: the class around a nested class, whose members it can use. */
   outer?: string;
   /** Set on interfaces: methods declared without a body, with what they return. */
   abstracts?: Record<string, TypeText>;
@@ -245,4 +249,4 @@ export function emptyParsed(path: string, language: Language): ParsedFile {
   };
 }
 
-export const PARSER_VERSION = '1.6.0';
+export const PARSER_VERSION = '1.7.0';

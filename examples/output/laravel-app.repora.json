@@ -1,6 +1,6 @@
 {
  "schemaVersion": "1.0",
- "generatedAt": "2026-12-20T13:00:46.399Z",
+ "generatedAt": "2026-12-20T15:22:37.026Z",
  "tool": {
   "name": "repora",
   "version": "1.0.0"
@@ -109,7 +109,7 @@
    "models": 9,
    "externalDependencies": 7,
    "declaredDependencies": 5,
-   "internalEdges": 98
+   "internalEdges": 109
   },
   "externals": [
    {
@@ -163,9 +163,9 @@
     "files": 29,
     "functions": 35,
     "classes": 16,
-    "complexity": 4,
-    "totalComplexity": 43,
-    "cognitive": 3,
+    "complexity": 7,
+    "totalComplexity": 46,
+    "cognitive": 6,
     "fanIn": 0,
     "fanOut": 7,
     "transitive": 0,
@@ -178,12 +178,12 @@
      "Laravel",
      "Eloquent ORM"
     ],
-    "healthScore": 87
+    "healthScore": 88
    },
    "health": {
-    "score": 87,
+    "score": 88,
     "complexityScore": 100,
-    "couplingScore": 82,
+    "couplingScore": 87,
     "level": "good",
     "issues": []
    }
@@ -485,7 +485,7 @@
     "complexity": 0,
     "totalComplexity": 0,
     "cognitive": 0,
-    "fanIn": 1,
+    "fanIn": 6,
     "fanOut": 0,
     "transitive": 0,
     "children": 1,
@@ -534,8 +534,8 @@
     "totalComplexity": 3,
     "cognitive": 0,
     "fanIn": 1,
-    "fanOut": 2,
-    "transitive": 5,
+    "fanOut": 3,
+    "transitive": 6,
     "children": 1,
     "exports": 1,
     "imports": 3
@@ -587,8 +587,8 @@
     "totalComplexity": 3,
     "cognitive": 1,
     "fanIn": 1,
-    "fanOut": 3,
-    "transitive": 7,
+    "fanOut": 4,
+    "transitive": 8,
     "children": 1,
     "exports": 1,
     "imports": 3
@@ -640,8 +640,8 @@
     "totalComplexity": 1,
     "cognitive": 0,
     "fanIn": 1,
-    "fanOut": 1,
-    "transitive": 4,
+    "fanOut": 2,
+    "transitive": 5,
     "children": 1,
     "exports": 1,
     "imports": 1
@@ -691,8 +691,8 @@
     "totalComplexity": 1,
     "cognitive": 0,
     "fanIn": 1,
-    "fanOut": 1,
-    "transitive": 4,
+    "fanOut": 2,
+    "transitive": 5,
     "children": 1,
     "exports": 1,
     "imports": 1
@@ -742,8 +742,8 @@
     "totalComplexity": 2,
     "cognitive": 0,
     "fanIn": 1,
-    "fanOut": 2,
-    "transitive": 4,
+    "fanOut": 3,
+    "transitive": 5,
     "children": 1,
     "exports": 1,
     "imports": 2
@@ -1384,9 +1384,9 @@
     "files": 2,
     "functions": 3,
     "classes": 2,
-    "complexity": 4,
-    "totalComplexity": 7,
-    "cognitive": 3,
+    "complexity": 7,
+    "totalComplexity": 10,
+    "cognitive": 6,
     "fanIn": 2,
     "fanOut": 2,
     "transitive": 0,
@@ -1398,8 +1398,8 @@
     "icon": "◆"
    },
    "health": {
-    "score": 97,
-    "complexityScore": 100,
+    "score": 89,
+    "complexityScore": 96,
     "couplingScore": 100,
     "level": "good",
     "issues": []
@@ -1421,9 +1421,9 @@
     "files": 2,
     "functions": 3,
     "classes": 2,
-    "complexity": 4,
-    "totalComplexity": 7,
-    "cognitive": 3,
+    "complexity": 7,
+    "totalComplexity": 10,
+    "cognitive": 6,
     "fanIn": 2,
     "fanOut": 2,
     "transitive": 0,
@@ -1431,8 +1431,8 @@
    },
    "description": "2 service",
    "health": {
-    "score": 97,
-    "complexityScore": 100,
+    "score": 89,
+    "complexityScore": 96,
     "couplingScore": 100,
     "level": "good",
     "issues": []
@@ -1509,9 +1509,9 @@
     "files": 1,
     "functions": 2,
     "classes": 1,
-    "complexity": 4,
-    "totalComplexity": 6,
-    "cognitive": 3,
+    "complexity": 7,
+    "totalComplexity": 9,
+    "cognitive": 6,
     "fanIn": 2,
     "fanOut": 2,
     "transitive": 4,
@@ -1534,8 +1534,8 @@
     "mtime": "2026-12-20T12:58:56.788Z"
    },
    "health": {
-    "score": 96,
-    "complexityScore": 100,
+    "score": 84,
+    "complexityScore": 92,
     "couplingScore": 100,
     "level": "good",
     "issues": []
@@ -2445,7 +2445,7 @@
     "cognitive": 0,
     "fanIn": 0,
     "fanOut": 5,
-    "transitive": 13,
+    "transitive": 14,
     "children": 8,
     "exports": 0,
     "imports": 6
@@ -2780,7 +2780,7 @@
     "totalComplexity": 1,
     "cognitive": 0,
     "fanIn": 1,
-    "fanOut": 0,
+    "fanOut": 1,
     "transitive": 0,
     "children": 0
    },
@@ -3561,7 +3561,7 @@
    "meta": {
     "exported": true,
     "implements": [
-     "ShouldQueue"
+     "Illuminate\\Contracts\\Queue\\ShouldQueue"
     ],
     "injects": [
      "App\\Models\\Policy"
@@ -3639,7 +3639,7 @@
     "totalComplexity": 1,
     "cognitive": 0,
     "fanIn": 0,
-    "fanOut": 0,
+    "fanOut": 1,
     "transitive": 0,
     "children": 0
    },
@@ -3764,7 +3764,7 @@
     "complexity": 1,
     "totalComplexity": 1,
     "cognitive": 0,
-    "fanIn": 3,
+    "fanIn": 4,
     "fanOut": 1,
     "transitive": 0,
     "children": 1
@@ -3977,7 +3977,7 @@
     "complexity": 2,
     "totalComplexity": 2,
     "cognitive": 0,
-    "fanIn": 3,
+    "fanIn": 4,
     "fanOut": 2,
     "transitive": 0,
     "children": 2
@@ -4257,8 +4257,8 @@
     "files": 0,
     "functions": 0,
     "classes": 1,
-    "complexity": 6,
-    "totalComplexity": 6,
+    "complexity": 9,
+    "totalComplexity": 9,
     "cognitive": 0,
     "fanIn": 1,
     "fanOut": 0,
@@ -4269,8 +4269,8 @@
     "exported": true
    },
    "health": {
-    "score": 96,
-    "complexityScore": 96,
+    "score": 84,
+    "complexityScore": 84,
     "couplingScore": 100,
     "level": "good",
     "issues": []
@@ -4336,9 +4336,9 @@
     "files": 0,
     "functions": 1,
     "classes": 0,
-    "complexity": 4,
-    "totalComplexity": 4,
-    "cognitive": 3,
+    "complexity": 7,
+    "totalComplexity": 7,
+    "cognitive": 6,
     "fanIn": 1,
     "fanOut": 0,
     "transitive": 0,
@@ -4348,8 +4348,8 @@
     "params": 2
    },
    "health": {
-    "score": 100,
-    "complexityScore": 100,
+    "score": 92,
+    "complexityScore": 92,
     "couplingScore": 100,
     "level": "good",
     "issues": []
@@ -5478,6 +5478,16 @@
    "line": 5
   },
   {
+   "id": "references:file:app/Http/Controllers/InquiryController.php->file:app/Http/Controllers/Controller.php",
+   "source": "file:app/Http/Controllers/InquiryController.php",
+   "target": "file:app/Http/Controllers/Controller.php",
+   "type": "references",
+   "certainty": "confirmed",
+   "confidence": 0.9,
+   "evidence": "class reference App\\Http\\Controllers\\Controller",
+   "count": 1
+  },
+  {
    "id": "imports:file:app/Http/Controllers/PaymentController.php->file:app/Models/Proposal.php",
    "source": "file:app/Http/Controllers/PaymentController.php",
    "target": "file:app/Models/Proposal.php",
@@ -5511,6 +5521,16 @@
    "line": 6
   },
   {
+   "id": "references:file:app/Http/Controllers/PaymentController.php->file:app/Http/Controllers/Controller.php",
+   "source": "file:app/Http/Controllers/PaymentController.php",
+   "target": "file:app/Http/Controllers/Controller.php",
+   "type": "references",
+   "certainty": "confirmed",
+   "confidence": 0.9,
+   "evidence": "class reference App\\Http\\Controllers\\Controller",
+   "count": 1
+  },
+  {
    "id": "imports:file:app/Http/Controllers/PolicyController.php->file:app/Models/Policy.php",
    "source": "file:app/Http/Controllers/PolicyController.php",
    "target": "file:app/Models/Policy.php",
@@ -5522,6 +5542,16 @@
    "line": 4
   },
   {
+   "id": "references:file:app/Http/Controllers/PolicyController.php->file:app/Http/Controllers/Controller.php",
+   "source": "file:app/Http/Controllers/PolicyController.php",
+   "target": "file:app/Http/Controllers/Controller.php",
+   "type": "references",
+   "certainty": "confirmed",
+   "confidence": 0.9,
+   "evidence": "class reference App\\Http\\Controllers\\Controller",
+   "count": 1
+  },
+  {
    "id": "imports:file:app/Http/Controllers/ProposalController.php->file:app/Models/Proposal.php",
    "source": "file:app/Http/Controllers/ProposalController.php",
    "target": "file:app/Models/Proposal.php",
@@ -5531,6 +5561,16 @@
    "evidence": "use App\\Models\\Proposal",
    "count": 1,
    "line": 4
+  },
+  {
+   "id": "references:file:app/Http/Controllers/ProposalController.php->file:app/Http/Controllers/Controller.php",
+   "source": "file:app/Http/Controllers/ProposalController.php",
+   "target": "file:app/Http/Controllers/Controller.php",
+   "type": "references",
+   "certainty": "confirmed",
+   "confidence": 0.9,
+   "evidence": "class reference App\\Http\\Controllers\\Controller",
+   "count": 1
   },
   {
    "id": "imports:file:app/Http/Controllers/QuotationController.php->file:app/Models/Quotation.php",
@@ -5553,6 +5593,16 @@
    "evidence": "use App\\Models\\Proposal",
    "count": 1,
    "line": 5
+  },
+  {
+   "id": "references:file:app/Http/Controllers/QuotationController.php->file:app/Http/Controllers/Controller.php",
+   "source": "file:app/Http/Controllers/QuotationController.php",
+   "target": "file:app/Http/Controllers/Controller.php",
+   "type": "references",
+   "certainty": "confirmed",
+   "confidence": 0.9,
+   "evidence": "class reference App\\Http\\Controllers\\Controller",
+   "count": 1
   },
   {
    "id": "imports:file:app/Jobs/SendPolicyDocuments.php->file:app/Models/Policy.php",
@@ -5923,8 +5973,18 @@
    "target": "sym:app/Http/Controllers/Controller.php#Controller",
    "type": "extends",
    "certainty": "confirmed",
-   "confidence": 1,
+   "confidence": 0.95,
    "evidence": "extends Controller",
+   "count": 1
+  },
+  {
+   "id": "calls:sym:app/Http/Controllers/Api/QuotationApiController.php#QuotationApiController.show->sym:app/Models/Quotation.php#Quotation",
+   "source": "sym:app/Http/Controllers/Api/QuotationApiController.php#QuotationApiController.show",
+   "target": "sym:app/Models/Quotation.php#Quotation",
+   "type": "calls",
+   "certainty": "confirmed",
+   "confidence": 0.85,
+   "evidence": "quotation.load (load comes from a base class of Quotation outside this project)",
    "count": 1
   },
   {
@@ -5932,8 +5992,8 @@
    "source": "sym:app/Http/Controllers/InquiryController.php#InquiryController",
    "target": "sym:app/Http/Controllers/Controller.php#Controller",
    "type": "extends",
-   "certainty": "inferred",
-   "confidence": 0.75,
+   "certainty": "confirmed",
+   "confidence": 0.95,
    "evidence": "extends Controller",
    "count": 1
   },
@@ -5948,13 +6008,23 @@
    "count": 1
   },
   {
+   "id": "calls:sym:app/Http/Controllers/InquiryController.php#InquiryController.store->sym:app/Models/Inquiry.php#Inquiry",
+   "source": "sym:app/Http/Controllers/InquiryController.php#InquiryController.store",
+   "target": "sym:app/Models/Inquiry.php#Inquiry",
+   "type": "calls",
+   "certainty": "confirmed",
+   "confidence": 0.85,
+   "evidence": "App\\Models\\Inquiry.create (create comes from a base class of Inquiry outside this project)",
+   "count": 1
+  },
+  {
    "id": "calls:sym:app/Http/Controllers/InquiryController.php#InquiryController.store->sym:app/Services/QuotationService.php#QuotationService.quoteFor",
    "source": "sym:app/Http/Controllers/InquiryController.php#InquiryController.store",
    "target": "sym:app/Services/QuotationService.php#QuotationService.quoteFor",
    "type": "calls",
-   "certainty": "inferred",
-   "confidence": 0.85,
-   "evidence": "dependency injection: InquiryController.quotations : QuotationService",
+   "certainty": "confirmed",
+   "confidence": 0.95,
+   "evidence": "this.quotations.quoteFor (this.quotations is of type QuotationService)",
    "count": 1
   },
   {
@@ -5984,8 +6054,8 @@
    "source": "sym:app/Http/Controllers/PaymentController.php#PaymentController",
    "target": "sym:app/Http/Controllers/Controller.php#Controller",
    "type": "extends",
-   "certainty": "inferred",
-   "confidence": 0.75,
+   "certainty": "confirmed",
+   "confidence": 0.95,
    "evidence": "extends Controller",
    "count": 1
   },
@@ -6014,9 +6084,9 @@
    "source": "sym:app/Http/Controllers/PaymentController.php#PaymentController.store",
    "target": "sym:app/Services/PaymentGateway.php#PaymentGateway.charge",
    "type": "calls",
-   "certainty": "inferred",
-   "confidence": 0.85,
-   "evidence": "dependency injection: PaymentController.gateway : PaymentGateway",
+   "certainty": "confirmed",
+   "confidence": 0.95,
+   "evidence": "this.gateway.charge (this.gateway is of type PaymentGateway)",
    "count": 1
   },
   {
@@ -6024,9 +6094,9 @@
    "source": "sym:app/Http/Controllers/PaymentController.php#PaymentController.store",
    "target": "sym:app/Services/PolicyIssuer.php#PolicyIssuer.issue",
    "type": "calls",
-   "certainty": "inferred",
-   "confidence": 0.85,
-   "evidence": "dependency injection: PaymentController.issuer : PolicyIssuer",
+   "certainty": "confirmed",
+   "confidence": 0.95,
+   "evidence": "this.issuer.issue (this.issuer is of type PolicyIssuer)",
    "count": 1
   },
   {
@@ -6034,8 +6104,8 @@
    "source": "sym:app/Http/Controllers/PolicyController.php#PolicyController",
    "target": "sym:app/Http/Controllers/Controller.php#Controller",
    "type": "extends",
-   "certainty": "inferred",
-   "confidence": 0.75,
+   "certainty": "confirmed",
+   "confidence": 0.95,
    "evidence": "extends Controller",
    "count": 1
   },
@@ -6055,8 +6125,8 @@
    "source": "sym:app/Http/Controllers/ProposalController.php#ProposalController",
    "target": "sym:app/Http/Controllers/Controller.php#Controller",
    "type": "extends",
-   "certainty": "inferred",
-   "confidence": 0.75,
+   "certainty": "confirmed",
+   "confidence": 0.95,
    "evidence": "extends Controller",
    "count": 1
   },
@@ -6076,9 +6146,19 @@
    "source": "sym:app/Http/Controllers/QuotationController.php#QuotationController",
    "target": "sym:app/Http/Controllers/Controller.php#Controller",
    "type": "extends",
-   "certainty": "inferred",
-   "confidence": 0.75,
+   "certainty": "confirmed",
+   "confidence": 0.95,
    "evidence": "extends Controller",
+   "count": 1
+  },
+  {
+   "id": "calls:sym:app/Http/Controllers/QuotationController.php#QuotationController.accept->sym:app/Models/Proposal.php#Proposal",
+   "source": "sym:app/Http/Controllers/QuotationController.php#QuotationController.accept",
+   "target": "sym:app/Models/Proposal.php#Proposal",
+   "type": "calls",
+   "certainty": "confirmed",
+   "confidence": 0.85,
+   "evidence": "App\\Models\\Proposal.create (create comes from a base class of Proposal outside this project)",
    "count": 1
   },
   {
@@ -6111,6 +6191,16 @@
    "certainty": "confirmed",
    "confidence": 0.95,
    "evidence": "constructor/field injection of Policy",
+   "count": 1
+  },
+  {
+   "id": "calls:sym:app/Jobs/SendPolicyDocuments.php#SendPolicyDocuments.handle->sym:app/Models/Policy.php#Policy",
+   "source": "sym:app/Jobs/SendPolicyDocuments.php#SendPolicyDocuments.handle",
+   "target": "sym:app/Models/Policy.php#Policy",
+   "type": "calls",
+   "certainty": "confirmed",
+   "confidence": 0.85,
+   "evidence": "this.policy.update (update comes from a base class of Policy outside this project)",
    "count": 1
   },
   {
@@ -6214,6 +6304,16 @@
    "count": 1
   },
   {
+   "id": "calls:sym:app/Services/PolicyIssuer.php#PolicyIssuer.issue->sym:app/Models/Policy.php#Policy",
+   "source": "sym:app/Services/PolicyIssuer.php#PolicyIssuer.issue",
+   "target": "sym:app/Models/Policy.php#Policy",
+   "type": "calls",
+   "certainty": "confirmed",
+   "confidence": 0.85,
+   "evidence": "App\\Models\\Policy.create (create comes from a base class of Policy outside this project)",
+   "count": 1
+  },
+  {
    "id": "uses-model:sym:app/Services/PolicyIssuer.php#PolicyIssuer.issue->sym:app/Models/Policy.php#Policy",
    "source": "sym:app/Services/PolicyIssuer.php#PolicyIssuer.issue",
    "target": "sym:app/Models/Policy.php#Policy",
@@ -6231,7 +6331,17 @@
    "type": "calls",
    "certainty": "confirmed",
    "confidence": 0.95,
-   "evidence": "QuotationService.calculatePremium (same class)",
+   "evidence": "this.calculatePremium (same class)",
+   "count": 1
+  },
+  {
+   "id": "calls:sym:app/Services/QuotationService.php#QuotationService.quoteFor->sym:app/Models/Quotation.php#Quotation",
+   "source": "sym:app/Services/QuotationService.php#QuotationService.quoteFor",
+   "target": "sym:app/Models/Quotation.php#Quotation",
+   "type": "calls",
+   "certainty": "confirmed",
+   "confidence": 0.85,
+   "evidence": "App\\Models\\Quotation.create (create comes from a base class of Quotation outside this project)",
    "count": 1
   },
   {
@@ -6876,6 +6986,20 @@
       "layer": "controller",
       "nodeId": "sym:app/Http/Controllers/Api/QuotationApiController.php#QuotationApiController.show",
       "detail": "app/Http/Controllers/Api/QuotationApiController.php:17"
+     },
+     {
+      "id": "sym:app/Models/Quotation.php#Quotation",
+      "label": "Quotation",
+      "layer": "model",
+      "nodeId": "sym:app/Models/Quotation.php#Quotation",
+      "detail": "app/Models/Quotation.php:4"
+     },
+     {
+      "id": "db:Eloquent ORM datastore",
+      "label": "Eloquent ORM datastore",
+      "layer": "database",
+      "nodeId": "db:Eloquent ORM datastore",
+      "detail": "Persistence via Eloquent ORM (engine not declared in manifests)"
      }
     ],
     "edges": [
@@ -6892,6 +7016,20 @@
       "type": "routes-to",
       "certainty": "confirmed",
       "evidence": "GET /api/v1/quotations/:quotation → App\\Http\\Controllers\\Api\\QuotationApiController@show"
+     },
+     {
+      "from": "sym:app/Http/Controllers/Api/QuotationApiController.php#QuotationApiController.show",
+      "to": "sym:app/Models/Quotation.php#Quotation",
+      "type": "calls",
+      "certainty": "confirmed",
+      "evidence": "quotation.load (load comes from a base class of Quotation outside this project)"
+     },
+     {
+      "from": "sym:app/Models/Quotation.php#Quotation",
+      "to": "db:Eloquent ORM datastore",
+      "type": "references",
+      "certainty": "inferred",
+      "evidence": "eloquent model persisted in Eloquent ORM datastore"
      }
     ],
     "certainty": "inferred"
@@ -6949,6 +7087,13 @@
       "detail": "app/Http/Controllers/InquiryController.php:17"
      },
      {
+      "id": "sym:app/Models/Inquiry.php#Inquiry",
+      "label": "Inquiry",
+      "layer": "model",
+      "nodeId": "sym:app/Models/Inquiry.php#Inquiry",
+      "detail": "app/Models/Inquiry.php:4"
+     },
+     {
       "id": "sym:app/Services/QuotationService.php#QuotationService.quoteFor",
       "label": "QuotationService.quoteFor",
       "layer": "service",
@@ -6956,11 +7101,11 @@
       "detail": "app/Services/QuotationService.php:9"
      },
      {
-      "id": "sym:app/Models/Inquiry.php#Inquiry",
-      "label": "Inquiry",
-      "layer": "model",
-      "nodeId": "sym:app/Models/Inquiry.php#Inquiry",
-      "detail": "app/Models/Inquiry.php:4"
+      "id": "db:Eloquent ORM datastore",
+      "label": "Eloquent ORM datastore",
+      "layer": "database",
+      "nodeId": "db:Eloquent ORM datastore",
+      "detail": "Persistence via Eloquent ORM (engine not declared in manifests)"
      },
      {
       "id": "sym:app/Services/QuotationService.php#QuotationService.calculatePremium",
@@ -6975,13 +7120,6 @@
       "layer": "model",
       "nodeId": "sym:app/Models/Quotation.php#Quotation",
       "detail": "app/Models/Quotation.php:4"
-     },
-     {
-      "id": "db:Eloquent ORM datastore",
-      "label": "Eloquent ORM datastore",
-      "layer": "database",
-      "nodeId": "db:Eloquent ORM datastore",
-      "detail": "Persistence via Eloquent ORM (engine not declared in manifests)"
      }
     ],
     "edges": [
@@ -6994,31 +7132,17 @@
      },
      {
       "from": "sym:app/Http/Controllers/InquiryController.php#InquiryController.store",
-      "to": "sym:app/Services/QuotationService.php#QuotationService.quoteFor",
+      "to": "sym:app/Models/Inquiry.php#Inquiry",
       "type": "calls",
-      "certainty": "inferred",
-      "evidence": "dependency injection: InquiryController.quotations : QuotationService"
+      "certainty": "confirmed",
+      "evidence": "App\\Models\\Inquiry.create (create comes from a base class of Inquiry outside this project)"
      },
      {
       "from": "sym:app/Http/Controllers/InquiryController.php#InquiryController.store",
-      "to": "sym:app/Models/Inquiry.php#Inquiry",
-      "type": "uses-model",
-      "certainty": "confirmed",
-      "evidence": "Inquiry.create (line 20)"
-     },
-     {
-      "from": "sym:app/Services/QuotationService.php#QuotationService.quoteFor",
-      "to": "sym:app/Services/QuotationService.php#QuotationService.calculatePremium",
+      "to": "sym:app/Services/QuotationService.php#QuotationService.quoteFor",
       "type": "calls",
       "certainty": "confirmed",
-      "evidence": "QuotationService.calculatePremium (same class)"
-     },
-     {
-      "from": "sym:app/Services/QuotationService.php#QuotationService.quoteFor",
-      "to": "sym:app/Models/Quotation.php#Quotation",
-      "type": "uses-model",
-      "certainty": "confirmed",
-      "evidence": "Quotation.create (line 12)"
+      "evidence": "this.quotations.quoteFor (this.quotations is of type QuotationService)"
      },
      {
       "from": "sym:app/Models/Inquiry.php#Inquiry",
@@ -7026,6 +7150,20 @@
       "type": "references",
       "certainty": "inferred",
       "evidence": "eloquent model persisted in Eloquent ORM datastore"
+     },
+     {
+      "from": "sym:app/Services/QuotationService.php#QuotationService.quoteFor",
+      "to": "sym:app/Services/QuotationService.php#QuotationService.calculatePremium",
+      "type": "calls",
+      "certainty": "confirmed",
+      "evidence": "this.calculatePremium (same class)"
+     },
+     {
+      "from": "sym:app/Services/QuotationService.php#QuotationService.quoteFor",
+      "to": "sym:app/Models/Quotation.php#Quotation",
+      "type": "calls",
+      "certainty": "confirmed",
+      "evidence": "App\\Models\\Quotation.create (create comes from a base class of Quotation outside this project)"
      },
      {
       "from": "sym:app/Models/Quotation.php#Quotation",
@@ -7143,9 +7281,9 @@
      {
       "from": "sym:app/Http/Controllers/QuotationController.php#QuotationController.accept",
       "to": "sym:app/Models/Proposal.php#Proposal",
-      "type": "uses-model",
+      "type": "calls",
       "certainty": "confirmed",
-      "evidence": "Proposal.create (line 16)"
+      "evidence": "App\\Models\\Proposal.create (create comes from a base class of Proposal outside this project)"
      },
      {
       "from": "sym:app/Models/Proposal.php#Proposal",
@@ -7291,15 +7429,15 @@
       "from": "sym:app/Http/Controllers/PaymentController.php#PaymentController.store",
       "to": "sym:app/Services/PaymentGateway.php#PaymentGateway.charge",
       "type": "calls",
-      "certainty": "inferred",
-      "evidence": "dependency injection: PaymentController.gateway : PaymentGateway"
+      "certainty": "confirmed",
+      "evidence": "this.gateway.charge (this.gateway is of type PaymentGateway)"
      },
      {
       "from": "sym:app/Http/Controllers/PaymentController.php#PaymentController.store",
       "to": "sym:app/Services/PolicyIssuer.php#PolicyIssuer.issue",
       "type": "calls",
-      "certainty": "inferred",
-      "evidence": "dependency injection: PaymentController.issuer : PolicyIssuer"
+      "certainty": "confirmed",
+      "evidence": "this.issuer.issue (this.issuer is of type PolicyIssuer)"
      },
      {
       "from": "sym:app/Services/PaymentGateway.php#PaymentGateway.charge",
@@ -7311,9 +7449,9 @@
      {
       "from": "sym:app/Services/PolicyIssuer.php#PolicyIssuer.issue",
       "to": "sym:app/Models/Policy.php#Policy",
-      "type": "uses-model",
+      "type": "calls",
       "certainty": "confirmed",
-      "evidence": "Policy.create (line 12)"
+      "evidence": "App\\Models\\Policy.create (create comes from a base class of Policy outside this project)"
      },
      {
       "from": "sym:app/Services/PolicyIssuer.php#PolicyIssuer.issue",
@@ -7448,6 +7586,13 @@
       "detail": "app/Services/QuotationService.php"
      },
      {
+      "id": "file:app/Http/Controllers/Controller.php",
+      "label": "Controller.php",
+      "layer": "controller",
+      "nodeId": "file:app/Http/Controllers/Controller.php",
+      "detail": "app/Http/Controllers/Controller.php"
+     },
+     {
       "id": "file:app/Models/Quotation.php",
       "label": "Quotation.php",
       "layer": "model",
@@ -7534,6 +7679,13 @@
       "evidence": "route file dependency (use App\\Services\\QuotationService)"
      },
      {
+      "from": "file:app/Http/Controllers/InquiryController.php",
+      "to": "file:app/Http/Controllers/Controller.php",
+      "type": "imports",
+      "certainty": "inferred",
+      "evidence": "route file dependency (class reference App\\Http\\Controllers\\Controller)"
+     },
+     {
       "from": "file:app/Http/Controllers/QuotationController.php",
       "to": "file:app/Models/Quotation.php",
       "type": "imports",
@@ -7614,6 +7766,13 @@
       "detail": "app/Http/Controllers/InquiryController.php:17"
      },
      {
+      "id": "sym:app/Models/Inquiry.php#Inquiry",
+      "label": "Inquiry",
+      "layer": "model",
+      "nodeId": "sym:app/Models/Inquiry.php#Inquiry",
+      "detail": "app/Models/Inquiry.php:4"
+     },
+     {
       "id": "sym:app/Services/QuotationService.php#QuotationService.quoteFor",
       "label": "QuotationService.quoteFor",
       "layer": "service",
@@ -7621,11 +7780,11 @@
       "detail": "app/Services/QuotationService.php:9"
      },
      {
-      "id": "sym:app/Models/Inquiry.php#Inquiry",
-      "label": "Inquiry",
-      "layer": "model",
-      "nodeId": "sym:app/Models/Inquiry.php#Inquiry",
-      "detail": "app/Models/Inquiry.php:4"
+      "id": "db:Eloquent ORM datastore",
+      "label": "Eloquent ORM datastore",
+      "layer": "database",
+      "nodeId": "db:Eloquent ORM datastore",
+      "detail": "Persistence via Eloquent ORM (engine not declared in manifests)"
      },
      {
       "id": "sym:app/Services/QuotationService.php#QuotationService.calculatePremium",
@@ -7640,13 +7799,6 @@
       "layer": "model",
       "nodeId": "sym:app/Models/Quotation.php#Quotation",
       "detail": "app/Models/Quotation.php:4"
-     },
-     {
-      "id": "db:Eloquent ORM datastore",
-      "label": "Eloquent ORM datastore",
-      "layer": "database",
-      "nodeId": "db:Eloquent ORM datastore",
-      "detail": "Persistence via Eloquent ORM (engine not declared in manifests)"
      }
     ],
     "edges": [
@@ -7680,31 +7832,17 @@
      },
      {
       "from": "sym:app/Http/Controllers/InquiryController.php#InquiryController.store",
-      "to": "sym:app/Services/QuotationService.php#QuotationService.quoteFor",
+      "to": "sym:app/Models/Inquiry.php#Inquiry",
       "type": "calls",
-      "certainty": "inferred",
-      "evidence": "dependency injection: InquiryController.quotations : QuotationService"
+      "certainty": "confirmed",
+      "evidence": "App\\Models\\Inquiry.create (create comes from a base class of Inquiry outside this project)"
      },
      {
       "from": "sym:app/Http/Controllers/InquiryController.php#InquiryController.store",
-      "to": "sym:app/Models/Inquiry.php#Inquiry",
-      "type": "uses-model",
-      "certainty": "confirmed",
-      "evidence": "Inquiry.create (line 20)"
-     },
-     {
-      "from": "sym:app/Services/QuotationService.php#QuotationService.quoteFor",
-      "to": "sym:app/Services/QuotationService.php#QuotationService.calculatePremium",
+      "to": "sym:app/Services/QuotationService.php#QuotationService.quoteFor",
       "type": "calls",
       "certainty": "confirmed",
-      "evidence": "QuotationService.calculatePremium (same class)"
-     },
-     {
-      "from": "sym:app/Services/QuotationService.php#QuotationService.quoteFor",
-      "to": "sym:app/Models/Quotation.php#Quotation",
-      "type": "uses-model",
-      "certainty": "confirmed",
-      "evidence": "Quotation.create (line 12)"
+      "evidence": "this.quotations.quoteFor (this.quotations is of type QuotationService)"
      },
      {
       "from": "sym:app/Models/Inquiry.php#Inquiry",
@@ -7712,6 +7850,20 @@
       "type": "references",
       "certainty": "inferred",
       "evidence": "eloquent model persisted in Eloquent ORM datastore"
+     },
+     {
+      "from": "sym:app/Services/QuotationService.php#QuotationService.quoteFor",
+      "to": "sym:app/Services/QuotationService.php#QuotationService.calculatePremium",
+      "type": "calls",
+      "certainty": "confirmed",
+      "evidence": "this.calculatePremium (same class)"
+     },
+     {
+      "from": "sym:app/Services/QuotationService.php#QuotationService.quoteFor",
+      "to": "sym:app/Models/Quotation.php#Quotation",
+      "type": "calls",
+      "certainty": "confirmed",
+      "evidence": "App\\Models\\Quotation.create (create comes from a base class of Quotation outside this project)"
      },
      {
       "from": "sym:app/Models/Quotation.php#Quotation",
@@ -7852,15 +8004,15 @@
       "from": "sym:app/Http/Controllers/PaymentController.php#PaymentController.store",
       "to": "sym:app/Services/PaymentGateway.php#PaymentGateway.charge",
       "type": "calls",
-      "certainty": "inferred",
-      "evidence": "dependency injection: PaymentController.gateway : PaymentGateway"
+      "certainty": "confirmed",
+      "evidence": "this.gateway.charge (this.gateway is of type PaymentGateway)"
      },
      {
       "from": "sym:app/Http/Controllers/PaymentController.php#PaymentController.store",
       "to": "sym:app/Services/PolicyIssuer.php#PolicyIssuer.issue",
       "type": "calls",
-      "certainty": "inferred",
-      "evidence": "dependency injection: PaymentController.issuer : PolicyIssuer"
+      "certainty": "confirmed",
+      "evidence": "this.issuer.issue (this.issuer is of type PolicyIssuer)"
      },
      {
       "from": "sym:app/Services/PaymentGateway.php#PaymentGateway.charge",
@@ -7872,9 +8024,9 @@
      {
       "from": "sym:app/Services/PolicyIssuer.php#PolicyIssuer.issue",
       "to": "sym:app/Models/Policy.php#Policy",
-      "type": "uses-model",
+      "type": "calls",
       "certainty": "confirmed",
-      "evidence": "Policy.create (line 12)"
+      "evidence": "App\\Models\\Policy.create (create comes from a base class of Policy outside this project)"
      },
      {
       "from": "sym:app/Services/PolicyIssuer.php#PolicyIssuer.issue",
@@ -8001,9 +8153,9 @@
      {
       "from": "sym:app/Http/Controllers/QuotationController.php#QuotationController.accept",
       "to": "sym:app/Models/Proposal.php#Proposal",
-      "type": "uses-model",
+      "type": "calls",
       "certainty": "confirmed",
-      "evidence": "Proposal.create (line 16)"
+      "evidence": "App\\Models\\Proposal.create (create comes from a base class of Proposal outside this project)"
      },
      {
       "from": "sym:app/Models/Proposal.php#Proposal",
@@ -8443,7 +8595,7 @@
   ]
  },
  "health": {
-  "score": 87,
+  "score": 88,
   "grade": "B",
   "methodology": "Weighted average of nine rule-based category scores (weights shown per category). Every issue lists its evidence, severity, confidence and a remediation. Scores reflect static structure only.",
   "categories": [
@@ -8490,14 +8642,14 @@
    {
     "key": "coupling",
     "name": "Coupling",
-    "score": 82,
+    "score": 87,
     "weight": 12,
-    "methodology": "Files with fan-out >15 or (fan-in ≥15 and fan-out ≥10): 0; average fan-out 1.4; top module receives 60% of inbound edges.",
+    "methodology": "Files with fan-out >15 or (fan-in ≥15 and fan-out ≥10): 0; average fan-out 1.7; top module receives 51% of inbound edges.",
     "evidence": [
      "0 highly coupled files",
-     "avg fan-out 1.4"
+     "avg fan-out 1.7"
     ],
-    "severity": "low",
+    "severity": "info",
     "confidence": 0.85,
     "remediation": "Reduce fan-out through facades and clearer module boundaries."
    },
@@ -8534,7 +8686,7 @@
     "name": "Architectural boundaries",
     "score": 100,
     "weight": 10,
-    "methodology": "Imports from a lower layer to a higher layer (ui > api > service > repository > model) and client→server-only imports: 0 of 24 dependency edges.",
+    "methodology": "Imports from a lower layer to a higher layer (ui > api > service > repository > model) and client→server-only imports: 0 of 29 dependency edges.",
     "evidence": [
      "0 violations"
     ],
@@ -8760,8 +8912,8 @@
     "severity": "info",
     "confidence": 0.8,
     "nodeId": "module:Database:app/Models",
-    "message": "60% of internal inbound dependencies target app/Models",
-    "evidence": "18 of 30 inbound file edges",
+    "message": "51% of internal inbound dependencies target app/Models",
+    "evidence": "18 of 35 inbound file edges",
     "remediation": "Verify this module is a stable, well-tested core; consider splitting it if it changes often.",
     "id": "dependency-concentration:module:Database:app/Models:0"
    },
@@ -8789,8 +8941,8 @@
   ]
  },
  "scan": {
-  "startedAt": "2026-12-20T13:00:46.290Z",
-  "durationMs": 125,
+  "startedAt": "2026-12-20T15:22:36.699Z",
+  "durationMs": 332,
   "filesScanned": 29,
   "filesParsed": 29,
   "filesFromCache": 0,
@@ -8813,9 +8965,9 @@
  "history": {
   "snapshots": [
    {
-    "id": "2026-12-17T13-00-46-399Z",
-    "createdAt": "2026-12-17T13:00:46.399Z",
-    "score": 86,
+    "id": "2026-12-17T15-22-37-026Z",
+    "createdAt": "2026-12-17T15:22:37.026Z",
+    "score": 87,
     "files": {
      "app/Console/Kernel.php": [
       "72e94726b5ec",
@@ -8885,7 +9037,7 @@
      "app/Models/Quotation.php": [
       "cd2689b9b469",
       7,
-      0
+      1
      ],
      "app/Services/PaymentGateway.php": [
       "c3a6b843996a",
@@ -8900,7 +9052,7 @@
      "app/Services/QuotationService.php": [
       "7304980739da",
       22,
-      4
+      7
      ],
      "artisan": [
       "7d49e478503f",
@@ -8984,13 +9136,18 @@
      "app/Http/Controllers/Api/QuotationApiController.php->app/Models/Quotation.php",
      "app/Http/Controllers/InquiryController.php->app/Models/Inquiry.php",
      "app/Http/Controllers/InquiryController.php->app/Services/QuotationService.php",
+     "app/Http/Controllers/InquiryController.php->app/Http/Controllers/Controller.php",
      "app/Http/Controllers/PaymentController.php->app/Models/Proposal.php",
      "app/Http/Controllers/PaymentController.php->app/Services/PaymentGateway.php",
      "app/Http/Controllers/PaymentController.php->app/Services/PolicyIssuer.php",
+     "app/Http/Controllers/PaymentController.php->app/Http/Controllers/Controller.php",
      "app/Http/Controllers/PolicyController.php->app/Models/Policy.php",
+     "app/Http/Controllers/PolicyController.php->app/Http/Controllers/Controller.php",
      "app/Http/Controllers/ProposalController.php->app/Models/Proposal.php",
+     "app/Http/Controllers/ProposalController.php->app/Http/Controllers/Controller.php",
      "app/Http/Controllers/QuotationController.php->app/Models/Quotation.php",
      "app/Http/Controllers/QuotationController.php->app/Models/Proposal.php",
+     "app/Http/Controllers/QuotationController.php->app/Http/Controllers/Controller.php",
      "app/Jobs/SendPolicyDocuments.php->app/Models/Policy.php",
      "app/Models/Inquiry.php->app/Models/Quotation.php",
      "app/Models/Policy.php->app/Models/Proposal.php",
@@ -9138,6 +9295,14 @@
       "d5345e62",
       1
      ],
+     "app/Models/Quotation.php#Quotation": [
+      "346554b6",
+      1
+     ],
+     "app/Models/Quotation.php#Quotation.inquiry": [
+      "e7caf3ba",
+      1
+     ],
      "app/Services/PaymentGateway.php#PaymentGateway": [
       "90d25aa3",
       1
@@ -9155,16 +9320,16 @@
       1
      ],
      "app/Services/QuotationService.php#QuotationService": [
-      "7a234971",
-      6
+      "42a85fd4",
+      9
      ],
      "app/Services/QuotationService.php#QuotationService.quoteFor": [
       "3c1c543f",
       2
      ],
      "app/Services/QuotationService.php#QuotationService.calculatePremium": [
-      "2c576661",
-      4
+      "3ab07f45",
+      7
      ],
      "resources/views/home.blade.php#home": [
       "140c4a7f",
@@ -9215,13 +9380,13 @@
     "totals": {
      "files": 28,
      "loc": 324,
-     "edges": 82
+     "edges": 98
     }
    },
    {
-    "id": "2026-12-20T13-00-46-399Z",
-    "createdAt": "2026-12-20T13:00:46.399Z",
-    "score": 87,
+    "id": "2026-12-20T15-22-37-026Z",
+    "createdAt": "2026-12-20T15:22:37.026Z",
+    "score": 88,
     "files": {
      "app/Console/Kernel.php": [
       "72e94726b5ec",
@@ -9306,7 +9471,7 @@
      "app/Services/QuotationService.php": [
       "7304980739da",
       22,
-      4
+      7
      ],
      "artisan": [
       "7d49e478503f",
@@ -9395,13 +9560,18 @@
      "app/Http/Controllers/Api/QuotationApiController.php->app/Models/Quotation.php",
      "app/Http/Controllers/InquiryController.php->app/Models/Inquiry.php",
      "app/Http/Controllers/InquiryController.php->app/Services/QuotationService.php",
+     "app/Http/Controllers/InquiryController.php->app/Http/Controllers/Controller.php",
      "app/Http/Controllers/PaymentController.php->app/Models/Proposal.php",
      "app/Http/Controllers/PaymentController.php->app/Services/PaymentGateway.php",
      "app/Http/Controllers/PaymentController.php->app/Services/PolicyIssuer.php",
+     "app/Http/Controllers/PaymentController.php->app/Http/Controllers/Controller.php",
      "app/Http/Controllers/PolicyController.php->app/Models/Policy.php",
+     "app/Http/Controllers/PolicyController.php->app/Http/Controllers/Controller.php",
      "app/Http/Controllers/ProposalController.php->app/Models/Proposal.php",
+     "app/Http/Controllers/ProposalController.php->app/Http/Controllers/Controller.php",
      "app/Http/Controllers/QuotationController.php->app/Models/Quotation.php",
      "app/Http/Controllers/QuotationController.php->app/Models/Proposal.php",
+     "app/Http/Controllers/QuotationController.php->app/Http/Controllers/Controller.php",
      "app/Jobs/SendPolicyDocuments.php->app/Models/Policy.php",
      "app/Models/Inquiry.php->app/Models/Quotation.php",
      "app/Models/Policy.php->app/Models/Proposal.php",
@@ -9584,16 +9754,16 @@
       1
      ],
      "app/Services/QuotationService.php#QuotationService": [
-      "7a234971",
-      6
+      "42a85fd4",
+      9
      ],
      "app/Services/QuotationService.php#QuotationService.quoteFor": [
       "3c1c543f",
       2
      ],
      "app/Services/QuotationService.php#QuotationService.calculatePremium": [
-      "2c576661",
-      4
+      "3ab07f45",
+      7
      ],
      "resources/views/home.blade.php#home": [
       "140c4a7f",
@@ -9676,10 +9846,10 @@
     "totals": {
      "files": 29,
      "loc": 348,
-     "edges": 114
+     "edges": 125
     }
    }
   ],
-  "currentId": "2026-12-20T13-00-46-399Z"
+  "currentId": "2026-12-20T15-22-37-026Z"
  }
 }

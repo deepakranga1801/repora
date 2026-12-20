@@ -39,6 +39,7 @@ const EXT_LANG: Record<string, Language> = {
   '.js': 'javascript', '.jsx': 'javascript', '.mjs': 'javascript', '.cjs': 'javascript',
   '.vue': 'vue', '.svelte': 'svelte', '.py': 'python', '.php': 'php', '.java': 'java', '.kt': 'kotlin',
   '.go': 'go', '.rb': 'ruby', '.rake': 'ruby', '.cs': 'csharp', '.dart': 'dart', '.rs': 'rust',
+  '.c': 'c', '.h': 'c', '.cc': 'cpp', '.cpp': 'cpp', '.cxx': 'cpp', '.c++': 'cpp', '.hpp': 'cpp', '.hh': 'cpp', '.hxx': 'cpp', '.inl': 'cpp', '.ipp': 'cpp', '.tpp': 'cpp',
   '.prisma': 'prisma', '.sql': 'sql', '.css': 'css', '.scss': 'css', '.sass': 'css', '.less': 'css',
   '.html': 'html', '.htm': 'html', '.erb': 'erb', '.json': 'json', '.yaml': 'yaml', '.yml': 'yaml',
   '.toml': 'toml', '.xml': 'xml', '.csproj': 'xml', '.gradle': 'other', '.tf': 'terraform', '.sh': 'shell',

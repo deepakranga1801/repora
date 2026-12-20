@@ -1,11 +1,12 @@
 import path from 'node:path';
 import { plainName, type ParsedFile, type SymbolInfo } from '../scanner/ir.js';
 import type { Binding } from '../scanner/dependencies/resolver.js';
+import { CScope, isC } from './c-scope.js';
 import type { Certainty } from './types.js';
 
 /**
- * Works out what an expression such as `self.repo.find().save` refers to, from the types that the Python, Java and Go
- * parsers record. A step that cannot be established ends the search: nothing is matched by name alone here.
+ * Works out what an expression such as `self.repo.find().save` refers to, from the types that the
+ * parsers with a syntax tree record. A step that cannot be established ends the search: nothing is matched by name alone here.
  */
 
 /** A declared symbol and the file it is in. */
@@ -19,6 +20,8 @@ type Value = (
   | { kind: 'class'; of: Located }
   | { kind: 'callable'; target?: Target; of?: Located; returns: () => Value | undefined }
   | { kind: 'module'; files: string[] }
+  /** C++ and C#: the first part of `ns::name`. */
+  | { kind: 'namespace'; file: string }
   /** Known to live outside the project. */
   | { kind: 'external' }
 ) & {
@@ -40,14 +43,24 @@ export interface SymbolLookup {
   idOf(at: Located): string;
 }
 
-export const TYPED_LANGUAGES = new Set(['python', 'java', 'go']);
+export const TYPED_LANGUAGES = new Set(['python', 'java', 'go', 'rust', 'c', 'cpp', 'csharp', 'php']);
+/** Members can be used without `this`. */
+const IMPLICIT_THIS = new Set(['java', 'cpp', 'csharp']);
+/** Several methods of a class can have the same name. */
+const OVERLOADS = new Set(['java', 'cpp', 'csharp']);
+/** What is called and what is read are separate names. */
+const SEPARATE_CALLS = new Set(['java', 'php', 'csharp']);
+/** Methods can be written outside the file that declares their class. */
+const SPLIT_CLASSES = new Set(['rust', 'cpp']);
+/** A name that cannot be found may still belong to the project: a wildcard import, a macro or an include path hides it. */
+const OPEN_NAMES = new Set(['java', 'csharp', 'c', 'cpp']);
 const FUNCTION_KINDS = new Set(['function', 'method', 'route', 'middleware', 'job']);
 const EXTERNAL: Value = { kind: 'external' };
 
 /** Methods of a collection, query or Optional that return one of its items. */
-const ITEM_METHODS = new Set(['get', 'first', 'last', 'pop', 'one', 'one_or_none', 'scalar_one', 'scalar_one_or_none', 'orElse', 'orElseGet', 'orElseThrow', 'getFirst', 'getLast', 'next', 'poll', 'peek', 'remove']);
+const ITEM_METHODS = new Set(['get', 'first', 'last', 'pop', 'one', 'one_or_none', 'scalar_one', 'scalar_one_or_none', 'orElse', 'orElseGet', 'orElseThrow', 'getFirst', 'getLast', 'next', 'poll', 'peek', 'remove', 'unwrap', 'expect', 'unwrap_or', 'unwrap_or_else', 'unwrap_or_default', 'get_mut', 'first_mut', 'last_mut', 'swap_remove', 'pop_front', 'pop_back', 'at', 'front', 'back', 'top', 'value', 'First', 'FirstOrDefault', 'Last', 'LastOrDefault', 'Single', 'SingleOrDefault', 'Find', 'FirstAsync', 'FirstOrDefaultAsync', 'SingleAsync', 'SingleOrDefaultAsync', 'FindAsync', 'ElementAt', 'Dequeue', 'Pop', 'Peek', 'find', 'firstOrFail', 'findOrFail', 'sole', 'shift', 'current', 'end', 'reset']);
 /** Methods that return the same items, or some of them. */
-const SAME_ITEMS = new Set(['all', 'filter', 'exclude', 'order_by', 'limit', 'offset', 'distinct', 'copy', 'values', 'stream', 'parallelStream', 'sorted', 'skip', 'toList', 'findFirst', 'findAny', 'iterator', 'getContent']);
+const SAME_ITEMS = new Set(['all', 'filter', 'exclude', 'order_by', 'limit', 'offset', 'distinct', 'copy', 'values', 'stream', 'parallelStream', 'sorted', 'skip', 'toList', 'findFirst', 'findAny', 'iterator', 'getContent', 'iter', 'iter_mut', 'into_iter', 'as_ref', 'as_mut', 'as_deref', 'cloned', 'copied', 'clone', 'ok', 'ok_or', 'ok_or_else', 'or_else', 'map_err', 'context', 'with_context', 'take', 'lock', 'read', 'write', 'upgrade', 'rev', 'to_vec', 'Where', 'OrderBy', 'OrderByDescending', 'ThenBy', 'Skip', 'Take', 'ToList', 'ToArray', 'ToListAsync', 'ToArrayAsync', 'AsNoTracking', 'AsQueryable', 'AsEnumerable', 'Include', 'ThenInclude', 'Distinct', 'Reverse', 'Concat', 'where', 'with', 'orderBy', 'latest', 'reverse', 'sort', 'sortBy', 'unique', 'get', 'toArray']);
 const MAX_CHAIN = 600;
 const MAX_BASES = 40;
 
@@ -55,8 +68,11 @@ const own = <T>(o: Record<string, T> | undefined, key: string): T | undefined =>
 /** Kinds also describe roles: a middleware or a job can be a function or a class. */
 const isFunction = (s: SymbolInfo): boolean => FUNCTION_KINDS.has(s.kind) && !/^(class|record|enum|interface) /.test(s.signature);
 
-/** Whether a Java method can be called with this many arguments. */
-const acceptsCount = (s: SymbolInfo, args: number): boolean => (s.signature.includes('...') ? args >= s.params - 1 : args === s.params);
+/** Whether a method can be called with this many arguments. */
+function acceptsCount(s: SymbolInfo, args: number): boolean {
+  const required = s.params - (s.typing?.optional ?? 0);
+  return s.signature.includes('...') || /\(.*\bparams\s/.test(s.signature) ? args >= required - 1 : args >= required && args <= s.params;
+}
 
 /** 1 for a Go file that a plain build leaves out, which then only counts when nothing else declares a name. */
 const isExcluded = (f: ParsedFile): number => (f.meta.goExcluded ? 1 : 0);
@@ -72,7 +88,7 @@ function itemsStep(v: ValueOf<'object'>, part: string): Value {
 /** Notes where a method was found when that is a base of the class it is called on. */
 function inheritedFrom(v: Value, base: Located, cls: Located): Value {
   if (base === cls || v.kind !== 'callable' || !v.target || v.target.why) return v;
-  return { ...v, target: { ...v.target, why: `${cls.sym.name} inherits it from ${base.sym.name}` } };
+  return { ...v, target: { ...v.target, why: base.sym.name === cls.sym.name ? `${cls.sym.name} continues in ${base.file}` : `${cls.sym.name} inherits it from ${base.sym.name}` } };
 }
 
 const suggest = (v: Value | undefined): Value | undefined => v && { ...v, suggested: true };
@@ -87,17 +103,35 @@ function agreed(values: (Value | undefined)[]): Value | undefined {
   return same ? { ...first, suggested: values.some((v) => v!.suggested) } : undefined;
 }
 
+/** Laravel: what the methods that every Eloquent model inherits return. Suggested, since the base class cannot be read. */
+function eloquentResult(of: Located, name: string): Value | undefined {
+  if (/^(find|findOrFail|first|firstOrFail|firstOrCreate|firstOrNew|updateOrCreate|create|make|sole|fresh|refresh)$/.test(name)) return { kind: 'object', of, suggested: true };
+  return /^(query|where\w*|with\w*|all|get|latest|oldest|orderBy|findMany|paginate)$/.test(name) ? { kind: 'object', of, many: true, suggested: true } : undefined;
+}
+
+const add = (map: Map<string, Located[]>, key: string, at: Located): void => { map.set(key, [...(map.get(key) ?? []), at]); };
+
 export class TypeResolver {
   private readonly memo = new Map<string, Value | undefined>();
   private readonly goSymbols = new Map<string, Located>();
   private readonly paths: Set<string>;
-  private javaImplementers?: Map<string, Located[]>;
+  private implementersByBase?: Map<string, Located[]>;
   /** Go variables declared outside functions, by package and name. */
   private readonly goVars = new Map<string, { file: string; type: string }>();
+  private readonly c: CScope;
+  /** Methods by class and name, for languages that let them live apart from the class. */
+  private readonly apart = new Map<string, Located[]>();
+  /** PHP classes and functions by full name, and C# classes by name for those in several parts. */
+  private readonly phpNames = new Map<string, Located>();
+  private readonly parts = new Map<string, Located[]>();
+  /** C# methods that can be called on a type declared elsewhere. */
+  private readonly extensions = new Map<string, Located[]>();
   private goMethods?: { type: Located; methods: Map<string, Located> }[];
 
   constructor(private readonly files: ParsedFile[], private readonly byPath: Map<string, ParsedFile>, private readonly symbols: SymbolLookup) {
     this.paths = new Set(byPath.keys());
+    this.c = new CScope(files, byPath, symbols);
+    for (const f of files) this.indexSpread(f);
     const go = files.filter((f) => f.language === 'go');
     for (const f of [...go].sort((a, b) => isExcluded(a) - isExcluded(b))) {
       for (const sym of f.symbols) {
@@ -111,14 +145,34 @@ export class TypeResolver {
     }
   }
 
+  /** Notes what the rest of the project can use from this file without an import, or under its full name. */
+  private indexSpread(f: ParsedFile): void {
+    for (const sym of f.symbols) {
+      const at = { file: f.path, sym };
+      if (SPLIT_CLASSES.has(f.language) && sym.parent && !sym.qname.includes('#')) add(this.apart, `${f.language}|${sym.qname}`, at);
+      else if (f.language === 'php' && !sym.parent) this.phpNames.set(f.namespace ? `${f.namespace}\\${sym.name}` : sym.name, at);
+      else if (sym.decorators.includes('extension')) add(this.extensions, sym.name, at);
+      else if (sym.typing?.partial) add(this.parts, `${f.namespace}.${sym.qname}`, at);
+    }
+  }
+
   /** Symbol that calling `chain` reaches (with `args` arguments, if known); "external" when that is known to be outside the project; undefined when unknown. */
   target(file: string, ctx: SymbolInfo | undefined, chain: string, args?: number): Target | 'external' | undefined {
     if (chain.length > MAX_CHAIN) return undefined;
     const found = this.evaluate(file, ctx, chain, true);
+    const extension = !found || found.kind === 'external' ? this.extensionMethod(chain) : undefined;
+    if (extension) return extension;
     if (!found) return undefined;
     const v = args === undefined ? found : this.overload(found, args);
     if (v.kind === 'class') return { id: this.symbols.idOf(v.of), certainty: 'confirmed', confidence: 0.95, why: v.of.file === file ? 'same file' : `declared in ${v.of.file}` };
     return v.kind === 'callable' && v.target ? this.functionTarget(file, ctx, chain, v, v.target) : 'external';
+  }
+
+  /** C#: `services.AddShop()`, when the project has one extension method of that name. */
+  private extensionMethod(chain: string): Target | undefined {
+    const dot = chain.lastIndexOf('.'), all = dot > 0 ? this.extensions.get(chain.slice(dot + 1)) : undefined;
+    if (!all || new Set(all.map((m) => m.sym.qname.replace(/#\d+$/, ''))).size !== 1) return undefined;
+    return { id: this.symbols.idOf(all[0]), certainty: 'inferred', confidence: 0.75, why: `the only extension method called ${all[0].sym.name}` };
   }
 
   private functionTarget(file: string, ctx: SymbolInfo | undefined, chain: string, v: ValueOf<'callable'>, target: Target): Target | 'external' {
@@ -126,10 +180,10 @@ export class TypeResolver {
     const around = this.classAround(file, ctx);
     if (around && target.id === this.symbols.idOf(around)) return 'external';
     const why = this.explain(file, chain, v);
-    return v.suggested ? { ...target, certainty: 'inferred', confidence: 0.75, why: `${why}, judging by its default value` } : { ...target, why };
+    return v.suggested ? { ...target, certainty: 'inferred', confidence: 0.75, why: `${why}, judging by a default value or a naming convention` } : { ...target, why };
   }
 
-  /** Java: the overload that takes this many arguments. Argument types are not compared. */
+  /** The overload that takes this many arguments. Argument types are not compared. */
   private overload(v: Value, args: number): Value {
     if (v.kind !== 'callable' || !v.of || !v.target) return v;
     const all = this.overloads(v.of);
@@ -143,10 +197,10 @@ export class TypeResolver {
     return { ...v, of, target: { id: this.symbols.idOf(of), ...found } };
   }
 
-  /** Java: all methods of the class with the same name; the later ones are called `name#2`, `name#3` and so on. */
+  /** All methods of the class with the same name; the later ones are called `name#2`, `name#3` and so on. */
   private overloads({ file, sym }: Located): SymbolInfo[] {
     const all: SymbolInfo[] = [];
-    if (this.language(file) !== 'java') return all;
+    if (!OVERLOADS.has(this.language(file))) return all;
     const base = sym.qname.replace(/#\d+$/, '');
     for (let s = this.symbols.symbol(file, base); s; s = this.symbols.symbol(file, `${base}#${all.length + 1}`)) all.push(s);
     return all;
@@ -170,7 +224,7 @@ export class TypeResolver {
 
   // ------------------------------------------------------------------ evaluation
 
-  /** `called` tells that the last name is called; Java allows a variable and a method of the same name. */
+  /** `called` tells that the last name is called; Java and PHP allow a variable and a method of the same name. */
   private evaluate(file: string, ctx: SymbolInfo | undefined, chain: string, called = false): Value | undefined {
     const key = `${file}|${ctx?.qname ?? ''}|${chain}${called ? '|called' : ''}`;
     if (this.memo.has(key)) return this.memo.get(key);
@@ -212,6 +266,7 @@ export class TypeResolver {
   private step(v: Value, part: string, called: boolean): Value | undefined {
     switch (v.kind) {
       case 'module': return this.moduleMember(v.files, part);
+      case 'namespace': return this.fileLevelName(v.file, part);
       case 'class': return this.classStep(v, part, called);
       case 'callable': return this.callableStep(v, part);
       case 'object': return v.many ? itemsStep(v, part) : this.objectStep(v, part, called);
@@ -246,16 +301,31 @@ export class TypeResolver {
 
   /** An object of the class that `name` refers to in this file. */
   private instanceOf(file: string, name: string): Value | undefined {
+    const alias = this.aliasOf(file, name);
+    if (alias) return this.typeValue(alias.file, undefined, alias.text);
     const v = this.evaluate(file, undefined, name);
     if (v?.kind === 'class') return { kind: 'object', of: v.of };
-    return v || this.language(file) === 'java' ? undefined : EXTERNAL;
+    return v || OPEN_NAMES.has(this.language(file)) ? undefined : EXTERNAL;
+  }
+
+  /** Where `name` is declared to be another name for a type. */
+  private aliasOf(file: string, name: string): { file: string; text: string } | undefined {
+    const language = this.language(file);
+    if (isC(language)) return this.c.alias(file, name);
+    if (language !== 'rust') return undefined;
+    const from = [{ file, name }, ...this.symbols.bindings(file, name)];
+    for (const b of from) {
+      const text = own(this.byPath.get(b.file)!.meta.aliases as Record<string, string> | undefined, b.name);
+      if (text) return { file: b.file, text };
+    }
+    return undefined;
   }
 
   // ------------------------------------------------------------------ names
 
   /** What a plain name means where `ctx` is: variable, member of the class around it, declaration, import. */
   private root(file: string, ctx: SymbolInfo | undefined, name: string, called: boolean): Value | undefined {
-    const isMethodCall = called && this.language(file) === 'java';
+    const isMethodCall = called && SEPARATE_CALLS.has(this.language(file));
     const local = isMethodCall ? undefined : this.localName(file, ctx, name);
     if (local) return local.value;
     const cls = this.classAround(file, ctx);
@@ -267,12 +337,21 @@ export class TypeResolver {
   private fileLevelName(file: string, name: string): Value | undefined {
     const variable = own(this.byPath.get(file)!.vars, name);
     if (variable) return this.typeValue(file, undefined, variable);
-    return this.declared(file, name) ?? this.imported(file, name) ?? (this.language(file) === 'java' ? undefined : EXTERNAL);
+    return this.declared(file, name) ?? this.imported(file, name) ?? this.elsewhere(file, name);
   }
 
-  /** Java: a member written without `this`, of the class or of one around it. */
+  /** A name that is neither declared nor imported in the file. */
+  private elsewhere(file: string, name: string): Value | undefined {
+    const alias = this.aliasOf(file, name);
+    if (alias && !alias.text.startsWith('[]')) return this.evaluate(alias.file, undefined, alias.text);
+    const language = this.language(file);
+    if (isC(language) && this.c.isNamespace(name)) return { kind: 'namespace', file };
+    return OPEN_NAMES.has(language) ? undefined : EXTERNAL;
+  }
+
+  /** Java, C++ and C#: a member written without `this`, of the class or of one around it. */
   private implicitMember(cls: Located, name: string, called: boolean): Value | undefined {
-    if (this.language(cls.file) !== 'java') return undefined;
+    if (!IMPLICIT_THIS.has(this.language(cls.file))) return undefined;
     const seen = new Set<SymbolInfo>();
     for (let c: Located | undefined = cls; c && !seen.has(c.sym); c = this.outerClass(c)) {
       seen.add(c.sym);
@@ -302,10 +381,26 @@ export class TypeResolver {
     const sym = this.symbols.topLevel(file, name);
     if (sym) return this.symbolValue({ file, sym });
     const f = this.byPath.get(file)!;
+    if (isC(f.language)) return this.linked(file, name);
+    if (f.language === 'php') { const at = this.phpNames.get(name) ?? this.phpNames.get(name.split('\\').pop()!); return at && this.isPhpName(at, name) ? this.symbolValue(at) : undefined; }
     const samePackage = f.language === 'go' ? this.goSymbols.get(this.goKey(f, name)) : undefined;
     if (samePackage) return this.symbolValue(samePackage);
     const variable = f.language === 'go' ? this.goVars.get(this.goKey(f, name)) : undefined;
     return variable && variable.file !== file ? this.typeValue(variable.file, undefined, variable.type) : undefined;
+  }
+
+  /** PHP looks for functions, but not for classes, outside the namespace too. */
+  private isPhpName(at: Located, name: string): boolean {
+    return this.phpNames.get(name) === at || (isFunction(at.sym) && !this.byPath.get(at.file)!.namespace);
+  }
+
+  /** C and C++: the definition behind a name that the file or one of its headers announces. */
+  private linked(file: string, name: string): Value | undefined {
+    const found = this.c.lookup(file, name);
+    if (!found) return undefined;
+    const v = this.symbolValue(found.at);
+    if (!found.choice || v.kind !== 'callable') return v;
+    return { ...v, target: { ...v.target!, certainty: 'inferred', confidence: 0.6, why: `one of ${found.choice} definitions of ${name}` } };
   }
 
   private imported(file: string, name: string): Value | undefined {
@@ -382,7 +477,7 @@ export class TypeResolver {
 
   /** Member that `c` itself declares, for a call on `cls`, which is `c` or inherits from it; its value may be unknown. */
   private ownMember(c: Located, name: string, cls: Located, called: boolean): { value: Value | undefined } | undefined {
-    const isJava = this.language(c.file) === 'java';
+    const isJava = SEPARATE_CALLS.has(this.language(c.file));
     const child = this.child(c, name);
     const declared = isJava && !called && child?.kind === 'callable' ? undefined : child; // a field may share its name
     if (declared) return { value: inheritedFrom(declared, c, cls) };
@@ -402,12 +497,18 @@ export class TypeResolver {
       if (base?.kind === 'class') known.push(base.of);
       else if (classes.includes(text)) missing.push(text);
     }
+    for (const part of this.partsOf(c)) if (part.sym !== c.sym) known.push(part);
     return { known, outside: missing.length > 0, unresolved: missing.some((text) => this.symbols.isDeclared(text.split('.').pop()!)) };
+  }
+
+  /** C#: the other parts of a partial class. */
+  private partsOf(c: Located): Located[] {
+    return c.sym.typing?.partial ? this.parts.get(`${this.byPath.get(c.file)!.namespace}.${c.sym.qname}`) ?? [] : [];
   }
 
   /** What a base class outside the project provides, such as repository.findById(). */
   private outsideMember(cls: Located, name: string): Value {
-    return { kind: 'callable', target: { id: this.symbols.idOf(cls), certainty: 'confirmed', confidence: 0.85, why: `${name} comes from a base class of ${cls.sym.name} outside this project` }, returns: () => undefined };
+    return { kind: 'callable', target: { id: this.symbols.idOf(cls), certainty: 'confirmed', confidence: 0.85, why: `${name} comes from a base class of ${cls.sym.name} outside this project` }, returns: () => this.language(cls.file) === 'php' ? eloquentResult(cls, name) : undefined };
   }
 
   /** Symbol declared directly inside another one. */
@@ -417,14 +518,22 @@ export class TypeResolver {
     const sym = this.symbols.symbol(of.file, qname);
     if (sym) return this.symbolValue({ file: of.file, sym });
     if (f.language === 'go') { const at = this.goSymbols.get(this.goKey(f, qname)); return at && this.symbolValue(at); }
-    // Java types are recorded by simple name, nested ones included
-    const nested = f.language === 'java' ? this.symbols.topLevel(of.file, name) : undefined;
+    const apart = SPLIT_CLASSES.has(f.language) ? this.apart.get(`${f.language}|${qname}`)?.find((m) => this.belongsTo(m, of)) : undefined;
+    if (apart) return this.symbolValue(apart);
+    // types are recorded by simple name, nested ones included
+    const nested = IMPLICIT_THIS.has(f.language) ? this.symbols.topLevel(of.file, name) : undefined;
     return nested && nested !== of.sym ? this.symbolValue({ file: of.file, sym: nested }) : undefined;
+  }
+
+  /** Whether a method written in another file is one of this class, and not of another class of the same name. */
+  private belongsTo(method: Located, cls: Located): boolean {
+    const v = this.evaluate(method.file, undefined, method.sym.parent!);
+    return v?.kind === 'class' && v.of.sym === cls.sym;
   }
 
   private symbolValue(of: Located): Value {
     if (!isFunction(of.sym)) return { kind: 'class', of };
-    const overloaded = this.language(of.file) === 'java' && !!this.symbols.symbol(of.file, `${of.sym.qname}#2`);
+    const overloaded = OVERLOADS.has(this.language(of.file)) && !!this.symbols.symbol(of.file, `${of.sym.qname}#2`);
     const target: Target = { id: this.symbols.idOf(of), certainty: overloaded ? 'inferred' : 'confirmed', confidence: overloaded ? 0.85 : 0.95, why: overloaded ? `one of the overloads of ${of.sym.qname}` : '' };
     return { kind: 'callable', of, target, returns: () => this.typeValue(of.file, of.sym, of.sym.typing?.returns) };
   }
@@ -447,24 +556,27 @@ export class TypeResolver {
   /** The types that implement an interface and the method each has for `name`. Stand-ins in tests do not count. */
   private implementers(iface: Located, name: string): { type: Located; method: Located }[] {
     const isTest = (file: string) => this.byPath.get(file)!.isTest;
-    const found = this.language(iface.file) === 'go' ? this.goImplementers(iface, name) : this.javaImplementations(iface, name);
+    const found = this.language(iface.file) === 'go' ? this.goImplementers(iface, name) : this.declaredImplementations(iface, name);
     return found.filter((x) => isTest(iface.file) || !isTest(x.type.file));
   }
 
-  private javaImplementations(iface: Located, name: string): { type: Located; method: Located }[] {
+  private declaredImplementations(iface: Located, name: string): { type: Located; method: Located }[] {
     const found: { type: Located; method: Located }[] = [];
-    for (const type of this.declaredImplementers().get(this.symbols.idOf(iface)) ?? []) {
+    const types = new Set(this.declaredImplementers().get(this.symbols.idOf(iface)));
+    for (const type of types) {
+      // an abstract class may leave the method to the classes below it, and those can also replace it
+      for (const below of this.declaredImplementers().get(this.symbols.idOf(type)) ?? []) types.add(below);
       const m = this.child(type, name);
       if (m?.kind === 'callable' && m.of) found.push({ type, method: m.of });
     }
     return found;
   }
 
-  /** Java: classes that name the interface (or abstract class) in their declaration. */
+  /** Classes that name the interface (or abstract class) in their declaration. */
   private declaredImplementers(): Map<string, Located[]> {
-    if (this.javaImplementers) return this.javaImplementers;
-    const map = this.javaImplementers = new Map<string, Located[]>();
-    const classes = this.files.filter((f) => f.language === 'java').flatMap((f) => f.symbols.map((sym) => ({ file: f.path, sym })));
+    if (this.implementersByBase) return this.implementersByBase;
+    const map = this.implementersByBase = new Map<string, Located[]>();
+    const classes = this.files.filter((f) => TYPED_LANGUAGES.has(f.language) && f.language !== 'go' && f.language !== 'python').flatMap((f) => f.symbols.map((sym) => ({ file: f.path, sym })));
     for (const c of classes) for (const base of this.basesOf(c).known) {
       const id = this.symbols.idOf(base);
       map.set(id, [...(map.get(id) ?? []), c]);
@@ -508,7 +620,12 @@ export class TypeResolver {
   }
 
   private classAround(file: string, ctx: SymbolInfo | undefined): Located | undefined {
-    for (let s = ctx; s; s = this.enclosing(file, s)) if (!isFunction(s)) return { file, sym: s };
+    for (let s = ctx; s; s = this.enclosing(file, s)) {
+      if (!isFunction(s)) return { file, sym: s };
+      if (!s.parent || !SPLIT_CLASSES.has(this.language(file)) || this.enclosing(file, s)) continue;
+      const v = this.evaluate(file, undefined, s.parent);
+      return v?.kind === 'class' ? v.of : undefined;
+    }
     return undefined;
   }
 }

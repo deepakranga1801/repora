@@ -9,7 +9,7 @@
 </defs>
 <rect x="-371" y="-396" width="731" height="749" fill="#030612"/>
 <text x="-347" y="-362" class="title">acme/insure</text>
-<text x="-347" y="-342" class="sub">php · Laravel · Eloquent ORM — 29 files · 348 LOC · health 87/100 (B) · scanned 2026-12-20T13:00:46.399Z</text>
+<text x="-347" y="-342" class="sub">php · Laravel · Eloquent ORM — 29 files · 348 LOC · health 88/100 (B) · scanned 2026-12-20T15:22:37.026Z</text>
 <circle cx="0" cy="0" r="248.8" class="orbit"/>
 <circle cx="94.2" cy="-230.3" r="62.8" class="orbit minor"/>
 <circle cx="224.2" cy="-108.0" r="57.5" class="orbit minor"/>
@@ -21,16 +21,16 @@
 <circle cx="-248.2" cy="-17.5" r="53.5" class="orbit minor"/>
 <circle cx="-192.4" cy="-157.8" r="48.5" class="orbit minor"/>
 <circle cx="-72.2" cy="-238.1" r="48.5" class="orbit minor"/>
-<path d="M224.2,-108.0 Q-6.6,-34.5 -248.2,-17.5" class="edge" stroke-width="3.80"><title>API → Database: 9 relationships</title></path>
-<path d="M224.2,-108.0 Q87.6,-93.0 94.2,-230.3" class="edge" stroke-width="3.63"><title>API → Frontend: 8 relationships</title></path>
-<path d="M224.2,-108.0 Q72.4,37.9 39.1,245.7" class="edge" stroke-width="3.25"><title>API → Services: 6 relationships</title></path>
-<path d="M39.1,245.7 Q-57.5,62.8 -248.2,-17.5" class="edge" stroke-width="3.25"><title>Services → Database: 6 relationships</title></path>
-<path d="M224.2,-108.0 Q128.8,-16.7 244.3,47.2" class="edge" stroke-width="3.04"><title>API → Authentication: 5 relationships</title></path>
-<path d="M224.2,-108.0 Q32.8,32.4 -104.9,225.6" class="edge" stroke-width="2.53"><title>API → Integrations: 3 relationships</title></path>
-<path d="M94.2,-230.3 Q87.6,-93.0 224.2,-108.0" class="edge" stroke-width="2.53"><title>Frontend → API: 3 relationships</title></path>
-<path d="M173.3,178.5 Q-20.6,44.3 -248.2,-17.5" class="edge" stroke-width="2.21"><title>Background Jobs → Database: 2 relationships</title></path>
-<path d="M39.1,245.7 Q58.4,116.7 173.3,178.5" class="edge" stroke-width="2.21"><title>Services → Background Jobs: 2 relationships</title></path>
-<path d="M-72.2,-238.1 Q-9.1,2.1 39.1,245.7" class="edge" stroke-width="1.80"><title>Testing → Services: 1 relationships</title></path>
+<path d="M224.2,-108.0 Q-6.6,-34.5 -248.2,-17.5" class="edge" stroke-width="3.80"><title>API → Database: 12 relationships</title></path>
+<path d="M39.1,245.7 Q-57.5,62.8 -248.2,-17.5" class="edge" stroke-width="3.25"><title>Services → Database: 8 relationships</title></path>
+<path d="M224.2,-108.0 Q87.6,-93.0 94.2,-230.3" class="edge" stroke-width="3.25"><title>API → Frontend: 8 relationships</title></path>
+<path d="M224.2,-108.0 Q72.4,37.9 39.1,245.7" class="edge" stroke-width="2.92"><title>API → Services: 6 relationships</title></path>
+<path d="M224.2,-108.0 Q128.8,-16.7 244.3,47.2" class="edge" stroke-width="2.74"><title>API → Authentication: 5 relationships</title></path>
+<path d="M224.2,-108.0 Q32.8,32.4 -104.9,225.6" class="edge" stroke-width="2.30"><title>API → Integrations: 3 relationships</title></path>
+<path d="M173.3,178.5 Q-20.6,44.3 -248.2,-17.5" class="edge" stroke-width="2.30"><title>Background Jobs → Database: 3 relationships</title></path>
+<path d="M94.2,-230.3 Q87.6,-93.0 224.2,-108.0" class="edge" stroke-width="2.30"><title>Frontend → API: 3 relationships</title></path>
+<path d="M39.1,245.7 Q58.4,116.7 173.3,178.5" class="edge" stroke-width="2.02"><title>Services → Background Jobs: 2 relationships</title></path>
+<path d="M-72.2,-238.1 Q-9.1,2.1 39.1,245.7" class="edge" stroke-width="1.67"><title>Testing → Services: 1 relationships</title></path>
 <circle cx="0" cy="0" r="110.39999999999999" fill="url(#corona)"/>
 <circle cx="0" cy="0" r="46" fill="url(#sun)"><title>acme/insure</title></circle>
 <text x="0" y="66" class="label">acme/insure</text>
