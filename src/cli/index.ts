@@ -23,7 +23,7 @@ import { rulesMarkdown, rulesSarif, rulesText } from '../renderer/rules.js';
 import { SnapshotStore } from '../history/snapshots.js';
 import { startMcpServer } from '../mcp/server.js';
 import type { ArchitectureGraph, GraphNode, RulesReport } from '../graph/types.js';
-import { generateHtml } from '../renderer/html.js';
+import { generateHtml, VIEW_NAMES, viewNamed } from '../renderer/html.js';
 import { safeFileName, SecurityError } from '../utils/paths.js';
 
 const HELP = `Repora ${TOOL_VERSION} — architecture universe for any repository (read-only static analysis)
@@ -68,7 +68,8 @@ Output options:
   --out PATH                 scan: write to file instead of stdout; visualize/report: output directory
   --formats a,b              report/visualize: ${ALL_FORMATS.join(', ')}, all
   --metrics                  visualize: also write health & dependency reports
-  --view MODE                visualize: initial view (neural, universe, orbital, hierarchy, flow, deps, health, change)
+  --view MODE                visualize: open on a view instead of the summary (map, flows, links, health, changes),
+                          or on the map in one shape (layers, circle, orbits, tree)
   --max-distance N           impact: stop after N hops (1 = direct users only)
   --limit N                  search/impact/query: maximum lines per list
   --diff FILE                impact: a unified diff, such as the output of "git diff"
@@ -147,7 +148,7 @@ function visualizeFormats(p: Parsed): ExportFormat[] {
 
 function initialView(p: Parsed): string | undefined {
   const view = text(p.flags.view);
-  if (view && !/^(neural|universe|orbital|hierarchy|flow|deps|health|change)$/.test(view)) throw new UsageError('--view must be one of neural, universe, orbital, hierarchy, flow, deps, health, change');
+  if (view && !viewNamed(view)) throw new UsageError(`--view must be one of ${VIEW_NAMES.join(', ')}`);
   return view;
 }
 
@@ -165,7 +166,7 @@ const visualizeCommand: Command = async (p) => {
   if (html) writeFileSafe(htmlPath, generateHtml(g, { view, code }));
   console.log(textSummary(g));
   console.log('');
-  if (html) console.log(`  ✦ Universe: ${htmlPath}`);
+  if (html) console.log(`  ✦ Page: ${htmlPath}`);
   if (code) console.log(`  ! ${codeNote(code)}`);
   for (const f of res.files) console.log(`  · ${f.format.padEnd(16)} ${f.path}`);
   if (html && p.flags.open) openFile(htmlPath);

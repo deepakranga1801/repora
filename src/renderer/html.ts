@@ -57,9 +57,18 @@ export function escapeHtml(s: string): string {
   return s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 }
 
+/** The views by the names they have on the page, and the viewer's own names, which older commands and links use. The last four are shapes of the map. */
+const VIEW_IDS: Record<string, string> = { map: 'neural', flows: 'flow', links: 'deps', health: 'health', changes: 'change', layers: 'neural', circle: 'universe', orbits: 'orbital', tree: 'hierarchy' };
+export const VIEW_NAMES = Object.keys(VIEW_IDS);
+/** The viewer's own name for a view, or undefined when there is no such view. */
+export function viewNamed(name: string | undefined): string | undefined {
+  if (name === undefined) return undefined;
+  return Object.hasOwn(VIEW_IDS, name) ? VIEW_IDS[name] : Object.values(VIEW_IDS).find((id) => id === name);
+}
+
 export interface HtmlOptions {
   title?: string;
-  /** Initial view mode: neural (the default) | universe | orbital | hierarchy | flow | deps | health | change */
+  /** The view to open with instead of the summary: one of VIEW_NAMES. */
   view?: string;
   /** The file is written again after every change: the page reads it again when the reader comes back to it. */
   live?: boolean;
@@ -76,7 +85,7 @@ export function generateHtml(graphs: ArchitectureGraph | ArchitectureGraph[], op
   if (!list.length) throw new Error('generateHtml: no graph given');
   const t = loadTemplate();
   const title = escapeHtml(opts.title ?? `${list[0].project.name} — Repora`);
-  const view = opts.view && /^(neural|universe|orbital|hierarchy|flow|deps|health|change)$/.test(opts.view) ? opts.view : undefined;
+  const view = viewNamed(opts.view);
   const data = serializeForScript({ projects: list, settings: { view, live: opts.live }, code: opts.code && [opts.code].flat() });
   // Single pass with a replacer function: "$" sequences are never interpreted and inserted content is never re-scanned.
   const parts: Record<string, string> = { __REPORA_TITLE__: title, '/*__REPORA_CSS__*/': t.css, '/*__REPORA_JS__*/': t.js, __REPORA_DATA__: data };

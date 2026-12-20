@@ -324,7 +324,7 @@ function signalSummary() {
   if (!M || !M.signal) return null;
   const { from, backward, reached } = M.signal, name = signalNames(from);
   if (!reached) return backward ? `Nothing shown uses ${name}` : `${name} ${from.length === 1 ? 'uses' : 'use'} nothing shown`;
-  return backward ? `A change to ${name} can reach ${reached} of ${M.total} neurons` : `The signal from ${name} reaches ${reached} of ${M.total} neurons`;
+  return backward ? `A change to ${name} can reach ${reached} of ${M.total} dots` : `The signal from ${name} reaches ${reached} of ${M.total} dots`;
 }
 /** Keeps only what the current signal reaches, or brings the whole network back. */
 function keepWithin(signal) {

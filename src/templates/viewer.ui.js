@@ -1,13 +1,25 @@
 /* Repora viewer — UI: HUD, panels, inspector, search, exports, settings, keyboard, boot. */
 
-const VIEWS = [
-  ['neural', 'Neural', '1'], ['universe', 'Universe', '2'], ['orbital', 'Orbits', '3'], ['hierarchy', 'Hierarchy', '4'],
-  ['flow', 'Flows', '5'], ['deps', 'Links', '6'], ['health', 'Health', '7'], ['change', 'Changes', '8'],
+const VIEWS = [['map', 'Map', '1'], ['flow', 'Flows', '2'], ['deps', 'Links', '3'], ['health', 'Health', '4'], ['change', 'Changes', '5']];
+/** The shapes the map can have. Each is a view of its own to the rest of the viewer, and in the address. */
+const MAP_SHAPES = [
+  ['neural', 'Layers', 'From what nothing uses to what everything rests on'], ['universe', 'Circle', 'Every part around the rim, with its links through the middle'],
+  ['orbital', 'Orbits', 'Parts circling the project, one orbit per layer'], ['hierarchy', 'Tree', 'Areas, folders, files and functions, one branch at a time'],
 ];
+const isMap = (view) => MAP_SHAPES.some((s) => s[0] === view);
+/** The button on the left that a view belongs to. */
+const tabOf = (view) => (isMap(view) ? 'map' : view);
+/** Opens one of the five views; the map in the shape it had last. */
+const openView = (tab) => setView(tab === 'map' ? STATE.mapShape : tab);
+function nextShape() {
+  const at = MAP_SHAPES.findIndex((s) => s[0] === STATE.view);
+  setView(at < 0 ? STATE.mapShape : MAP_SHAPES[(at + 1) % MAP_SHAPES.length][0]);
+}
 /** 24-unit line icons. */
 const ICONS = {
   home: 'M5 4h14v16H5zM8 8h8M8 12h8M8 16h5',
   neural: 'M5 5.500a2 2 0 1 0 0 4 2 2 0 0 0 0-4M5 14.500a2 2 0 1 0 0 4 2 2 0 0 0 0-4M12 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4M19 5.500a2 2 0 1 0 0 4 2 2 0 0 0 0-4M19 14.500a2 2 0 1 0 0 4 2 2 0 0 0 0-4M6.700 8.600l3.600 2.300M6.700 15.400l3.600-2.300M13.700 10.900l3.600-2.300M13.700 13.100l3.600 2.300',
+  map: 'M9 4L3 6.500v13L9 17l6 2.500 6-2.500V4l-6 2.500zM9 4v13M15 6.500v13',
   universe: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5M12 3v6.5M4.2 16.5l5.6-3.2M19.8 16.5l-5.6-3.2',
   orbital: 'M12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5M3.4 15.5C2 12 6 7.600 12 5.700s9 .8 8.600 2.800c-.4 3-4.600 6.500-9.600 8.200s-7 .6-7.600-1.200',
   hierarchy: 'M4 12h5M9 5v14M9 5h5M9 12h5M9 19h5M17 3.500v3M17 10.500v3M17 17.500v3M14 3.500h6v3h-6zM14 10.500h6v3h-6zM14 17.500h6v3h-6z',
@@ -106,7 +118,10 @@ function buildHud() {
   buildBrief();
   const tabs = clear($('view-tabs'));
   tabs.append(h('button', { id: 'home-tab', class: 'tab', type: 'button', role: 'tab', title: 'Summary (0)', onclick: openHome }, icon('home'), h('span', { text: 'Summary' })));
-  for (const [id, label, key] of VIEWS) tabs.append(h('button', { class: 'tab' + (STATE.view === id ? ' active' : ''), type: 'button', role: 'tab', 'aria-selected': STATE.view === id ? 'true' : 'false', title: `${label} (${key})`, 'data-view': id, onclick: () => setView(id) }, icon(id), h('span', { text: label })));
+  for (const [id, label, key] of VIEWS) tabs.append(h('button', { class: 'tab', type: 'button', role: 'tab', title: `${label} (${key})`, 'data-view': id, onclick: () => openView(id) }, icon(id), h('span', { text: label })));
+  markHome();
+  const shapes = clear($('map-shapes'));
+  for (const [id, label, says] of MAP_SHAPES) shapes.append(h('button', { type: 'button', role: 'radio', title: `${label}: ${says} (M for the next)`, 'data-shape': id, onclick: () => setView(id) }, icon(id), h('span', { text: label })));
   const dens = clear(document.querySelector('.density'));
   for (const [id, label] of DENSITY) dens.append(h('button', { class: STATE.density === id ? 'active' : '', type: 'button', role: 'radio', 'aria-checked': STATE.density === id ? 'true' : 'false', text: label, onclick: () => setDensity(id) }));
   const pick = clear($('density-pick'));
@@ -139,12 +154,15 @@ function setView(v, opts = {}) {
   const prev = STATE.view;
   hideCode(); hideHome();
   STATE.view = v;
+  if (isMap(v)) STATE.mapShape = v;
+  for (const b of $('map-shapes').children) b.setAttribute('aria-checked', String(b.getAttribute('data-shape') === v));
   if (v === 'hierarchy' && prev !== v && STATE.focus) openInColumns(STATE.focus);
   if (v === 'change') computeChange();
   const defaults = { flow: 'flows', health: 'health', change: 'changes', deps: 'deps' };
   if (defaults[v] && !KEEPS_OPEN.has(STATE.panel)) STATE.panel = defaults[v];
   else if (!KEEPS_OPEN.has(STATE.panel)) STATE.panel = null;
   markHome();
+  $('app').classList.toggle('on-map', isMap(v));
   $('app').classList.toggle('no-density', v === 'flow' || v === 'deps');
   $('app').classList.toggle('in-orbits', v === 'orbital');
   $('app').classList.toggle('flat', v === 'hierarchy' || v === 'flow' || v === 'deps');
@@ -231,8 +249,8 @@ function buildLegend(R) {
   else if (R.view === 'flow') { if (R.lanes || R.columns) return; const used = usedColors(), seen = new Set(); for (const [k, c] of Object.entries(LAYER_COLORS)) if (used.has(c) && !seen.has(c)) { seen.add(c); li(c, capital(LAYER_LABEL[k] || k)); } }
   else if (R.view === 'deps') { if (R.lanes) return; for (const t of new Set(R.edges.map((e) => e.type))) li(EDGE_COLORS[t], capital(t), 'line'); if (R.model && R.model.comps.length) li(ALARM, 'Part of a cycle', 'line'); }
   else if (R.neural) {
-    li('#a9cbe2', `Neuron: a ${NEURON_WORDS[R.neural.kind]}, larger with more links`);
-    li('#a9cbe2', 'Synapse: runs to what it uses, thicker for more references', 'line');
+    li('#a9cbe2', `Dot: a ${NEURON_WORDS[R.neural.kind]}, larger with more links`);
+    li('#a9cbe2', 'Line: runs to what it uses, thicker for more references', 'line');
     li(BRASS, 'Brightness: how much of the signal arrives');
   } else if (R.view === 'hierarchy' && !R.columns) for (const d of (CUR.kids.get(CUR.root.id) || []).filter(passNode).slice(0, 14)) li(nodeColor(d), d.name);
   if (R.dial) {
@@ -615,13 +633,14 @@ document.addEventListener('keydown', (ev) => {
   if (homeOpen() && homeKey(ev.key)) return;
   const k = ev.key.toLowerCase();
   const v = VIEWS.find((x) => x[2] === ev.key);
-  if (v) { setView(v[0]); return; }
+  if (v) { openView(v[0]); return; }
   if (k === 'f') fitView();
   else if (k === 'r') resetAll();
   else if (k === '+' || k === '=') zoomBy(1.35);
   else if (k === '-' || k === '_') zoomBy(1 / 1.35);
   else if (k === 'a') $('activity-btn').click();
   else if (k === 'g') $('guide-btn').click();
+  else if (k === 'm') nextShape();
   else if (k === 'b') goBack();
   else if (k === 'c' && STATE.focus) { if (!openCode(STATE.focus)) toast(projectCode() ? 'The page has no code for this' : 'This page holds no source code'); }
   else if (k === 'p') { $('plan-btn').click(); ev.preventDefault(); }
@@ -705,7 +724,7 @@ function goToPlace(asked) {
   return !!(node || flow || journey || asked.in || read || asked.summary);
 }
 const projectNamed = (name) => Math.max(0, PROJECTS.findIndex((g) => g.project && g.project.name === name));
-const isView = (id) => VIEWS.some((v) => v[0] === id);
+const isView = (id) => isMap(id) || VIEWS.some((v) => v[0] === id && id !== 'map');
 /** A link to another place in this same page was opened. */
 function followAddress() {
   const asked = readAddress();

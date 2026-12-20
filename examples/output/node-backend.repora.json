@@ -1,6 +1,6 @@
 {
  "schemaVersion": "1.0",
- "generatedAt": "2026-12-20T19:41:34.195Z",
+ "generatedAt": "2026-12-20T19:55:48.580Z",
  "tool": {
   "name": "repora",
   "version": "1.0.0"
@@ -6735,8 +6735,8 @@
   ]
  },
  "scan": {
-  "startedAt": "2026-12-20T19:41:34.141Z",
-  "durationMs": 62,
+  "startedAt": "2026-12-20T19:55:48.524Z",
+  "durationMs": 72,
   "filesScanned": 29,
   "filesParsed": 29,
   "filesFromCache": 0,
@@ -6841,8 +6841,8 @@
  "history": {
   "snapshots": [
    {
-    "id": "2026-12-17T19-41-34-195Z",
-    "createdAt": "2026-12-17T19:41:34.195Z",
+    "id": "2026-12-17T19-55-48-580Z",
+    "createdAt": "2026-12-17T19:55:48.580Z",
     "score": 89,
     "files": {
      ".github/workflows/nightly.yml": [
@@ -7181,8 +7181,8 @@
     }
    },
    {
-    "id": "2026-12-20T19-41-34-195Z",
-    "createdAt": "2026-12-20T19:41:34.195Z",
+    "id": "2026-12-20T19-55-48-580Z",
+    "createdAt": "2026-12-20T19:55:48.580Z",
     "score": 86,
     "files": {
      ".github/workflows/nightly.yml": [
@@ -7543,6 +7543,6 @@
     }
    }
   ],
-  "currentId": "2026-12-20T19-41-34-195Z"
+  "currentId": "2026-12-20T19-55-48-580Z"
  }
 }
