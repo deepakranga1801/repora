@@ -217,7 +217,7 @@ function renderNeural(R) {
     const it = Object.assign(itemFromNode(R.visById.get(id), p, null), { plain: true, label: shortName(R.visById.get(id), NEURON.name), sub: folderNote(id), cls: M.groups.has(id) ? 'cluster' : '' });
     R.items.set(id, it);
     L_NODES.append(drawItem(it));
-    it.el.style.setProperty('--c', it.color);
+    paint(it.el, '--c', it.color);
   }
   if (neuralCamera().k > cameraFor(boundsOf()).k) R.notes.push('Drag to see the rest');
 }

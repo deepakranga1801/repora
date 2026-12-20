@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import type { ArchitectureGraph } from '../graph/types.js';
 import type { ProjectCode } from '../scanner/source-code.js';
 
-const SCRIPT_PARTS = ['viewer.core.js', 'viewer.render.js', 'viewer.dial.js', 'viewer.inside.js', 'viewer.orbits.js', 'viewer.neural.js', 'viewer.columns.js', 'viewer.flows.js', 'viewer.links.js', 'viewer.learn.js', 'viewer.lists.js', 'viewer.health.js', 'viewer.changes.js', 'viewer.details.js', 'viewer.code.js', 'viewer.home.js', 'viewer.ask.js', 'viewer.search.js', 'viewer.ui.js'];
+const SCRIPT_PARTS = ['viewer.core.js', 'viewer.theme.js', 'viewer.render.js', 'viewer.dial.js', 'viewer.inside.js', 'viewer.orbits.js', 'viewer.neural.js', 'viewer.columns.js', 'viewer.flows.js', 'viewer.links.js', 'viewer.learn.js', 'viewer.lists.js', 'viewer.health.js', 'viewer.changes.js', 'viewer.details.js', 'viewer.code.js', 'viewer.home.js', 'viewer.ask.js', 'viewer.search.js', 'viewer.keys.js', 'viewer.ui.js'];
 
 function templateDir(): string {
   const here = path.dirname(fileURLToPath(import.meta.url));

@@ -20,6 +20,7 @@ function h(tag, props, ...kids) {
     if (v == null || v === false) continue;
     if (k === 'class') el.className = v;
     else if (k === 'text') el.textContent = String(v);
+    else if (k === 'style' && String(v).includes('#')) paint(el, k, v);
     else if (k.startsWith('on') && typeof v === 'function') el.addEventListener(k.slice(2), v);
     else el.setAttribute(k, v === true ? '' : String(v));
   }
@@ -35,7 +36,7 @@ function actAsButton(el) {
 }
 function sv(tag, attrs, text) {
   const el = document.createElementNS(SVGNS, tag);
-  if (attrs) for (const k in attrs) if (attrs[k] != null) el.setAttribute(k, String(attrs[k]));
+  if (attrs) for (const k in attrs) if (attrs[k] != null) { if ((k === 'fill' || k === 'stroke') && String(attrs[k])[0] === '#') paint(el, k, attrs[k]); else el.setAttribute(k, String(attrs[k])); }
   if (text != null) el.textContent = String(text);
   return el;
 }

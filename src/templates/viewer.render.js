@@ -162,6 +162,7 @@ function render(opts = {}) {
   if (opts.fit !== false) fitView(opts.instant);
   drawMinimap();
   if (typeof onRendered === 'function') onRendered(R);
+  markCursor();
 }
 
 /** The planisphere: every visible node on one plate that turns around the sun. */
@@ -336,7 +337,7 @@ function updateLOD() {
     const dimmed = world.classList.contains('dim');
     for (const it of RENDER.items.values()) {
       let show;
-      if (it.el.classList.contains('selected')) show = true;
+      if (it.el.classList.contains('selected') || it.el.classList.contains('here')) show = true;
       else if (mode === 'none') show = false;
       else if (mode === 'all') show = true;
       else if (roomy) show = roomy.has(it.id) || (dimmed && it.el.classList.contains('hl'));
@@ -622,7 +623,7 @@ function drawStars() {
   const W = innerWidth, H = innerHeight;
   sctx.clearRect(0, 0, W, H);
   if (!STATE.settings.stars) return;
-  sctx.fillStyle = '#ecf3f5';
+  sctx.fillStyle = THEME.light ? '#0e2b47' : '#ecf3f5';
   for (const s of STARS) {
     sctx.globalAlpha = s.a;
     sctx.beginPath();
@@ -652,7 +653,7 @@ function drawMinimapViewport() {
   const toM = (x, y) => [MM.ox + (x - MM.b.x0) * MM.s, MM.oy + (y - MM.b.y0) * MM.s];
   for (const it of RENDER.items.values()) {
     const [x, y] = toM(it.x, it.y);
-    mctx.fillStyle = it.color; mctx.globalAlpha = it.kind === 'project' || it.kind === 'domain' ? 1 : 0.7;
+    mctx.fillStyle = tone(it.color); mctx.globalAlpha = it.kind === 'project' || it.kind === 'domain' ? 1 : 0.7;
     const r = Math.max(0.8, Math.min(4, it.r * MM.s));
     mctx.beginPath(); mctx.arc(x, y, r, 0, TAU); mctx.fill();
   }
@@ -663,7 +664,7 @@ function drawMinimapViewport() {
   // nothing to navigate while the whole chart is on screen
   const [bx0, by0] = toM(MM.b.x0, MM.b.y0), [bx1, by1] = toM(MM.b.x1, MM.b.y1);
   $('minimap').classList.toggle('idle', x0 <= bx0 + 1 && y0 <= by0 + 1 && x1 >= bx1 - 1 && y1 >= by1 - 1);
-  mctx.strokeStyle = BRASS; mctx.lineWidth = 1.2;
+  mctx.strokeStyle = tone(BRASS); mctx.lineWidth = 1.2;
   mctx.strokeRect(x0, y0, x1 - x0, y1 - y0);
 }
 let mmDrag = false;
@@ -699,12 +700,17 @@ function loop(now) {
 }
 
 // ---------------------------------------------------------------- SVG export
+/** The picture is in the colours that are on the screen. */
+const ON_PAPER = { '#ecf3f5': '#0e2b47', '#0c2c4d': '#edf4f7', '#aac5d7': '#3c5a74', '#071c33': '#dde8ef', '#e8b954': '#8a5a00', '#a9cbe2': '#2f6288' };
+const exportColors = (css) => (THEME.light ? css.replace(/#[0-9a-f]{6}/g, (c) => ON_PAPER[c] || c) : css);
 function exportSvg() {
   const b = boundsOf();
   const pad = 40;
   const out = sv('svg', { xmlns: SVGNS, viewBox: `${b.x0 - pad} ${b.y0 - pad} ${b.x1 - b.x0 + pad * 2} ${b.y1 - b.y0 + pad * 2}`, width: Math.round(b.x1 - b.x0 + pad * 2), height: Math.round(b.y1 - b.y0 + pad * 2), 'font-family': 'Segoe UI, system-ui, sans-serif' });
-  const style = sv('style', null, '.node text,.rim-name,.lane-title{fill:#ecf3f5;font-size:11px}.node text{paint-order:stroke;stroke:#0c2c4d;stroke-width:3px;stroke-linejoin:round}.rim-name,.lane-title,.node text.region,.node text.place,.node text.score{font-family:Palatino Linotype,Palatino,Georgia,serif}.rim-name{font-size:inherit;letter-spacing:.05em}.node text.place{font-size:12.5px}.node text.region,.lane-title{font-size:15px}.node text.sub{fill:#aac5d7;font-size:9.5px}.node text.icon,.node text.score{fill:#071c33;stroke:none}.node text.icon{font-size:14px}.node text.score{font-size:27px}.halo,.sector-hit{display:none}.ring{fill:none;opacity:0}.collapsed-ind .ring{opacity:.6}.sun-ray{fill:none;stroke:#e8b954;stroke-width:1.1}.edge,.tick,.sector-arc,.orbit,.limb{fill:none}.sector-arc{stroke-width:3}.edge.inferred{stroke-dasharray:4 5}.edge.figure{stroke:#aac5d7;stroke-opacity:.4;stroke-width:.8}.quiet .edge:not(.hl):not(.figure){stroke:#a9cbe2;stroke-opacity:.3}.orbit,.meridian{stroke:#aac5d7;stroke-opacity:.25;stroke-width:.8}.limb{stroke:#aac5d7;stroke-opacity:.5;stroke-width:.8}.lane-bg{fill:#aac5d7;fill-opacity:.05}.badge{fill:#071c33}.row-hit{fill:none}.open .row-hit{fill:#e8b954;fill-opacity:.14}.column-count{fill:#aac5d7;font-size:12px}.node .badge-t{font-size:8px;stroke:none}');
-  out.append(style, sv('rect', { x: b.x0 - pad, y: b.y0 - pad, width: b.x1 - b.x0 + pad * 2, height: b.y1 - b.y0 + pad * 2, fill: '#0c2c4d' }), defs.cloneNode(true));
+  const style = sv('style', null, exportColors('.node text,.rim-name,.lane-title{fill:#ecf3f5;font-size:11px}.node text{paint-order:stroke;stroke:#0c2c4d;stroke-width:3px;stroke-linejoin:round}.rim-name,.lane-title,.node text.region,.node text.place,.node text.score{font-family:Palatino Linotype,Palatino,Georgia,serif}.rim-name{font-size:inherit;letter-spacing:.05em}.node text.place{font-size:12.5px}.node text.region,.lane-title{font-size:15px}.node text.sub{fill:#aac5d7;font-size:9.5px}.node text.icon,.node text.score{fill:#071c33;stroke:none}.node text.icon{font-size:14px}.node text.score{font-size:27px}.halo,.sector-hit{display:none}.ring{fill:none;opacity:0}.collapsed-ind .ring{opacity:.6}.sun-ray{fill:none;stroke:#e8b954;stroke-width:1.1}.edge,.tick,.sector-arc,.orbit,.limb{fill:none}.sector-arc{stroke-width:3}.edge.inferred{stroke-dasharray:4 5}.edge.figure{stroke:#aac5d7;stroke-opacity:.4;stroke-width:.8}.quiet .edge:not(.hl):not(.figure){stroke:#a9cbe2;stroke-opacity:.3}.orbit,.meridian{stroke:#aac5d7;stroke-opacity:.25;stroke-width:.8}.limb{stroke:#aac5d7;stroke-opacity:.5;stroke-width:.8}.lane-bg{fill:#aac5d7;fill-opacity:.05}.badge{fill:#071c33}.row-hit{fill:none}.open .row-hit{fill:#e8b954;fill-opacity:.14}.column-count{fill:#aac5d7;font-size:12px}.node .badge-t{font-size:8px;stroke:none}'));
+  const ground = sv('rect', { x: b.x0 - pad, y: b.y0 - pad, width: b.x1 - b.x0 + pad * 2, height: b.y1 - b.y0 + pad * 2 });
+  ground.setAttribute('fill', exportColors('#0c2c4d')); // the paper itself, not something drawn on it
+  out.append(style, ground, defs.cloneNode(true));
   const w = world.cloneNode(true);
   w.removeAttribute('transform');
   w.classList.remove('dim');

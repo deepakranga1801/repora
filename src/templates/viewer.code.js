@@ -149,6 +149,7 @@ function openCode(id, { line = 0, whole = false } = {}) {
   if (at >= 0) CODE.trail.length = at + 1; else CODE.trail.push(id); // a place on the way is gone back to
   CODE.whole = whole; CODE.line = line; CODE.shown.clear();
   drawCode();
+  coverChart();
   noteAddress();
   return true;
 }
@@ -157,6 +158,7 @@ function codeBack() { if (CODE.trail.length < 2) closeCode(); else { CODE.trail.
 function hideCode() {
   CODE.trail = [];
   $('code-screen').classList.add('hidden');
+  coverChart();
 }
 /** Back to the chart, at the code that was read last. */
 function closeCode() {

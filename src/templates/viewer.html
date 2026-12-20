@@ -13,7 +13,7 @@
 <div id="app" class="booting">
   <canvas id="stars" aria-hidden="true"></canvas>
 
-  <svg id="stage" role="application" aria-label="Architecture chart. Arrow keys turn it, Control K searches." tabindex="0">
+  <svg id="stage" role="application" aria-label="Architecture chart. Arrow keys go from dot to dot, Enter opens one, Control K searches." tabindex="0">
     <defs id="defs"></defs>
     <g id="world">
       <g id="layer-orbits"></g>
@@ -25,6 +25,8 @@
   </svg>
 
   <nav id="view-tabs" role="tablist" aria-label="View"></nav>
+
+  <button id="theme-btn" type="button"></button>
 
   <header id="title-plate">
     <h1 id="project-name"></h1>
@@ -60,7 +62,7 @@
   <nav id="crumbs" class="hidden" aria-label="Where you are in the project"></nav>
 
   <aside id="side-panel" class="hidden" aria-label="Panel"></aside>
-  <aside id="inspector" aria-label="Inspector" aria-hidden="true">
+  <aside id="inspector" aria-label="Details" aria-hidden="true" tabindex="-1">
     <div class="insp-head">
       <div class="insp-title"><div id="insp-back"></div><h2 id="insp-name"></h2><span id="insp-kind" class="kind"></span></div>
       <button class="icon-btn" id="insp-close" type="button" aria-label="Close inspector"><svg data-icon="close"></svg></button>
@@ -78,6 +80,7 @@
   <div id="legend" aria-label="Key"></div>
   <div id="tooltip" role="tooltip"></div>
   <div id="toast" aria-live="polite"></div>
+  <div id="dot-said" class="sr" aria-live="polite"></div>
 
   <div id="palette" class="overlay hidden" role="dialog" aria-modal="true" aria-label="Search">
     <div class="palette">

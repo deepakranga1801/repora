@@ -1,6 +1,6 @@
 {
  "schemaVersion": "1.0",
- "generatedAt": "2026-12-20T19:55:48.324Z",
+ "generatedAt": "2026-12-20T20:18:30.474Z",
  "tool": {
   "name": "repora",
   "version": "1.0.0"
@@ -5319,8 +5319,8 @@
   ]
  },
  "scan": {
-  "startedAt": "2026-12-20T19:55:48.258Z",
-  "durationMs": 71,
+  "startedAt": "2026-12-20T20:18:30.347Z",
+  "durationMs": 134,
   "filesScanned": 18,
   "filesParsed": 18,
   "filesFromCache": 0,
@@ -5343,8 +5343,8 @@
  "history": {
   "snapshots": [
    {
-    "id": "2026-12-17T19-55-48-324Z",
-    "createdAt": "2026-12-17T19:55:48.324Z",
+    "id": "2026-12-17T20-18-30-474Z",
+    "createdAt": "2026-12-17T20:18:30.474Z",
     "score": 89,
     "files": {
      "app/__init__.py": [
@@ -5589,8 +5589,8 @@
     }
    },
    {
-    "id": "2026-12-20T19-55-48-324Z",
-    "createdAt": "2026-12-20T19:55:48.324Z",
+    "id": "2026-12-20T20-18-30-474Z",
+    "createdAt": "2026-12-20T20:18:30.474Z",
     "score": 89,
     "files": {
      "app/__init__.py": [
@@ -5848,6 +5848,6 @@
     }
    }
   ],
-  "currentId": "2026-12-20T19-55-48-324Z"
+  "currentId": "2026-12-20T20-18-30-474Z"
  }
 }
