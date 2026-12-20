@@ -1,6 +1,6 @@
 {
  "schemaVersion": "1.0",
- "generatedAt": "2026-12-20T15:22:37.665Z",
+ "generatedAt": "2026-12-20T15:47:51.453Z",
  "tool": {
   "name": "repora",
   "version": "1.0.0"
@@ -653,7 +653,7 @@
     "transitive": 0,
     "children": 3
    },
-   "description": "2 entry, 1 util",
+   "description": "2 entry, 1 module",
    "health": {
     "score": 99,
     "complexityScore": 100,
@@ -939,7 +939,7 @@
    },
    "meta": {
     "side": "server",
-    "roleConfidence": 0.56,
+    "roleConfidence": 1,
     "exports": [
      "list (commonjs)",
      "create (commonjs)"
@@ -990,7 +990,7 @@
    },
    "meta": {
     "side": "server",
-    "roleConfidence": 0.56,
+    "roleConfidence": 1,
     "exports": [
      "register (commonjs)",
      "login (commonjs)",
@@ -1018,7 +1018,7 @@
    "id": "file:src/db.js",
    "kind": "file",
    "name": "db.js",
-   "type": "util",
+   "type": "module",
    "parent": "module:Backend:src",
    "path": "src/db.js",
    "domain": "Backend",
@@ -1044,7 +1044,7 @@
    },
    "meta": {
     "side": "server",
-    "roleConfidence": 1,
+    "roleConfidence": 4,
     "exports": [
      "connect (commonjs)"
     ],
@@ -1228,7 +1228,7 @@
    "id": "module:Integrations:src/integrations",
    "kind": "module",
    "name": "src/integrations",
-   "type": "util",
+   "type": "module",
    "parent": "domain:Integrations",
    "path": "src/integrations",
    "domain": "Integrations",
@@ -1248,7 +1248,7 @@
     "transitive": 0,
     "children": 2
    },
-   "description": "2 util",
+   "description": "2 module",
    "health": {
     "score": 100,
     "complexityScore": 100,
@@ -1261,7 +1261,7 @@
    "id": "file:src/integrations/mailer.js",
    "kind": "file",
    "name": "mailer.js",
-   "type": "util",
+   "type": "module",
    "parent": "module:Integrations:src/integrations",
    "path": "src/integrations/mailer.js",
    "domain": "Integrations",
@@ -1290,7 +1290,7 @@
    ],
    "meta": {
     "side": "shared",
-    "roleConfidence": 1,
+    "roleConfidence": 4,
     "exports": [
      "sendWelcomeEmail (commonjs)"
     ],
@@ -1312,7 +1312,7 @@
    "id": "file:src/integrations/stripeClient.js",
    "kind": "file",
    "name": "stripeClient.js",
-   "type": "util",
+   "type": "module",
    "parent": "module:Integrations:src/integrations",
    "path": "src/integrations/stripeClient.js",
    "domain": "Integrations",
@@ -1341,7 +1341,7 @@
    ],
    "meta": {
     "side": "shared",
-    "roleConfidence": 1,
+    "roleConfidence": 4,
     "exports": [
      "handleStripeEvent (commonjs)"
     ],
@@ -1698,7 +1698,7 @@
    },
    "meta": {
     "side": "server",
-    "roleConfidence": 0.56,
+    "roleConfidence": 1,
     "exports": [
      "errorHandler (commonjs)"
     ],
@@ -1942,7 +1942,7 @@
    },
    "meta": {
     "side": "server",
-    "roleConfidence": 0.56,
+    "roleConfidence": 1,
     "exports": [
      "create (commonjs)",
      "findByEmail (commonjs)",
@@ -2301,7 +2301,7 @@
    },
    "meta": {
     "side": "server",
-    "roleConfidence": 0.56,
+    "roleConfidence": 1,
     "exports": [
      "listFor (commonjs)",
      "create (commonjs)"
@@ -2390,7 +2390,7 @@
    ],
    "meta": {
     "side": "server",
-    "roleConfidence": 0.56,
+    "roleConfidence": 1,
     "flags": [
      "auth"
     ],
@@ -6556,7 +6556,7 @@
    },
    {
     "rule": "missing-tests",
-    "title": "No associated tests found",
+    "title": "No test uses this file directly",
     "category": "tests",
     "severity": "low",
     "confidence": 0.6,
@@ -6569,7 +6569,7 @@
    },
    {
     "rule": "missing-tests",
-    "title": "No associated tests found",
+    "title": "No test uses this file directly",
     "category": "tests",
     "severity": "low",
     "confidence": 0.6,
@@ -6582,7 +6582,7 @@
    },
    {
     "rule": "missing-tests",
-    "title": "No associated tests found",
+    "title": "No test uses this file directly",
     "category": "tests",
     "severity": "low",
     "confidence": 0.6,
@@ -6595,7 +6595,7 @@
    },
    {
     "rule": "missing-tests",
-    "title": "No associated tests found",
+    "title": "No test uses this file directly",
     "category": "tests",
     "severity": "low",
     "confidence": 0.6,
@@ -6608,7 +6608,7 @@
    },
    {
     "rule": "missing-tests",
-    "title": "No associated tests found",
+    "title": "No test uses this file directly",
     "category": "tests",
     "severity": "low",
     "confidence": 0.6,
@@ -6621,7 +6621,7 @@
    },
    {
     "rule": "missing-tests",
-    "title": "No associated tests found",
+    "title": "No test uses this file directly",
     "category": "tests",
     "severity": "low",
     "confidence": 0.6,
@@ -6634,7 +6634,7 @@
    },
    {
     "rule": "missing-tests",
-    "title": "No associated tests found",
+    "title": "No test uses this file directly",
     "category": "tests",
     "severity": "low",
     "confidence": 0.6,
@@ -6647,7 +6647,7 @@
    },
    {
     "rule": "missing-tests",
-    "title": "No associated tests found",
+    "title": "No test uses this file directly",
     "category": "tests",
     "severity": "low",
     "confidence": 0.6,
@@ -6660,7 +6660,7 @@
    },
    {
     "rule": "missing-tests",
-    "title": "No associated tests found",
+    "title": "No test uses this file directly",
     "category": "tests",
     "severity": "low",
     "confidence": 0.6,
@@ -6735,8 +6735,8 @@
   ]
  },
  "scan": {
-  "startedAt": "2026-12-20T15:22:37.577Z",
-  "durationMs": 101,
+  "startedAt": "2026-12-20T15:47:51.359Z",
+  "durationMs": 106,
   "filesScanned": 29,
   "filesParsed": 29,
   "filesFromCache": 0,
@@ -6841,8 +6841,8 @@
  "history": {
   "snapshots": [
    {
-    "id": "2026-12-17T15-22-37-665Z",
-    "createdAt": "2026-12-17T15:22:37.665Z",
+    "id": "2026-12-17T15-47-51-453Z",
+    "createdAt": "2026-12-17T15:47:51.453Z",
     "score": 89,
     "files": {
      ".github/workflows/nightly.yml": [
@@ -7181,8 +7181,8 @@
     }
    },
    {
-    "id": "2026-12-20T15-22-37-665Z",
-    "createdAt": "2026-12-20T15:22:37.665Z",
+    "id": "2026-12-20T15-47-51-453Z",
+    "createdAt": "2026-12-20T15:47:51.453Z",
     "score": 86,
     "files": {
      ".github/workflows/nightly.yml": [
@@ -7543,6 +7543,6 @@
     }
    }
   ],
-  "currentId": "2026-12-20T15-22-37-665Z"
+  "currentId": "2026-12-20T15-47-51-453Z"
  }
 }

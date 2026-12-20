@@ -15,7 +15,7 @@ function templateDir(): string {
 /** Graph modules the viewer shares, each after the ones it imports, with the names it takes from them. */
 const SHARED: [string, string][] = [
   ['impact.js', 'analyzeImpact'], ['query-language.js', 'queryGraph, isQuery'], ['rules.js', 'checkRules'],
-  ['explain.js', 'explainNode, summarize, graphIndex, insideOf, ownerOf, isTestCode, isCovered, flowPath, authorDoc, pluralOf, counted, listed, nameWords'],
+  ['explain.js', 'explainNode, summarize, graphIndex, insideOf, ownerOf, isTestCode, isCovered, testsReaching, shownName, flowPath, authorDoc, pluralOf, counted, listed, nameWords'],
   ['guide.js', 'guideProject'], ['plan.js', 'planChange'],
 ];
 

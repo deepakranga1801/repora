@@ -1,6 +1,6 @@
 {
  "schemaVersion": "1.0",
- "generatedAt": "2026-12-20T15:22:35.899Z",
+ "generatedAt": "2026-12-20T15:47:49.736Z",
  "tool": {
   "name": "repora",
   "version": "1.0.0"
@@ -5585,7 +5585,7 @@
   "issues": [
    {
     "rule": "missing-tests",
-    "title": "No associated tests found",
+    "title": "No test uses this file directly",
     "category": "tests",
     "severity": "medium",
     "confidence": 0.6,
@@ -5626,7 +5626,7 @@
    },
    {
     "rule": "missing-tests",
-    "title": "No associated tests found",
+    "title": "No test uses this file directly",
     "category": "tests",
     "severity": "low",
     "confidence": 0.6,
@@ -5639,7 +5639,7 @@
    },
    {
     "rule": "missing-tests",
-    "title": "No associated tests found",
+    "title": "No test uses this file directly",
     "category": "tests",
     "severity": "low",
     "confidence": 0.6,
@@ -5701,8 +5701,8 @@
   ]
  },
  "scan": {
-  "startedAt": "2026-12-20T15:22:35.669Z",
-  "durationMs": 240,
+  "startedAt": "2026-12-20T15:47:49.473Z",
+  "durationMs": 272,
   "filesScanned": 30,
   "filesParsed": 30,
   "filesFromCache": 0,
@@ -5725,8 +5725,8 @@
  "history": {
   "snapshots": [
    {
-    "id": "2026-12-17T15-22-35-899Z",
-    "createdAt": "2026-12-17T15:22:35.899Z",
+    "id": "2026-12-17T15-47-49-736Z",
+    "createdAt": "2026-12-17T15:47:49.736Z",
     "score": 89,
     "files": {
      ".env": [
@@ -6078,8 +6078,8 @@
     }
    },
    {
-    "id": "2026-12-20T15-22-35-899Z",
-    "createdAt": "2026-12-20T15:22:35.899Z",
+    "id": "2026-12-20T15-47-49-736Z",
+    "createdAt": "2026-12-20T15:47:49.736Z",
     "score": 89,
     "files": {
      ".env": [
@@ -6436,6 +6436,6 @@
     }
    }
   ],
-  "currentId": "2026-12-20T15-22-35-899Z"
+  "currentId": "2026-12-20T15-47-49-736Z"
  }
 }

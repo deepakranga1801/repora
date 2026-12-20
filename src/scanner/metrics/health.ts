@@ -214,7 +214,7 @@ function testsCategory(s: Scope, coverage: HealthReport['coverage']): CategorySc
   for (const f of untested) {
     const maxCx = s.fileNode(f.path).metrics.complexity;
     if (maxCx <= 5 && !['service', 'controller', 'api-route', 'repository', 'middleware'].includes(s.role(f.path))) continue;
-    s.issues.add({ rule: 'missing-tests', title: 'No associated tests found', category: 'tests', severity: maxCx > 15 ? 'medium' : 'low', confidence: 0.6, nodeId: fileId(f.path), path: f.path, message: `No test file imports or is named after ${f.path}`, evidence: `heuristic: no test→source import edge and no naming-convention match (max complexity ${maxCx})`, remediation: 'Add unit tests for this module, prioritising its most complex functions.' });
+    s.issues.add({ rule: 'missing-tests', title: 'No test uses this file directly', category: 'tests', severity: maxCx > 15 ? 'medium' : 'low', confidence: 0.6, nodeId: fileId(f.path), path: f.path, message: `No test file imports or is named after ${f.path}`, evidence: `heuristic: no test→source import edge and no naming-convention match (max complexity ${maxCx})`, remediation: 'Add unit tests for this module, prioritising its most complex functions.' });
   }
   const covered = testable.length - untested.length;
   const ratio = testable.length ? covered / testable.length : 1;

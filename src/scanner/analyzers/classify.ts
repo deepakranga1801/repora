@@ -49,7 +49,7 @@ const PATH_TOKENS: [RegExp, Role][] = [
   [/(^|\/)hooks?\//i, 'hook'], [/(^|\/)(services?|usecases|use-cases|domain)\//i, 'service'],
   [/(^|\/)(controllers?|handlers?|resolvers?)\//i, 'controller'], [/(^|\/)(models?|entities|entity|schemas?)\//i, 'model'],
   [/(^|\/)(repositories|repository|repos|dao|data-access)\//i, 'repository'], [/(^|\/)(middlewares?|guards?|interceptors?|policies)\//i, 'middleware'],
-  [/(^|\/)(utils?|helpers?|lib|libs|common|shared|core)\//i, 'util'], [/(^|\/)(api|endpoints?|routers?)\//i, 'api-route'],
+  [/(^|\/)(utils?|helpers?|common|shared)\//i, 'util'], [/(^|\/)(api|endpoints?|routers?)\//i, 'api-route'],
   [/(^|\/)(store|stores|redux|state|slices|atoms|providers?|contexts?)\//i, 'store'], [/(^|\/)(jobs?|workers?|queues?|tasks?|cron|listeners?|consumers?)\//i, 'job'],
   [/(^|\/)(types?|interfaces?|dtos?|typings)\//i, 'types'], [/(^|\/)(config|configs|settings)\//i, 'config'], [/(^|\/)(styles?|css|scss|theme)\//i, 'style'],
   [/(^|\/)(migrations?|migrate|seeders?|seeds?)\//i, 'migration'], [/(^|\/)layouts?\//i, 'layout'],
@@ -243,7 +243,6 @@ function voteBySymbols(v: RoleVotes, f: ParsedFile): void {
   if (kinds.has('store')) v.add('store', 45, 'state store');
   if (kinds.has('model') && !f.models.length) v.add('model', 40, 'model class');
   if (f.symbols.length && f.symbols.every((s) => ['interface', 'type', 'enum'].includes(s.kind))) v.add('types', 55, 'type declarations only');
-  if (!components && f.symbols.some((s) => s.kind === 'function' && s.exported)) v.add('util', 12, 'exported functions');
 }
 
 const BOOT_FILE = /(^|\/)(main|index|server|app)\.(ts|js|tsx|jsx|mjs|py|go)$/;
@@ -298,7 +297,10 @@ function tagsOf(f: ParsedFile, role: Role): Set<string> {
   return tags;
 }
 
-function moduleDomain(side: Side, hasFrontendFramework: boolean): string {
+const SHARED_FOLDER = /(^|\/)(utils?|helpers?|lib|libs|common|shared)\//i;
+
+function moduleDomain(file: string, side: Side, hasFrontendFramework: boolean): string {
+  if (SHARED_FOLDER.test(file)) return 'Utilities';
   if (side === 'server') return 'Backend';
   return side === 'client' && hasFrontendFramework ? 'Frontend' : 'Utilities';
 }
@@ -306,9 +308,9 @@ function moduleDomain(side: Side, hasFrontendFramework: boolean): string {
 function domainOf(f: ParsedFile, role: Role, side: Side, tags: Set<string>, ctx: ClassifyContext): string {
   if (tags.has('auth') && !NEVER_AUTH_DOMAIN.has(role)) return 'Authentication';
   if (tags.has('integration') && INTEGRATION_ROLES.has(role) && (callsExternal(f) || /integration|client|adapter|provider|gateway|webhook/i.test(f.path))) return 'Integrations';
-  if (role === 'module') return moduleDomain(side, ctx.hasFrontendFramework);
+  if (role === 'module') return moduleDomain(f.path, side, ctx.hasFrontendFramework);
   if (role === 'entry') return side === 'client' ? 'Frontend' : 'Backend';
-  if (role === 'util' && side === 'server' && !/(^|\/)(utils?|helpers?|lib|common|shared)\//i.test(f.path)) return 'Backend';
+  if (role === 'util' && side === 'server' && !SHARED_FOLDER.test(f.path)) return 'Backend';
   return ROLE_DOMAIN[role];
 }
 

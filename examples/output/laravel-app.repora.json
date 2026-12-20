@@ -1,6 +1,6 @@
 {
  "schemaVersion": "1.0",
- "generatedAt": "2026-12-20T15:22:37.026Z",
+ "generatedAt": "2026-12-20T15:47:50.756Z",
  "tool": {
   "name": "repora",
   "version": "1.0.0"
@@ -8751,7 +8751,7 @@
    },
    {
     "rule": "missing-tests",
-    "title": "No associated tests found",
+    "title": "No test uses this file directly",
     "category": "tests",
     "severity": "low",
     "confidence": 0.6,
@@ -8764,7 +8764,7 @@
    },
    {
     "rule": "missing-tests",
-    "title": "No associated tests found",
+    "title": "No test uses this file directly",
     "category": "tests",
     "severity": "low",
     "confidence": 0.6,
@@ -8777,7 +8777,7 @@
    },
    {
     "rule": "missing-tests",
-    "title": "No associated tests found",
+    "title": "No test uses this file directly",
     "category": "tests",
     "severity": "low",
     "confidence": 0.6,
@@ -8790,7 +8790,7 @@
    },
    {
     "rule": "missing-tests",
-    "title": "No associated tests found",
+    "title": "No test uses this file directly",
     "category": "tests",
     "severity": "low",
     "confidence": 0.6,
@@ -8803,7 +8803,7 @@
    },
    {
     "rule": "missing-tests",
-    "title": "No associated tests found",
+    "title": "No test uses this file directly",
     "category": "tests",
     "severity": "low",
     "confidence": 0.6,
@@ -8816,7 +8816,7 @@
    },
    {
     "rule": "missing-tests",
-    "title": "No associated tests found",
+    "title": "No test uses this file directly",
     "category": "tests",
     "severity": "low",
     "confidence": 0.6,
@@ -8829,7 +8829,7 @@
    },
    {
     "rule": "missing-tests",
-    "title": "No associated tests found",
+    "title": "No test uses this file directly",
     "category": "tests",
     "severity": "low",
     "confidence": 0.6,
@@ -8842,7 +8842,7 @@
    },
    {
     "rule": "missing-tests",
-    "title": "No associated tests found",
+    "title": "No test uses this file directly",
     "category": "tests",
     "severity": "low",
     "confidence": 0.6,
@@ -8855,7 +8855,7 @@
    },
    {
     "rule": "missing-tests",
-    "title": "No associated tests found",
+    "title": "No test uses this file directly",
     "category": "tests",
     "severity": "low",
     "confidence": 0.6,
@@ -8868,7 +8868,7 @@
    },
    {
     "rule": "missing-tests",
-    "title": "No associated tests found",
+    "title": "No test uses this file directly",
     "category": "tests",
     "severity": "low",
     "confidence": 0.6,
@@ -8881,7 +8881,7 @@
    },
    {
     "rule": "missing-tests",
-    "title": "No associated tests found",
+    "title": "No test uses this file directly",
     "category": "tests",
     "severity": "low",
     "confidence": 0.6,
@@ -8894,7 +8894,7 @@
    },
    {
     "rule": "missing-tests",
-    "title": "No associated tests found",
+    "title": "No test uses this file directly",
     "category": "tests",
     "severity": "low",
     "confidence": 0.6,
@@ -8941,8 +8941,8 @@
   ]
  },
  "scan": {
-  "startedAt": "2026-12-20T15:22:36.699Z",
-  "durationMs": 332,
+  "startedAt": "2026-12-20T15:47:50.504Z",
+  "durationMs": 258,
   "filesScanned": 29,
   "filesParsed": 29,
   "filesFromCache": 0,
@@ -8965,8 +8965,8 @@
  "history": {
   "snapshots": [
    {
-    "id": "2026-12-17T15-22-37-026Z",
-    "createdAt": "2026-12-17T15:22:37.026Z",
+    "id": "2026-12-17T15-47-50-756Z",
+    "createdAt": "2026-12-17T15:47:50.756Z",
     "score": 87,
     "files": {
      "app/Console/Kernel.php": [
@@ -9384,8 +9384,8 @@
     }
    },
    {
-    "id": "2026-12-20T15-22-37-026Z",
-    "createdAt": "2026-12-20T15:22:37.026Z",
+    "id": "2026-12-20T15-47-50-756Z",
+    "createdAt": "2026-12-20T15:47:50.756Z",
     "score": 88,
     "files": {
      "app/Console/Kernel.php": [
@@ -9850,6 +9850,6 @@
     }
    }
   ],
-  "currentId": "2026-12-20T15-22-37-026Z"
+  "currentId": "2026-12-20T15-47-50-756Z"
  }
 }

@@ -50,13 +50,13 @@ const GLOSSARY: Record<string, [string, string]> = {
   migration: ['migration', 'Changes the structure of the database once.'],
   job: ['background job', 'Runs on its own, on a schedule or from a queue, not during a request.'],
   listener: ['listener', 'Runs when an event happens.'],
-  util: ['helper', 'Small functions that other code uses.'],
+  util: ['helper', 'Functions that other code shares.'],
   types: ['type file', 'Describes the shape of data for the compiler. It does nothing when the program runs.'],
   config: ['configuration', 'Settings, not program logic.'],
   infra: ['deployment file', 'Describes how the program is built, shipped or run.'],
   test: ['test', 'Checks that other code works. A good place to see how that code is meant to be used.'],
   entry: ['starting point', 'Where the program, or a part of it, starts.'],
-  module: ['code file', 'Program code. Neither its name nor its content shows a more exact kind.'],
+  module: ['code file', ''],
   class: ['class', 'Data together with the functions that work on it.'],
   method: ['method', 'A function that belongs to a class.'],
   interface: ['interface', 'Says what something must offer, not how.'],
@@ -78,6 +78,8 @@ export interface GraphIndex {
   inc: Map<string, GraphEdge[]>;
   /** Function names that more than one file uses. */
   shared: Set<string>;
+  /** File names that more than one folder uses, such as index.ts. */
+  sharedFiles: Set<string>;
 }
 
 const INDEXES = new WeakMap<ArchitectureGraph, GraphIndex>();
@@ -86,12 +88,13 @@ const INDEXES = new WeakMap<ArchitectureGraph, GraphIndex>();
 export function graphIndex(g: ArchitectureGraph): GraphIndex {
   const known = INDEXES.get(g);
   if (known) return known;
-  const ix: GraphIndex = { byId: new Map(g.nodes.map((n) => [n.id, n])), kids: new Map(), out: new Map(), inc: new Map(), shared: new Set() };
+  const ix: GraphIndex = { byId: new Map(g.nodes.map((n) => [n.id, n])), kids: new Map(), out: new Map(), inc: new Map(), shared: new Set(), sharedFiles: new Set() };
   const add = <V>(map: Map<string, V[]>, key: string, value: V): void => { const l = map.get(key); if (l) l.push(value); else map.set(key, [value]); };
-  const names = new Set<string>();
+  const names = new Set<string>(), files = new Set<string>();
   for (const n of g.nodes) {
     if (n.parent) add(ix.kids, n.parent, n);
     if (n.kind === 'symbol') (names.has(n.name) ? ix.shared : names).add(n.name);
+    if (n.kind === 'file') (files.has(n.name) ? ix.sharedFiles : files).add(n.name);
   }
   for (const e of g.edges) {
     if (!ix.byId.has(e.source) || !ix.byId.has(e.target)) continue;
@@ -146,15 +149,24 @@ export function nameWords(name: string): string[] {
   return name.replace(/([a-z0-9])([A-Z])/g, '$1 $2').replace(/([A-Z]+)([A-Z][a-z])/g, '$1 $2').split(/[^\p{L}\p{N}]+/u).filter(Boolean).map((w) => w.toLowerCase());
 }
 
-function shownName(ix: GraphIndex, n: GraphNode): string {
+/** A name that says which one is meant: a method gets its class, a file or function whose name others share gets its place. */
+export function shownName(ix: GraphIndex, n: GraphNode): string {
+  if (n.kind === 'file') return ix.sharedFiles.has(n.name) && n.path ? n.path.split('/').slice(-2).join('/') : n.name;
   const owner = n.kind === 'symbol' && n.type !== 'route' ? ix.byId.get(n.parent ?? '') : undefined;
   if (owner?.kind === 'symbol') return `${owner.name}.${n.name}`;
   return owner && ix.shared.has(n.name) ? `${owner.name.replace(/\.\w+$/, '')}.${n.name}` : n.name;
 }
 
-function refsOf(ix: GraphIndex, ids: Iterable<string>): ExplainRef[] {
+type Order = (a: GraphNode, b: GraphNode) => number;
+const mostUsed: Order = (a, b) => (b.metrics.fanIn || 0) - (a.metrics.fanIn || 0) || a.name.localeCompare(b.name);
+/** What others hardly use says most about the code that does use it: everything calls the small helpers. */
+const ownFirst: Order = (a, b) => (a.metrics.fanIn || 0) - (b.metrics.fanIn || 0) || (b.metrics.fanOut || 0) - (a.metrics.fanOut || 0) || a.name.localeCompare(b.name);
+/** The function that puts the others to work says what a file is for. */
+const leadingFirst: Order = (a, b) => (b.metrics.fanOut || 0) - (a.metrics.fanOut || 0) || mostUsed(a, b);
+
+function refsOf(ix: GraphIndex, ids: Iterable<string>, order: Order = mostUsed): ExplainRef[] {
   return [...new Set(ids)].map((id) => ix.byId.get(id)).filter((n): n is GraphNode => !!n)
-    .sort((a, b) => (b.metrics.fanIn || 0) - (a.metrics.fanIn || 0) || a.name.localeCompare(b.name))
+    .sort(order)
     .map((n) => ({ id: n.id, name: shownName(ix, n), path: n.path }));
 }
 
@@ -216,15 +228,15 @@ function addUser(ix: GraphIndex, L: Links, e: GraphEdge, inside: Set<string>): v
 
 function pointsFrom(ix: GraphIndex, n: GraphNode, L: Links): ExplainPoint[] {
   const points: ExplainPoint[] = [];
-  const add = (label: string, ids: Iterable<string>, text: (names: string[]) => string): void => {
-    const refs = refsOf(ix, ids);
+  const add = (label: string, ids: Iterable<string>, text: (names: string[]) => string, order?: Order): void => {
+    const refs = refsOf(ix, ids, order);
     if (refs.length) points.push({ label, text: sentence(text(refs.map((r) => r.name))), refs });
   };
   const page = n.meta?.pagePath;
   if (typeof page === 'string') points.push({ label: 'Opened at', text: `Visitors reach it at ${page}.`, refs: [] });
   add('Answers', [...L.routes].filter((id) => id !== n.id), (r) => `Runs when someone requests ${listed(r)}`);
-  add('Contains', partsOf(ix, n), () => listed(refsOf(ix, partsOf(ix, n)).map((r) => ix.byId.get(r.id)!.name), 5));
-  add('Relies on', L.calls, (c) => listed(c, 4));
+  add('Contains', partsOf(ix, n), () => listed(refsOf(ix, partsOf(ix, n), leadingFirst).map((r) => ix.byId.get(r.id)!.name), 5), leadingFirst);
+  add('Relies on', L.calls, (c) => listed(c, 4), ownFirst);
   add('Shows', L.shows, (s) => `Shows or links to ${listed(s, 4)}`);
   add('Stored data', L.data, (d) => `Works with ${listed(d, 4)}`);
   add('Outside services', L.outside, (o) => `Sends requests to ${listed(o)}`);
@@ -263,10 +275,10 @@ function leadFrom(ix: GraphIndex, n: GraphNode, L: Links): string {
   if (n.type === 'route') return `Answers ${n.name}${answeredBy(n.meta?.handler)}`;
   if (typeof n.meta?.pagePath === 'string') return `The page at ${n.meta.pagePath}`;
   if (L.routes.size) return `${what} that answers ${listed(names(L.routes))}`;
-  if (parts.length) return `${what} with ${listed(refsOf(ix, parts).map((r) => ix.byId.get(r.id)!.name))}`;
+  if (parts.length) return `${what} with ${listed(refsOf(ix, parts, leadingFirst).map((r) => ix.byId.get(r.id)!.name))}`;
   if (L.data.size && n.type !== 'model') return `${what} that works with the stored data ${listed(names(L.data))}`;
   if (L.outside.size) return `${what} that sends requests to ${listed(names(L.outside))}`;
-  if (L.calls.size) return `${what} that relies on ${listed(names(L.calls))}`;
+  if (L.calls.size) return `${what} that relies on ${listed(refsOf(ix, L.calls, ownFirst).map((r) => r.name))}`;
   if (L.users.size) return `${what} used by ${listed(names(L.users))}. It uses nothing else in this project`;
   return `${what}. No direct links to other code in this project were found`;
 }
@@ -308,8 +320,30 @@ function cautionsFor(g: ArchitectureGraph, ix: GraphIndex, n: GraphNode, L: Link
   if (cycle) list.push(`Its file is part of a circle of ${cycle.nodes.length} files that depend on each other.`);
   if (file?.tags?.includes('auth')) list.push('It takes part in signing in or checking access.');
   if (file?.tags?.includes('parse-error')) list.push('Part of this file could not be read, so links may be missing here.');
-  if (n.metrics.functions > 0 && (n.kind === 'file' || n.meta?.exported) && !L.tests.size && !isCovered(ix, file!.id)) list.push('No test was found that uses this file.');
+  if (n.metrics.functions > 0 && (n.kind === 'file' || n.meta?.exported) && !L.tests.size && !isCovered(ix, file!.id)) list.push(untestedText(ix, file!.id));
   return list;
+}
+
+function untestedText(ix: GraphIndex, fileId: string): string {
+  const { tests, through } = testsReaching(ix, fileId);
+  if (!tests.length) return 'No test was found that reaches this file.';
+  const names = refsOf(ix, through).map((r) => r.name);
+  return `No test uses this file directly. ${counted(tests.length, 'test file')} ${tests.length === 1 ? 'reaches' : 'reach'} it through ${listed(names, 2)}.`;
+}
+
+/** Links that run the code at their other end. */
+const RUNS = new Set(['calls', 'injects', 'extends', 'renders', 'routes-to', 'event', 'queue']);
+
+/** The tests that lead to a file through calls, and the code outside it that they call to get there. */
+export function testsReaching(ix: GraphIndex, fileId: string): { tests: string[]; through: string[] } {
+  const seen = insideOf(ix, fileId), tests = new Set<string>(), through = new Set<string>();
+  for (const id of seen) for (const e of ix.inc.get(id) ?? []) { // grows while it is walked
+    if (!RUNS.has(e.type)) continue;
+    const owner = ownerOf(ix, e.source);
+    if (!isTestCode(owner)) seen.add(e.source);
+    else { tests.add(owner!.id); if (ownerOf(ix, id)?.id !== fileId) through.add(id); }
+  }
+  return { tests: [...tests], through: [...through] };
 }
 
 /** Whether a test uses the file or anything in it. */
@@ -340,7 +374,7 @@ export function explainNode(g: ArchitectureGraph, id: string): Explanation | und
   const container = n.kind === 'domain' || n.kind === 'project' || n.kind === 'module';
   const { text, basis } = summarize(g, id);
   return {
-    id, name: shownName(ix, n), path: n.path, line: n.line, what: whatItIs(n), meaning: container ? undefined : GLOSSARY[n.type]?.[1],
+    id, name: shownName(ix, n), path: n.path, line: n.line, what: whatItIs(n), meaning: container ? undefined : GLOSSARY[n.type]?.[1] || undefined,
     summary: text, basis, points: pointsFrom(ix, n, L).filter((p) => n.kind !== 'project' || p.label === 'Contains'), cautions: cautionsFor(g, ix, n, L),
   };
 }

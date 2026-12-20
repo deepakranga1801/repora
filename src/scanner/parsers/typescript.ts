@@ -203,10 +203,22 @@ function containsJsx(n: ts.Node): boolean {
   return found;
 }
 
+const HOOK_NAME = /^use[A-Z0-9]/;
+const HOOK_LIBS = /^(react|preact|vue|@vue\/|solid-js|react-native|next|nuxt|swr|@tanstack\/|react-redux|react-router)/;
+const HOOK_FILE = /(^|\/)(hooks?|composables)\/|(^|\/)use[-A-Z][\w-]*\.\w+$/;
+
+/** "useX" is also an ordinary name: it is a hook where hooks are called, or in a file for or about a UI library. */
+function isHook(name: string, fn: ts.Node, file: string, libs: Iterable<string>): boolean {
+  if (!HOOK_NAME.test(name)) return false;
+  return HOOK_FILE.test(file) || [...libs].some((l) => HOOK_LIBS.test(l)) || /\buse[A-Z]\w*\s*(?:<[^()]*>)?\(/.test(fn.getText().replace(/^[^{=]*/, ''));
+}
+
+/** Names of access checks. "authorDoc" and "protectedNames" only begin like them. */
+const ACCESS_CHECK = /^(auth|authenticate|authorize|requireAuth\w*|isAuthenticated|verifyToken|protect|ensureAuth\w*)(?![a-z])/;
+
 function fnKind(name: string, fn: ts.Node): SymbolKind {
-  if (/^use[A-Z0-9]/.test(name)) return 'hook';
   if (/^[A-Z]/.test(name) && containsJsx(fn)) return 'component';
-  if (/(Middleware|Guard)$/i.test(name) || /^(auth|authenticate|requireAuth|isAuthenticated|verifyToken|protect|ensureAuth)/.test(name)) return 'middleware';
+  if (/(Middleware|Guard)$/i.test(name) || ACCESS_CHECK.test(name)) return 'middleware';
   return 'function';
 }
 
@@ -312,6 +324,10 @@ class JsParser {
   private readonly fileCalls: string[] = [];
   private readonly skipChildren = new Set<ts.Node>();
   private readonly handlers = new Map<ts.SyntaxKind, (node: any) => Walk>();
+
+  private kindOfFunction(name: string, fn: ts.Node): SymbolKind {
+    return isHook(name, fn, this.rel, this.importedLibs) ? 'hook' : fnKind(name, fn);
+  }
 
   constructor(private readonly text: string, private readonly rel: string, private readonly out: ParsedFile, private readonly lineOffset: number, kind: ts.ScriptKind) {
     this.sf = ts.createSourceFile(rel, text, ts.ScriptTarget.Latest, true, kind);
@@ -578,7 +594,7 @@ class JsParser {
       const name = pascalFromFile(this.rel);
       this.out.meta.defaultExport = name;
       if (ts.isClassExpression(e)) this.addSymbol(e, name, 'class', { exported: true });
-      else { this.ctx.push(this.addSymbol(e, name, fnKind(name, e), { exported: true, fn: e })); return 'descend-pop'; }
+      else { this.ctx.push(this.addSymbol(e, name, this.kindOfFunction(name, e), { exported: true, fn: e })); return 'descend-pop'; }
     } else if (ts.isCallExpression(e) || ts.isObjectLiteralExpression(e)) {
       // defineComponent({...}) / Vue options object
       this.out.meta.defaultExport = this.out.meta.defaultExport ?? pascalFromFile(this.rel);
@@ -596,7 +612,7 @@ class JsParser {
     if (exp) this.out.exports.push({ name: isDefault ? 'default' : name, kind: 'function', line: this.lineOf(node) });
     if (isDefault) this.out.meta.defaultExport = name;
     const nestedIn = this.curName();
-    this.ctx.push(this.addSymbol(node, name, nestedIn ? 'function' : fnKind(name, node), { exported: exp && !nestedIn, fn: node, parent: nestedIn }));
+    this.ctx.push(this.addSymbol(node, name, nestedIn ? 'function' : this.kindOfFunction(name, node), { exported: exp && !nestedIn, fn: node, parent: nestedIn }));
     return 'descend-pop';
   }
 
@@ -746,7 +762,7 @@ class JsParser {
     if (fnNode) {
       const nestedIn = topLevel ? undefined : this.curName();
       // a function wrapped in memo()/forwardRef()/observer() keeps its component-ness from the name
-      const kind = nestedIn ? 'function' : fnNode !== init && /^[A-Z]/.test(name) ? 'component' : fnKind(name, fnNode);
+      const kind = nestedIn ? 'function' : fnNode !== init && /^[A-Z]/.test(name) ? 'component' : this.kindOfFunction(name, fnNode);
       this.within(this.addSymbol(d, name, kind, { exported: !nestedIn && (exp || this.exported.has(name)), fn: fnNode, parent: nestedIn }), fnNode);
       return;
     }
@@ -846,7 +862,7 @@ class JsParser {
     if (!em) return 'descend';
     this.out.exports.push({ name: em[1], kind: 'commonjs', line: this.lineOf(node) });
     if (isFn(node.right)) {
-      this.within(this.addSymbol(node.right, em[1], fnKind(em[1], node.right), { exported: true, fn: node.right }), node.right);
+      this.within(this.addSymbol(node.right, em[1], this.kindOfFunction(em[1], node.right), { exported: true, fn: node.right }), node.right);
       return 'skip';
     }
     this.exported.add(em[1]);
@@ -867,7 +883,7 @@ class JsParser {
     }
     if (!isFn(right)) return false;
     const nm = pascalFromFile(this.rel);
-    this.within(this.addSymbol(right, nm, fnKind(nm, right), { exported: true, fn: right }), right);
+    this.within(this.addSymbol(right, nm, this.kindOfFunction(nm, right), { exported: true, fn: right }), right);
     return true;
   }
 

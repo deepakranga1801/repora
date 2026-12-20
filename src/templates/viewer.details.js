@@ -65,6 +65,7 @@ function openInspector(id) {
     h('button', { class: 'btn', type: 'button', text: 'More', 'aria-expanded': String(!!STATE.moreActs), onclick: (e) => { STATE.moreActs = !STATE.moreActs; more.classList.toggle('hidden', !STATE.moreActs); e.currentTarget.setAttribute('aria-expanded', String(STATE.moreActs)); } }),
     more].filter(Boolean));
   more.append(
+    btn('Copy link', copyLink, 'A link that opens this page here, for anyone who can open this file'),
     btn('Copy path', () => copyText(n.path || crumbs.map(displayName).join(' / '), 'path')),
     btn('Copy symbol', () => copyText(n.kind === 'symbol' ? n.id.replace(/^(sym|route|model):[^#]*#/, '') : n.name, 'symbol')),
     btn('Open source', () => openSource(n), root ? 'Open in VS Code' : 'Re-run with --absolute-paths to enable editor links', !(root && n.path)),

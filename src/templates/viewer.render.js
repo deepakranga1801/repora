@@ -61,6 +61,30 @@ function shortName(n, most) {
   const name = n.kind === 'cluster' ? n.name : displayName(n);
   return name.length > most && name.includes('/') ? trunc('…/' + name.split('/').pop(), most) : trunc(name, most);
 }
+/** Where a file is, for files whose name others share: as much of the folder as tells them apart. */
+function folderNote(id) {
+  if (!CUR.places) CUR.places = sharedPlaces(CUR.G.nodes.filter((n) => n.kind === 'file' && n.path));
+  return CUR.places.get(id) || null;
+}
+function sharedPlaces(files) {
+  const named = new Map(), places = new Map();
+  for (const n of files) addToList(named, n.name, n);
+  for (const same of named.values()) {
+    if (same.length < 2) continue;
+    const folders = same.map((n) => n.path.split('/').slice(0, -1)), tail = (f, k) => f.slice(-k).join('/');
+    same.forEach((n, i) => {
+      let k = 1;
+      while (k < folders[i].length && folders.some((f, j) => j !== i && tail(f, k) === tail(folders[i], k))) k++;
+      places.set(n.id, folders[i].length ? `in ${shortPlace(tail(folders[i], k))}` : 'in the top folder');
+    });
+  }
+  return places;
+}
+/** A long folder keeps its first and last part: those tell it apart. */
+function shortPlace(path) {
+  const parts = path.split('/');
+  return path.length > 22 && parts.length > 2 ? `${parts[0]}/…/${parts[parts.length - 1]}` : path;
+}
 function drawLabel(it) {
   const lab = sv('g', { class: 'lab' });
   const right = it.labelSide === 'right';
@@ -367,6 +391,7 @@ function cameraFor(b, maxK = 2.2) {
 let fitted = true;
 let refitTimer = 0;
 function refitSoon() {
+  requestAnimationFrame(fitDock);
   clearTimeout(refitTimer);
   if (fitted) refitTimer = setTimeout(() => { if (fitted) fitView(); }, 340); // leaves time for a double-click
 }

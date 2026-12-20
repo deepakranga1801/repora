@@ -107,12 +107,22 @@ function buildHud() {
   for (const [id, label, key] of VIEWS) tabs.append(h('button', { class: 'tab' + (STATE.view === id ? ' active' : ''), type: 'button', role: 'tab', 'aria-selected': STATE.view === id ? 'true' : 'false', title: `${label} (${key})`, 'data-view': id, onclick: () => setView(id) }, icon(id), h('span', { text: label })));
   const dens = clear(document.querySelector('.density'));
   for (const [id, label] of DENSITY) dens.append(h('button', { class: STATE.density === id ? 'active' : '', type: 'button', role: 'radio', 'aria-checked': STATE.density === id ? 'true' : 'false', text: label, onclick: () => setDensity(id) }));
+  const pick = clear($('density-pick'));
+  pick.append(...DENSITY.map(([id, label]) => h('option', { value: id, text: label })));
+  pick.value = STATE.density;
+  pick.onchange = () => setDensity(pick.value);
+}
+/** Where the bar has no room for all its buttons, such as between two open panels, the level of detail becomes a list. */
+function fitDock() {
+  const dock = $('dock');
+  dock.classList.remove('tight');
+  dock.classList.toggle('tight', dock.scrollWidth > dock.clientWidth + 1);
 }
 /** Where to look first: the extremes of this scan, each one a way in. */
 function buildBrief() {
   const box = clear($('brief'));
   const top = (kind, value) => CUR.G.nodes.filter((n) => n.kind === kind).reduce((best, n) => (value(n) > (best ? value(best) : 0) ? n : best), null);
-  const add = (label, n, detail) => { if (n) box.append(h('button', { type: 'button', title: n.path || n.name, onclick: () => navigateTo(n.id) }, h('span', { text: `${label}, ${detail(n)}` }), h('b', { text: displayName(n) }))); };
+  const add = (label, n, detail) => { if (n) box.append(h('button', { type: 'button', title: n.path || n.name, onclick: () => navigateTo(n.id) }, h('span', { text: `${label}, ${detail(n)}` }), h('b', { text: shownName(graphIndex(CUR.G), n) }))); };
   add('Most used file', top('file', (n) => n.metrics.fanIn || 0), (n) => plural(n.metrics.fanIn, 'dependent'));
   add('Weakest file', top('file', (n) => (CUR.hscore.get(n.id) == null ? 0 : 100 - CUR.hscore.get(n.id))), (n) => `health ${Math.round(CUR.hscore.get(n.id))}`);
   add('Most complex function', top('symbol', (n) => n.metrics.complexity || 0), (n) => `complexity ${n.metrics.complexity}`);
@@ -185,6 +195,7 @@ function fireOnRequest() {
 
 // ---------------------------------------------------------------- chips, legend, crumbs
 function onRendered(R) {
+  fitDock(); noteAddress();
   drawColumnPath(R);
   drawDepPath(R);
   drawDialPath(R);
@@ -448,7 +459,9 @@ document.addEventListener('pointerdown', (ev) => { const pop = $('popover'); if 
 function exportMenu(pop) {
   const G = CUR.G, base = slug(G.project.name);
   const item = (t, s, fn) => h('button', { class: 'menu-item', onclick: () => { $('popover').classList.add('hidden'); fn(); } }, t, h('small', { text: s }));
-  pop.append(h('h4', { text: 'Export' }),
+  pop.append(h('h4', { text: 'Share' }),
+    item('Copy link to this place', 'Opens this view and selection, for anyone who can open this file', copyLink),
+    h('h4', { text: 'Export', style: 'margin-top:10px' }),
     item('Architecture graph (JSON)', 'Full graph, flows, health and history', () => download(`${base}.repora.json`, 'application/json', JSON.stringify(G, null, 1))),
     item('Current view (SVG)', 'Vector image of what is on screen', () => download(`${base}-${STATE.view}.svg`, 'image/svg+xml', exportSvg())),
     item('Architecture report (Markdown)', 'Stack, domains, modules, entry points', () => download(`${base}-architecture.md`, 'text/markdown', mdArchitecture())),
@@ -614,7 +627,7 @@ function arrowKey(key) {
   animateCamera({ k: at.k, x: at.x + dx * 90, y: at.y + dy * 90 }, 160);
 }
 let resizeT = 0;
-window.addEventListener('resize', () => { clearTimeout(resizeT); resizeT = setTimeout(() => { initStars(); drawMinimap(); if (fitted) fitView(true); }, 120); });
+window.addEventListener('resize', () => { clearTimeout(resizeT); resizeT = setTimeout(() => { initStars(); fitDock(); drawMinimap(); if (fitted) fitView(true); }, 120); });
 
 // ---------------------------------------------------------------- pages that "repora watch" keeps up to date
 /** A page may not read its file again without loading anew, so it does that when the reader comes back, and goes where they were. */
@@ -625,16 +638,61 @@ function followFile() {
     const away = left && performance.now() - left;
     left = 0;
     if (away < 1500) return;
-    location.hash = `view=${STATE.view}${STATE.focus ? `&at=${encodeURIComponent(STATE.focus)}` : ''}`;
+    location.hash = addressOf();
     location.reload();
   };
   window.addEventListener('blur', leave);
   window.addEventListener('focus', comeBack);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') leave(); else comeBack(); });
 }
-/** The node named in the address, if this scan still has it. */
-function nodeInAddress() {
-  try { return CUR.byId.get(decodeURIComponent((location.hash.match(/at=([^&]+)/) || [])[1] || '')); } catch (e) { return undefined; }
+
+// ---------------------------------------------------------------- the address says where the reader is
+let addressReady = false, addressNoted = '';
+const flowsOf = (G) => [...(G.flows.crossSystem || []), ...(G.flows.backend || []), ...(G.flows.jobs || []), ...(G.flows.events || [])];
+/** The view, and what is selected, in the middle or drawn in it: enough to come back to this place. */
+function addressOf() {
+  const sel = STATE.view === 'flow' && STATE.flowSel, parts = [['view', STATE.view]];
+  if (PROJECTS.length > 1) parts.push(['project', CUR.G.project.name]);
+  if (STATE.focus) parts.push(['at', STATE.focus]);
+  else if (STATE.inside && INSIDE_VIEWS.has(STATE.view)) parts.push(['in', STATE.inside]);
+  if (sel && (sel.flow || sel.journey)) parts.push(['flow', (sel.flow || sel.journey).id]);
+  return parts.map(([key, value]) => `${key}=${encodeURIComponent(value)}`).join('&');
+}
+function noteAddress() {
+  if (!addressReady) return;
+  const now = addressOf();
+  if (now === addressNoted) return;
+  addressNoted = now;
+  try { history.replaceState(null, '', `#${now}`); } catch (e) { /* some frames may not change their address; Copy link still works */ }
+}
+function copyLink() { copyText(`${String(location.href).split('#')[0]}#${addressOf()}`, 'link'); }
+/** What the address asks for. A part that cannot be read is left out. */
+function readAddress() {
+  const asked = {};
+  for (const part of location.hash.replace(/^#/, '').split('&')) {
+    const at = part.indexOf('=');
+    try { if (at > 0) asked[part.slice(0, at)] = decodeURIComponent(part.slice(at + 1)); } catch (e) { /* broken address */ }
+  }
+  return asked;
+}
+/** Shows the place an address names, as far as this scan still has it. Returns false when it names no code. */
+function goToPlace(asked) {
+  const node = CUR.byId.get(asked.at), flow = asked.flow && flowsOf(CUR.G).find((f) => f.id === asked.flow), journey = asked.flow && (CUR.G.flows.journeys || []).find((j) => j.id === asked.flow);
+  if (flow || journey) { STATE.flowSel = flow ? { kind: 'flow', flow } : { kind: 'journey', journey }; buildViewControls(); renderPanel(); render(); }
+  if (node) { if (STATE.view === 'deps') STATE.depFocus = node.id; navigateTo(node.id, { view: STATE.view }); }
+  else if (asked.in && CUR.byId.has(asked.in) && INSIDE_VIEWS.has(STATE.view)) enterPart(asked.in);
+  return !!(node || flow || journey || asked.in);
+}
+const projectNamed = (name) => Math.max(0, PROJECTS.findIndex((g) => g.project && g.project.name === name));
+const isView = (id) => VIEWS.some((v) => v[0] === id);
+/** A link to another place in this same page was opened. */
+function followAddress() {
+  const asked = readAddress();
+  if (location.hash.replace(/^#/, '') === addressNoted || !isView(asked.view)) return;
+  if (asked.project && projectNamed(asked.project) !== STATE.pi) selectProject(projectNamed(asked.project));
+  clearSelection(); STATE.inside = null;
+  setView(asked.view);
+  goToPlace(asked);
 }
 
 // ---------------------------------------------------------------- boot
@@ -655,11 +713,12 @@ function boot() {
     requestAnimationFrame(loop);
     return;
   }
-  const hashView = (location.hash.match(/view=(\w+)/) || [])[1] || EMBED_SETTINGS.view;
-  if (hashView && VIEWS.some((v) => v[0] === hashView)) STATE.view = hashView;
-  selectProject(0);
-  const at = nodeInAddress();
-  if (at) navigateTo(at.id, { view: STATE.view }); else openingTurn();
+  const asked = readAddress(), view = asked.view || EMBED_SETTINGS.view;
+  if (isView(view)) STATE.view = view;
+  selectProject(projectNamed(asked.project));
+  if (!goToPlace(asked)) openingTurn();
+  addressReady = true;
+  window.addEventListener('hashchange', followAddress);
   if (EMBED_SETTINGS.live) followFile();
   if (RENDER.neural) setTimeout(fireSignal, 500);
   requestAnimationFrame(() => $('app').classList.remove('booting'));

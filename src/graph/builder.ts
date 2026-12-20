@@ -1,3 +1,6 @@
+/**
+ * Turns the parsed files of a project into its graph: areas, folders, files, functions and routes, and every link between them.
+ */
 import path from 'node:path';
 import { TYPED_LANGUAGES, TypeResolver, type Located } from './type-resolver.js';
 import type { ParsedFile, SymbolInfo } from '../scanner/ir.js';
@@ -354,6 +357,7 @@ interface Build {
   symbolOf: (file: string, qname?: string) => string;
 }
 
+/** Builds the whole graph, adding the nodes first and then one kind of link after another. */
 export function buildGraph(project: ProjectInfo, files: ParsedFile[], classes: Map<string, FileClass>, resolved: ResolveResult): BuildContext {
   const byPath = new Map(files.map((f) => [f.path, f]));
   const R = new SymbolResolver(files, byPath, resolved);

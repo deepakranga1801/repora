@@ -288,7 +288,7 @@ const capital = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 function kindLabel(n) {
   if (!n) return '';
   if (n.kind === 'symbol') return capital(n.type);
-  if (n.kind === 'file') return n.type === 'file' ? 'File' : `${capital(n.type)} file`;
+  if (n.kind === 'file') return n.type === 'file' ? 'File' : n.type === 'module' ? 'Code file' : `${capital(n.type)} file`;
   if (n.kind === 'external') return `External ${n.type}`;
   return capital(n.kind);
 }

@@ -214,7 +214,7 @@ function renderNeural(R) {
     drawEdges(R, M.synapses.slice(0, MAX_SYNAPSES), M.pos, 0, { path: synapsePath });
   }
   for (const [id, p] of M.pos) {
-    const it = Object.assign(itemFromNode(R.visById.get(id), p, null), { plain: true, label: shortName(R.visById.get(id), NEURON.name), cls: M.groups.has(id) ? 'cluster' : '' });
+    const it = Object.assign(itemFromNode(R.visById.get(id), p, null), { plain: true, label: shortName(R.visById.get(id), NEURON.name), sub: folderNote(id), cls: M.groups.has(id) ? 'cluster' : '' });
     R.items.set(id, it);
     L_NODES.append(drawItem(it));
     it.el.style.setProperty('--c', it.color);
@@ -317,7 +317,7 @@ function flashNeuron(it, delay) {
   const halo = it.el.querySelector('.halo');
   if (halo && halo.animate) halo.animate([{ opacity: 0 }, { opacity: 0.8, offset: 0.25 }, { opacity: 0 }], { duration: 900, delay: delay * 1000 });
 }
-const signalNames = (ids) => (ids.length === 1 ? displayName(CUR.byId.get(ids[0])) : `these ${ids.length}`);
+const signalNames = (ids) => (ids.length === 1 ? shownName(graphIndex(CUR.G), CUR.byId.get(ids[0])) : `these ${ids.length}`);
 /** One line on what the current signal means, or null. */
 function signalSummary() {
   const M = RENDER.neural;

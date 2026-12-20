@@ -106,6 +106,7 @@ svg[data-icon], svg.icon { width: 18px; height: 18px; fill: none; stroke: curren
 .neural .edge.inferred.hl { stroke-dasharray: 4 5; }
 .neural .node text { font-size: 14px; }
 .neural .node.cluster { cursor: pointer; }
+.neural .node text.sub { font-size: 12px; }
 .neural .lane-title { font-size: 19px; fill: var(--chalk); }
 .neural .lane-title.count { font: 13px var(--ui); fill: var(--faded); }
 
@@ -170,6 +171,11 @@ kbd { font: 11px var(--ui); border: 1px solid var(--line-strong); border-radius:
 /* ---------- dock ---------- */
 #dock { position: absolute; bottom: 16px; left: calc(var(--left) + 14px); right: calc(var(--right) + 14px); margin: 0 auto; width: fit-content; max-width: calc(100vw - var(--left) - var(--right) - 28px); z-index: 19; display: flex; align-items: center; gap: 14px; padding: 6px; background: var(--panel); border: 1px solid var(--line-strong); border-radius: 26px; }
 .density { display: flex; }
+#density-pick { display: none; background: var(--panel); border: 1px solid var(--line-strong); border-radius: 4px; padding: 6px 8px; }
+#dock.tight { gap: 8px; overflow-x: auto; scrollbar-width: none; }
+#dock.tight .density { display: none; }
+#dock.tight #density-pick { display: block; }
+.columns #dock #density-pick, .no-density #dock #density-pick { display: none; }
 .density button { border: 0; background: none; color: var(--faded); padding: 7px 12px; border-radius: 18px; white-space: nowrap; }
 .density button:hover { color: var(--chalk); }
 .density button.active { background: var(--raised); color: var(--chalk); }
