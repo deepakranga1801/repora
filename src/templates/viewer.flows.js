@@ -1,4 +1,4 @@
-/* RepoTopology viewer — the Flows view: one flow in lanes that always fit the window, the website map, a journey, and the list to choose from. */
+/* Repora viewer — the Flows view: one flow in lanes that always fit the window, the website map, a journey, and the list to choose from. */
 
 // ---------------------------------------------------------------- which flow
 function currentFlowSelection() {

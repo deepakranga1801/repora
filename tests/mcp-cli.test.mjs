@@ -59,7 +59,7 @@ test('MCP server: handshake, tools, security boundaries', async () => {
   const client = new McpClient(['--allow-root', EXAMPLES, '--output-dir', out], {});
   try {
     const init = await client.request('initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'test', version: '1' } });
-    assert.equal(init.result.serverInfo.name, 'repotopology');
+    assert.equal(init.result.serverInfo.name, 'repora');
     assert.equal(init.result.protocolVersion, '2025-06-18');
     assert.ok(init.result.capabilities.tools);
     client.notify('notifications/initialized');
@@ -182,10 +182,10 @@ test('CLI: scan, visualize, report, search, help', () => {
 
     const vis = run('visualize', path.join(EXAMPLES, 'nextjs-app'), '--depth', '3', '--metrics', '--ignore', 'node_modules,.git,dist,build', '--out', out);
     assert.equal(vis.status, 0, vis.stderr);
-    const html = path.join(out, 'nimbus-store.universe.html');
+    const html = path.join(out, 'nimbus-store.repora.html');
     assert.ok(fs.existsSync(html), vis.stdout);
     assert.ok(fs.existsSync(path.join(out, 'nimbus-store.health.md')));
-    const data = JSON.parse(fs.readFileSync(html, 'utf8').match(/<script id="universe-data" type="application\/json">([\s\S]*?)<\/script>/)[1]);
+    const data = JSON.parse(fs.readFileSync(html, 'utf8').match(/<script id="repora-data" type="application\/json">([\s\S]*?)<\/script>/)[1]);
     assert.ok(!data.projects[0].nodes.some((n) => n.kind === 'symbol' && n.type === 'function'), '--depth 3 stops at files');
 
     const rep = run('report', path.join(EXAMPLES, 'fastapi-app'), '--formats', 'flows,health', '--out', out);

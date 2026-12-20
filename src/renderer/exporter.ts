@@ -45,9 +45,9 @@ function writeSafe(dir: string, name: string, content: string): string {
 
 export function renderFormat(g: ArchitectureGraph, f: ExportFormat, extra: ArchitectureGraph[] = []): { name: string; content: string } {
   switch (f) {
-    case 'html': return { name: 'universe.html', content: generateHtml([g, ...extra]) };
-    case 'json': return { name: 'universe.json', content: JSON.stringify(g, null, 1) };
-    case 'svg': return { name: 'universe.svg', content: generateSvg(g) };
+    case 'html': return { name: 'repora.html', content: generateHtml([g, ...extra]) };
+    case 'json': return { name: 'repora.json', content: JSON.stringify(g, null, 1) };
+    case 'svg': return { name: 'repora.svg', content: generateSvg(g) };
     case 'architecture-md': return { name: 'architecture.md', content: architectureReport(g) };
     case 'dependencies-md': return { name: 'dependencies.md', content: dependencyReport(g) };
     case 'health-md': return { name: 'health.md', content: healthReport(g) };

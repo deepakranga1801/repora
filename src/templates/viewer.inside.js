@@ -1,4 +1,4 @@
-/* RepoTopology viewer — what the star chart and the orbits show: the project, or the inside of one part, never more names than the rim has room for. */
+/* Repora viewer — what the star chart and the orbits show: the project, or the inside of one part, never more names than the rim has room for. */
 
 /** This many names still read well around the chart. */
 const DIAL_NAMES = 80;

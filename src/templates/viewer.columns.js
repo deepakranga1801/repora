@@ -1,4 +1,4 @@
-/* RepoTopology viewer — a tree one branch at a time: a column for each level, always at a readable size. Used by the Hierarchy view and the website map. */
+/* Repora viewer — a tree one branch at a time: a column for each level, always at a readable size. Used by the Hierarchy view and the website map. */
 
 const COLUMN = { width: 290, row: 30, head: 34, label: 27, end: 262 };
 const columnsOn = () => STATE.view === 'hierarchy' && STATE.hierDir === 'steps';

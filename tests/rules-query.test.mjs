@@ -129,28 +129,28 @@ test('rules: mistakes name the rule', async () => {
 
 test('rules: a project file is checked on every scan and shown in all outputs', async () => {
   const rules = { rules: [{ name: 'a|b <script>', reason: 'because', from: 'path:src/services/', mustNotUse: 'path:src/db/' }] };
-  const g = await scan({ ...APP, 'universe.rules.json': JSON.stringify(rules) });
+  const g = await scan({ ...APP, 'repora.rules.json': JSON.stringify(rules) });
   assert.equal(g.rules.errors, 1);
   assert.ok(generateHtml(g).includes('a|b \\u003cscript\\u003e'));
   assert.ok(rulesMarkdown(g.rules).includes('a\\|b \\<script\\>'), 'Markdown is escaped');
   const [result] = JSON.parse(rulesSarif(g.rules, g.tool)).runs[0].results;
   assert.deepEqual([result.level, result.locations[0].physicalLocation.artifactLocation.uri, result.locations[0].physicalLocation.region.startLine], ['error', 'src/services/load.js', 1]);
   assert.equal((await scan(APP)).rules, undefined);
-  const broken = await scan({ ...APP, 'universe.rules.json': '{ "password": hunter2-secret' });
+  const broken = await scan({ ...APP, 'repora.rules.json': '{ "password": hunter2-secret' });
   assert.ok(broken.warnings.some((w) => /not valid JSON/.test(w)));
   assert.ok(!JSON.stringify(broken).includes('hunter2-secret'), 'the content of a broken file is not quoted');
 });
 
 test('rules: a rules file that links outside the project is not read', async (t) => {
   const dir = makeRepo(APP), outside = makeRepo({ 'r.json': '[{"name":"outside","noCycles":true}]' });
-  try { fs.symlinkSync(path.join(outside, 'r.json'), path.join(dir, 'universe.rules.json')); } catch { t.skip('symlinks not permitted here'); return; }
+  try { fs.symlinkSync(path.join(outside, 'r.json'), path.join(dir, 'repora.rules.json')); } catch { t.skip('symlinks not permitted here'); return; }
   const g = await scanProject({ projectPath: dir, historyDir: false, cacheDir: false, workers: false });
   assert.equal(g.rules, undefined);
   assert.ok(g.warnings.some((w) => /Architecture rules were not checked/.test(w)));
 });
 
 test('CLI check: exit codes, SARIF, baseline', () => {
-  const dir = makeRepo({ ...APP, 'universe.rules.json': JSON.stringify({ rules: [{ name: 'no-db', from: 'path:src/services/', mustNotUse: 'path:src/db/' }] }) });
+  const dir = makeRepo({ ...APP, 'repora.rules.json': JSON.stringify({ rules: [{ name: 'no-db', from: 'path:src/services/', mustNotUse: 'path:src/db/' }] }) });
   const out = tmpDir();
   const failed = run(['check', dir]);
   assert.equal(failed.status, 1, failed.stderr);

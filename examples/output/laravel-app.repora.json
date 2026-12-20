@@ -1,8 +1,8 @@
 {
  "schemaVersion": "1.0",
- "generatedAt": "2026-12-20T12:55:18.527Z",
+ "generatedAt": "2026-12-20T13:00:46.399Z",
  "tool": {
-  "name": "repotopology",
+  "name": "repora",
   "version": "1.0.0"
  },
  "project": {
@@ -295,7 +295,7 @@
     ],
     "namespace": "App\\Console",
     "hash": "72e94726b5ec",
-    "mtime": "2026-12-18T14:57:51.922Z"
+    "mtime": "2026-12-20T12:58:56.619Z"
    },
    "health": {
     "score": 100,
@@ -418,7 +418,7 @@
     ],
     "namespace": "App\\Http\\Controllers\\Api",
     "hash": "a93920f17342",
-    "mtime": "2026-12-18T14:57:51.920Z"
+    "mtime": "2026-12-20T12:58:56.622Z"
    },
    "health": {
     "score": 93,
@@ -500,7 +500,7 @@
     ],
     "namespace": "App\\Http\\Controllers",
     "hash": "744dce484e30",
-    "mtime": "2026-12-18T14:57:51.908Z"
+    "mtime": "2026-12-20T12:58:56.679Z"
    },
    "health": {
     "score": 99,
@@ -553,7 +553,7 @@
     ],
     "namespace": "App\\Http\\Controllers",
     "hash": "c852f553ec19",
-    "mtime": "2026-12-18T14:57:51.908Z"
+    "mtime": "2026-12-20T12:58:56.688Z"
    },
    "health": {
     "score": 99,
@@ -606,7 +606,7 @@
     ],
     "namespace": "App\\Http\\Controllers",
     "hash": "7986daa8b7a4",
-    "mtime": "2026-12-18T14:57:51.918Z"
+    "mtime": "2026-12-20T12:58:56.693Z"
    },
    "health": {
     "score": 99,
@@ -657,7 +657,7 @@
     ],
     "namespace": "App\\Http\\Controllers",
     "hash": "842e0250a1e9",
-    "mtime": "2026-12-18T14:57:51.918Z"
+    "mtime": "2026-12-20T12:58:56.700Z"
    },
    "health": {
     "score": 99,
@@ -708,7 +708,7 @@
     ],
     "namespace": "App\\Http\\Controllers",
     "hash": "5e32b63c07a7",
-    "mtime": "2026-12-18T14:57:51.908Z"
+    "mtime": "2026-12-20T12:58:56.701Z"
    },
    "health": {
     "score": 99,
@@ -760,7 +760,7 @@
     ],
     "namespace": "App\\Http\\Controllers",
     "hash": "6b557cb014c4",
-    "mtime": "2026-12-18T14:57:51.908Z"
+    "mtime": "2026-12-20T12:58:56.706Z"
    },
    "health": {
     "score": 99,
@@ -886,7 +886,7 @@
     ],
     "namespace": "App\\Http\\Middleware",
     "hash": "b51df9de2d3e",
-    "mtime": "2026-12-18T14:57:51.920Z"
+    "mtime": "2026-12-20T12:58:56.710Z"
    },
    "health": {
     "score": 99,
@@ -972,7 +972,7 @@
     ],
     "namespace": "App\\Jobs",
     "hash": "692cca78fd18",
-    "mtime": "2026-12-18T14:57:51.922Z"
+    "mtime": "2026-12-20T12:58:56.754Z"
    },
    "health": {
     "score": 100,
@@ -1091,7 +1091,7 @@
     ],
     "namespace": "App\\Models",
     "hash": "054da9848939",
-    "mtime": "2026-12-18T14:57:51.922Z"
+    "mtime": "2026-12-20T12:58:56.757Z"
    },
    "health": {
     "score": 100,
@@ -1140,7 +1140,7 @@
     ],
     "namespace": "App\\Models",
     "hash": "71abf6565a82",
-    "mtime": "2026-12-18T14:57:51.922Z"
+    "mtime": "2026-12-20T12:58:56.761Z"
    },
    "health": {
     "score": 100,
@@ -1189,7 +1189,7 @@
     ],
     "namespace": "App\\Models",
     "hash": "6b884209eff3",
-    "mtime": "2026-12-18T14:57:51.922Z"
+    "mtime": "2026-12-20T12:58:56.768Z"
    },
    "health": {
     "score": 100,
@@ -1238,7 +1238,7 @@
     ],
     "namespace": "App\\Models",
     "hash": "5a881e05c5df",
-    "mtime": "2026-12-18T14:57:51.922Z"
+    "mtime": "2026-12-20T12:58:56.774Z"
    },
    "health": {
     "score": 100,
@@ -1358,7 +1358,7 @@
     ],
     "namespace": "App\\Services",
     "hash": "c3a6b843996a",
-    "mtime": "2026-12-18T14:57:51.922Z"
+    "mtime": "2026-12-20T12:58:56.778Z"
    },
    "health": {
     "score": 99,
@@ -1479,7 +1479,7 @@
     ],
     "namespace": "App\\Services",
     "hash": "0483dfede5c3",
-    "mtime": "2026-12-18T14:57:51.922Z"
+    "mtime": "2026-12-20T12:58:56.782Z"
    },
    "health": {
     "score": 99,
@@ -1531,7 +1531,7 @@
     ],
     "namespace": "App\\Services",
     "hash": "7304980739da",
-    "mtime": "2026-12-18T14:57:51.920Z"
+    "mtime": "2026-12-20T12:58:56.788Z"
    },
    "health": {
     "score": 96,
@@ -1645,7 +1645,7 @@
      "./vendor/autoload.php"
     ],
     "hash": "7d49e478503f",
-    "mtime": "2026-12-18T14:57:51.908Z"
+    "mtime": "2026-12-20T12:58:56.792Z"
    },
    "health": {
     "score": 100,
@@ -1755,7 +1755,7 @@
     "side": "infra",
     "roleConfidence": 1,
     "hash": "c74caee80995",
-    "mtime": "2026-12-18T14:57:51.908Z"
+    "mtime": "2026-12-20T12:58:56.819Z"
    },
    "health": {
     "score": 100,
@@ -1833,7 +1833,7 @@
      "Illuminate\\Database\\Migrations\\Migration {Migration}"
     ],
     "hash": "d80fcae33860",
-    "mtime": "2026-12-18T14:57:51.927Z"
+    "mtime": "2026-12-20T12:58:56.830Z"
    },
    "health": {
     "score": 100,
@@ -1944,7 +1944,7 @@
     "roleConfidence": 0.62,
     "pagePath": "/",
     "hash": "fecfff303aaa",
-    "mtime": "2026-12-18T14:57:51.922Z"
+    "mtime": "2026-12-20T12:58:56.891Z"
    },
    "health": {
     "score": 100,
@@ -2020,7 +2020,7 @@
     "roleConfidence": 0.62,
     "pagePath": "/inquiry",
     "hash": "2b9d7a7140d3",
-    "mtime": "2026-12-18T14:57:51.927Z"
+    "mtime": "2026-12-20T12:58:56.894Z"
    },
    "health": {
     "score": 100,
@@ -2095,7 +2095,7 @@
     "side": "client",
     "roleConfidence": 0.56,
     "hash": "72729a7b3d96",
-    "mtime": "2026-12-18T14:57:51.927Z"
+    "mtime": "2026-12-20T12:58:56.912Z"
    },
    "health": {
     "score": 100,
@@ -2174,7 +2174,7 @@
     "roleConfidence": 0.56,
     "pagePath": "/policies/:policy",
     "hash": "23581b9044e5",
-    "mtime": "2026-12-18T14:57:51.927Z"
+    "mtime": "2026-12-20T12:58:56.920Z"
    },
    "health": {
     "score": 97,
@@ -2252,7 +2252,7 @@
     "roleConfidence": 0.62,
     "pagePath": "/proposals/:proposal",
     "hash": "16cbdd8eff61",
-    "mtime": "2026-12-18T14:57:51.927Z"
+    "mtime": "2026-12-20T12:58:56.938Z"
    },
    "health": {
     "score": 100,
@@ -2328,7 +2328,7 @@
     "roleConfidence": 0.62,
     "pagePath": "/quotations/:quotation",
     "hash": "06103a06721d",
-    "mtime": "2026-12-18T14:57:51.927Z"
+    "mtime": "2026-12-20T12:58:56.940Z"
    },
    "health": {
     "score": 100,
@@ -2410,7 +2410,7 @@
      "Illuminate\\Support\\Facades\\Route {Route}"
     ],
     "hash": "6ed13e51bacd",
-    "mtime": "2026-12-18T14:57:51.908Z"
+    "mtime": "2026-12-20T12:58:56.955Z"
    },
    "health": {
     "score": 99,
@@ -2462,7 +2462,7 @@
      "Illuminate\\Support\\Facades\\Route {Route}"
     ],
     "hash": "916b3f332d44",
-    "mtime": "2026-12-18T14:57:51.908Z"
+    "mtime": "2026-12-20T12:58:56.988Z"
    },
    "health": {
     "score": 99,
@@ -2583,7 +2583,7 @@
     ],
     "namespace": "Tests\\Feature",
     "hash": "4391b1ab4bcb",
-    "mtime": "2026-12-18T14:57:51.927Z"
+    "mtime": "2026-12-20T12:58:57.000Z"
    },
    "health": {
     "score": 100,
@@ -8789,8 +8789,8 @@
   ]
  },
  "scan": {
-  "startedAt": "2026-12-20T12:55:18.467Z",
-  "durationMs": 65,
+  "startedAt": "2026-12-20T13:00:46.290Z",
+  "durationMs": 125,
   "filesScanned": 29,
   "filesParsed": 29,
   "filesFromCache": 0,
@@ -8813,8 +8813,8 @@
  "history": {
   "snapshots": [
    {
-    "id": "2026-12-17T12-55-18-527Z",
-    "createdAt": "2026-12-17T12:55:18.527Z",
+    "id": "2026-12-17T13-00-46-399Z",
+    "createdAt": "2026-12-17T13:00:46.399Z",
     "score": 86,
     "files": {
      "app/Console/Kernel.php": [
@@ -9219,8 +9219,8 @@
     }
    },
    {
-    "id": "2026-12-20T12-55-18-527Z",
-    "createdAt": "2026-12-20T12:55:18.527Z",
+    "id": "2026-12-20T13-00-46-399Z",
+    "createdAt": "2026-12-20T13:00:46.399Z",
     "score": 87,
     "files": {
      "app/Console/Kernel.php": [
@@ -9680,6 +9680,6 @@
     }
    }
   ],
-  "currentId": "2026-12-20T12-55-18-527Z"
+  "currentId": "2026-12-20T13-00-46-399Z"
  }
 }

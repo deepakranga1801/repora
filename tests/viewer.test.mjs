@@ -392,7 +392,7 @@ test('viewer: exports hold the graph, the chart and the reports', async () => {
   const { g, p } = await open('node-backend');
   const take = (name) => { p.$('#export-btn').click(); p.all('.menu-item').find((b) => b.textContent.startsWith(name)).click(); assert.ok(!p.isShown('popover')); return p.lastFile(); };
   const graph = take('Architecture graph');
-  assert.equal(graph.name, 'orbit-api.universe.json');
+  assert.equal(graph.name, 'orbit-api.repora.json');
   assert.deepEqual(JSON.parse(graph.text), JSON.parse(JSON.stringify(g)));
   const svg = take('Current view');
   assert.match(svg.text, /^<\?xml[^>]*>\n<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg"/);
@@ -503,7 +503,7 @@ test('viewer: a file that only an older scan had is named, but leads nowhere', a
 
 test('viewer: a file without a scan says what to do', async () => {
   const html = generateHtml(await scanExample('node-backend'));
-  const p = openPage(html.replace(/(<script id="universe-data"[^>]*>)[\s\S]*?(<\/script>)/, '$1{ damaged$2'));
+  const p = openPage(html.replace(/(<script id="repora-data"[^>]*>)[\s\S]*?(<\/script>)/, '$1{ damaged$2'));
   assert.match(p.text('.notice'), /No scan in this file/);
   assert.ok(!p.isShown('tools'));
 });

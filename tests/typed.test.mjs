@@ -281,7 +281,7 @@ func list(w http.ResponseWriter, r *http.Request) {}
 });
 
 test('go: credentials in constants reach neither the graph nor the cache', async () => {
-  const cacheDir = fs.mkdtempSync(path.join(os.tmpdir(), 'universe-cache-'));
+  const cacheDir = fs.mkdtempSync(path.join(os.tmpdir(), 'repora-cache-'));
   const files = { 'go.mod': 'module x\n', 'a.go': 'package x\nimport "net/http"\nconst botToken = "8Hq2xZ7pLm4Tn9Rk3Vw"\nconst Home = "/home"\nfunc Setup(m *http.ServeMux) { m.HandleFunc("/bot/"+botToken, h); m.HandleFunc(Home, h) }\nfunc h(w http.ResponseWriter, r *http.Request) {}\n' };
   const g = await scan(files, { cacheDir });
   const stored = fs.readdirSync(cacheDir).map((f) => fs.readFileSync(path.join(cacheDir, f), 'utf8')).join('');

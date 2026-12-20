@@ -2,11 +2,11 @@ import { queryGraph } from './query-language.js';
 import type { ArchitectureGraph, Certainty, GraphEdge, GraphNode, RulesReport, RuleViolation } from './types.js';
 
 /**
- * Architecture rules that a project sets for itself in `universe.rules.json`. Rules pick files and functions with the
+ * Architecture rules that a project sets for itself in `repora.rules.json`. Rules pick files and functions with the
  * query language, so whatever can be searched for can also be ruled out.
  */
 
-export const RULES_FILE = 'universe.rules.json';
+export const RULES_FILE = 'repora.rules.json';
 
 interface RuleBase {
   name: string;

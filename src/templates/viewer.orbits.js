@@ -1,4 +1,4 @@
-/* RepoTopology viewer — the Orbits view: named bodies on tilted orbits around the part in the middle, with what is inside each as its moons. */
+/* Repora viewer — the Orbits view: named bodies on tilted orbits around the part in the middle, with what is inside each as its moons. */
 
 /** The first orbit; each next one is this much wider. A name and its body fit in between, so nothing ever covers a name, however the orbits turn. */
 const ORBIT = { x: 140, y: 84, spacing: 1.06, name: 18 };

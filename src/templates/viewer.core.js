@@ -1,4 +1,4 @@
-/* RepoTopology viewer — core: utilities, data model, indexes, visibility and layouts.
+/* Repora viewer — core: utilities, data model, indexes, visibility and layouts.
  * Concatenated with the other viewer.*.js files (order: src/renderer/html.ts) inside one strict-mode IIFE.
  * All text from the data is inserted with textContent / createTextNode — never as HTML. */
 
@@ -82,7 +82,7 @@ function chalked(hex) {
 let EMBED_SETTINGS = {};
 function loadEmbedded() {
   let raw = {};
-  try { raw = JSON.parse($('universe-data').textContent || '{}'); } catch (e) { raw = {}; }
+  try { raw = JSON.parse($('repora-data').textContent || '{}'); } catch (e) { raw = {}; }
   const list = Array.isArray(raw.projects) ? raw.projects : raw && Array.isArray(raw.nodes) ? [raw] : [];
   EMBED_SETTINGS = raw && raw.settings && typeof raw.settings === 'object' ? raw.settings : {};
   return list.filter(validGraph);

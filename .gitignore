@@ -1,5 +1,6 @@
 node_modules/
 dist/
+repora-output/
 universe-output/
 *.log
 .tmp-tests/

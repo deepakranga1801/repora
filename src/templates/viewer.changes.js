@@ -1,4 +1,4 @@
-/* RepoTopology viewer — Changes: two scans compared, on the chart and in the panel beside it. */
+/* Repora viewer — Changes: two scans compared, on the chart and in the panel beside it. */
 
 const CHANGE_WORDS = ['added', 'modified', 'removed'];
 /** The comparison being shown: both scans, their difference, and the state and number of changed files of every part. */

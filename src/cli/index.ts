@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* RepoTopology CLI */
+/* Repora CLI */
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
@@ -24,24 +24,24 @@ import type { ArchitectureGraph, GraphNode, RulesReport } from '../graph/types.j
 import { generateHtml } from '../renderer/html.js';
 import { safeFileName, SecurityError } from '../utils/paths.js';
 
-const HELP = `RepoTopology ${TOOL_VERSION} — architecture universe for any repository (read-only static analysis)
+const HELP = `Repora ${TOOL_VERSION} — architecture universe for any repository (read-only static analysis)
 
 Usage:
-  repotopology scan <path> [options]          Scan and print a summary (or --format json|md)
-  repotopology visualize <path> [options]     Scan and write a standalone interactive HTML universe
-  repotopology report <path> [options]        Write Markdown/JSON/SVG reports (--formats)
-  repotopology compare <path> [--base id] [--target id] [--format md|json]
-  repotopology snapshots <path>               List recorded scans
-  repotopology guide <path> [--area NAME]     What the project (or one area of it) is, and what to read first and why
-  repotopology explain <path> <target>...     What a file, function or route does, in plain words
-  repotopology plan <path> <request>          What a change would lead to: "add an endpoint to list invoices"
-  repotopology search <path> <query>          Search symbols, files, routes
-  repotopology trace <path> <from> <to>       Trace dependency paths between two nodes
-  repotopology impact <path> <target>...      What may break if these files, symbols or routes change
-  repotopology impact <path> --diff FILE      What may break because of a diff ("-" reads it from stdin)
-  repotopology query <path> <query>           Find code by its properties and links (syntax: README, "Queries")
-  repotopology check <path> [--rules FILE]    Check architecture rules (default: <path>/${RULES_FILE})
-  repotopology mcp [--allow-root dir] [--output-dir dir]   Start the MCP server on stdio
+  repora scan <path> [options]          Scan and print a summary (or --format json|md)
+  repora visualize <path> [options]     Scan and write a standalone interactive HTML universe
+  repora report <path> [options]        Write Markdown/JSON/SVG reports (--formats)
+  repora compare <path> [--base id] [--target id] [--format md|json]
+  repora snapshots <path>               List recorded scans
+  repora guide <path> [--area NAME]     What the project (or one area of it) is, and what to read first and why
+  repora explain <path> <target>...     What a file, function or route does, in plain words
+  repora plan <path> <request>          What a change would lead to: "add an endpoint to list invoices"
+  repora search <path> <query>          Search symbols, files, routes
+  repora trace <path> <from> <to>       Trace dependency paths between two nodes
+  repora impact <path> <target>...      What may break if these files, symbols or routes change
+  repora impact <path> --diff FILE      What may break because of a diff ("-" reads it from stdin)
+  repora query <path> <query>           Find code by its properties and links (syntax: README, "Queries")
+  repora check <path> [--rules FILE]    Check architecture rules (default: <path>/${RULES_FILE})
+  repora mcp [--allow-root dir] [--output-dir dir]   Start the MCP server on stdio
 
 Scan options:
   --ignore a,b,c          Extra ignore patterns (node_modules, .git, dist, build… are always ignored)
@@ -55,7 +55,7 @@ Scan options:
   --no-cache              Disable the incremental parse cache
   --no-history            Do not record a snapshot
   --no-workers            Parse on the main thread
-  --output-dir DIR        Output/history/cache root (default ./universe-output)
+  --output-dir DIR        Output/history/cache root (default ./repora-output)
   --quiet                 No progress output
 
 Output options:
@@ -76,17 +76,17 @@ Output options:
   --open                     visualize: open the HTML in the default browser
 
 Examples:
-  repotopology scan ./my-project
-  repotopology visualize ./my-project --depth 4 --metrics
-  repotopology visualize ./my-project --ignore node_modules,.git,dist,build
-  repotopology plan ./my-project "add an endpoint to list invoices"
-  repotopology plan ./my-project --target src/views/Home.tsx --uses src/db/client.ts
-  repotopology scan ./my-project --format json > graph.json
-  repotopology impact ./my-project src/models/User.ts
-  git diff main | repotopology impact . --diff -
-  repotopology query ./my-project "type:function complexity>15 tests=0 sort:complexity"
-  repotopology check ./my-project --format sarif --out architecture.sarif
-  repotopology mcp
+  repora scan ./my-project
+  repora visualize ./my-project --depth 4 --metrics
+  repora visualize ./my-project --ignore node_modules,.git,dist,build
+  repora plan ./my-project "add an endpoint to list invoices"
+  repora plan ./my-project --target src/views/Home.tsx --uses src/db/client.ts
+  repora scan ./my-project --format json > graph.json
+  repora impact ./my-project src/models/User.ts
+  git diff main | repora impact . --diff -
+  repora query ./my-project "type:function complexity>15 tests=0 sort:complexity"
+  repora check ./my-project --format sarif --out architecture.sarif
+  repora mcp
 `;
 
 const BOOL_FLAGS = new Set(['metrics', 'open', 'quiet', 'no-gitignore', 'no-default-ignores', 'follow-symlinks', 'absolute-paths', 'no-cache', 'no-history', 'no-workers', 'help', 'version', 'json']);
@@ -239,7 +239,7 @@ const visualizeCommand: Command = async (p) => {
   const html = formats.includes('html');
   // the HTML is written here rather than by writeExports so that it can carry the initial view
   const res = writeExports(g, { outputDir, formats: formats.filter((f) => f !== 'html') });
-  const htmlPath = path.join(res.outputDir, `${safeFileName(g.project.name)}.universe.html`);
+  const htmlPath = path.join(res.outputDir, `${safeFileName(g.project.name)}.repora.html`);
   if (html) writeFileSafe(htmlPath, generateHtml(g, { view }));
   console.log(textSummary(g));
   console.log('');
@@ -444,7 +444,7 @@ function renderRules(r: RulesReport, format: string): string {
     case 'text': return rulesText(r);
     case 'json': return JSON.stringify(r, null, 1);
     case 'md': return rulesMarkdown(r);
-    case 'sarif': return rulesSarif(r, { name: 'repotopology', version: TOOL_VERSION });
+    case 'sarif': return rulesSarif(r, { name: 'repora', version: TOOL_VERSION });
     default: throw new UsageError('--format must be text, json, md or sarif');
   }
 }
@@ -496,8 +496,8 @@ async function main(argv: string[]): Promise<number> {
 
 main(process.argv.slice(2)).then((code) => { if (code >= 0) process.exitCode = code; }, (e: Error) => {
   process.stderr.write('\r\x1b[2K');
-  if (e instanceof UsageError) { console.error(`error: ${e.message}\n\nRun "repotopology --help" for usage.`); process.exitCode = 2; return; }
+  if (e instanceof UsageError) { console.error(`error: ${e.message}\n\nRun "repora --help" for usage.`); process.exitCode = 2; return; }
   console.error(`error: ${e instanceof SecurityError ? 'security: ' : ''}${e.message}`);
-  if (process.env.UNIVERSE_DEBUG) console.error(e.stack);
+  if (process.env.REPORA_DEBUG) console.error(e.stack);
   process.exitCode = 1;
 });

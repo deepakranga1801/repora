@@ -1,10 +1,10 @@
 /**
- * RepoTopology — programmatic SDK.
+ * Repora — programmatic SDK.
  *
- *   import { RepoTopology } from 'repotopology';
- *   const topology = new RepoTopology({ outputDir: './universe-output' });
- *   const graph = await topology.scan('./my-project');
- *   const { files } = topology.export(graph, ['html', 'json']);
+ *   import { Repora } from 'repora';
+ *   const repora = new Repora({ outputDir: './repora-output' });
+ *   const graph = await repora.scan('./my-project');
+ *   const { files } = repora.export(graph, ['html', 'json']);
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -47,20 +47,20 @@ export {
   explainNode, guideProject, planChange, planFor, explainText, guideText, planText,
 };
 
-export interface RepoTopologyOptions {
-  /** Where HTML/JSON/reports are written. Default: ./universe-output */
+export interface ReporaOptions {
+  /** Where HTML/JSON/reports are written. Default: ./repora-output */
   outputDir?: string;
-  /** Scan history location. Default: <outputDir>/.universe-history. false disables history. */
+  /** Scan history location. Default: <outputDir>/.repora-history. false disables history. */
   historyDir?: string | false;
-  /** Incremental parse cache. Default: <outputDir>/.universe-cache. false disables caching. */
+  /** Incremental parse cache. Default: <outputDir>/.repora-cache. false disables caching. */
   cacheDir?: string | false;
   /** Restrict outputs to these roots (used by the MCP server). */
   approvedOutputRoots?: string[];
 }
 
 export function defaultDirs(outputDir?: string) {
-  const out = path.resolve(outputDir ?? path.join(process.cwd(), 'universe-output'));
-  return { outputDir: out, historyDir: path.join(out, '.universe-history'), cacheDir: path.join(out, '.universe-cache') };
+  const out = path.resolve(outputDir ?? path.join(process.cwd(), 'repora-output'));
+  return { outputDir: out, historyDir: path.join(out, '.repora-history'), cacheDir: path.join(out, '.repora-cache') };
 }
 
 /** Finds the history key for a project root (keys end with a hash of the resolved root path). */
@@ -93,13 +93,13 @@ export function compareGraphs(a: ArchitectureGraph, b: ArchitectureGraph): Snaps
 export function compareSnapshots(a: SnapshotSlim, b: SnapshotSlim): SnapshotDiff { return diffSnapshots(a, b); }
 
 /** Convenience facade bundling scan → analyse → export. */
-export class RepoTopology {
+export class Repora {
   readonly outputDir: string;
   readonly historyDir: string | false;
   readonly cacheDir: string | false;
   private approved?: string[];
 
-  constructor(opts: RepoTopologyOptions = {}) {
+  constructor(opts: ReporaOptions = {}) {
     const d = defaultDirs(opts.outputDir);
     this.outputDir = d.outputDir;
     this.historyDir = opts.historyDir === undefined ? d.historyDir : opts.historyDir;
@@ -143,4 +143,4 @@ export class RepoTopology {
   ensureOutputDir(): string { return prepareOutputDir(this.outputDir, this.approved); }
 }
 
-export default RepoTopology;
+export default Repora;

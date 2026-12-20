@@ -1,4 +1,4 @@
-/* RepoTopology viewer — the details of what is selected: actions, and a tab each for facts, links, impact, code and health. */
+/* Repora viewer — the details of what is selected: actions, and a tab each for facts, links, impact, code and health. */
 
 // ---------------------------------------------------------------- inspector
 const INSP_TABS = [['overview', 'Overview'], ['metrics', 'Metrics'], ['relations', 'Links'], ['impact', 'Impact'], ['intel', 'Code'], ['health', 'Health']];

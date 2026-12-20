@@ -1,4 +1,4 @@
-/* RepoTopology viewer — the project as a neural network: code as neurons, real links as weighted synapses. */
+/* Repora viewer — the project as a neural network: code as neurons, real links as weighted synapses. */
 
 const NEURON_KINDS = { overview: 'module', deep: 'symbol' }; // files at the other levels of detail
 const NEURON_WORDS = { module: 'module', file: 'file', symbol: 'symbol' };

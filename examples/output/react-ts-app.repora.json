@@ -1,8 +1,8 @@
 {
  "schemaVersion": "1.0",
- "generatedAt": "2026-12-20T12:55:17.981Z",
+ "generatedAt": "2026-12-20T13:00:45.581Z",
  "tool": {
-  "name": "repotopology",
+  "name": "repora",
   "version": "1.0.0"
  },
  "project": {
@@ -318,8 +318,8 @@
     "flags": [
      "env"
     ],
-    "hash": "6f003036ec8a",
-    "mtime": "2026-12-18T14:53:03.086Z"
+    "hash": "a7d1a3033b35",
+    "mtime": "2026-12-20T12:58:57.888Z"
    },
    "health": {
     "score": 100,
@@ -432,7 +432,7 @@
      "./src/main.tsx"
     ],
     "hash": "3c6461badda8",
-    "mtime": "2026-12-18T14:53:03.088Z"
+    "mtime": "2026-12-20T12:58:57.902Z"
    },
    "health": {
     "score": 100,
@@ -474,7 +474,7 @@
     "side": "infra",
     "roleConfidence": 1,
     "hash": "193e6049d466",
-    "mtime": "2026-12-18T14:53:03.040Z"
+    "mtime": "2026-12-20T12:58:57.908Z"
    },
    "health": {
     "score": 100,
@@ -561,7 +561,7 @@
      "@/pages/LoginPage {default as LoginPage}"
     ],
     "hash": "48879d6b6f8d",
-    "mtime": "2026-12-18T14:53:03.088Z"
+    "mtime": "2026-12-20T12:58:57.925Z"
    },
    "health": {
     "score": 100,
@@ -678,7 +678,7 @@
      "@/services/api {api}"
     ],
     "hash": "742e99167e6c",
-    "mtime": "2026-12-18T14:53:03.092Z"
+    "mtime": "2026-12-20T12:58:57.972Z"
    },
    "health": {
     "score": 100,
@@ -726,7 +726,7 @@
      "@/utils/format {formatCurrency}"
     ],
     "hash": "52d17da8d2b1",
-    "mtime": "2026-12-18T14:53:03.090Z"
+    "mtime": "2026-12-20T12:58:57.984Z"
    },
    "health": {
     "score": 100,
@@ -774,7 +774,7 @@
      "@/utils/format {formatNumber}"
     ],
     "hash": "45c7decf8a78",
-    "mtime": "2026-12-18T14:53:03.090Z"
+    "mtime": "2026-12-20T12:58:58.037Z"
    },
    "health": {
     "score": 100,
@@ -856,7 +856,7 @@
      "react-router-dom {NavLink}"
     ],
     "hash": "dcc816d2d45a",
-    "mtime": "2026-12-18T14:53:03.090Z"
+    "mtime": "2026-12-20T12:58:58.042Z"
    },
    "health": {
     "score": 100,
@@ -938,7 +938,7 @@
      "@/services/userService {userService}"
     ],
     "hash": "555dbd0461f3",
-    "mtime": "2026-12-18T14:53:03.092Z"
+    "mtime": "2026-12-20T12:58:58.049Z"
    },
    "health": {
     "score": 100,
@@ -986,7 +986,7 @@
      "@/services/userService {userService}"
     ],
     "hash": "764e35caa069",
-    "mtime": "2026-12-18T14:53:03.094Z"
+    "mtime": "2026-12-20T12:58:58.056Z"
    },
    "health": {
     "score": 100,
@@ -1069,7 +1069,7 @@
      "@/utils/validation {validateEmail}"
     ],
     "hash": "6802f69ac00d",
-    "mtime": "2026-12-18T14:53:03.092Z"
+    "mtime": "2026-12-20T12:58:58.075Z"
    },
    "health": {
     "score": 100,
@@ -1118,7 +1118,7 @@
      "@/utils/format {formatDate}"
     ],
     "hash": "3d605a1a4b67",
-    "mtime": "2026-12-18T14:53:03.092Z"
+    "mtime": "2026-12-20T12:58:58.111Z"
    },
    "health": {
     "score": 100,
@@ -1200,7 +1200,7 @@
      "@/services/api {api}"
     ],
     "hash": "d484bb25170f",
-    "mtime": "2026-12-18T14:53:03.094Z"
+    "mtime": "2026-12-20T12:58:58.119Z"
    },
    "health": {
     "score": 100,
@@ -1250,7 +1250,7 @@
      "@/types/user {User}"
     ],
     "hash": "d97cccd26316",
-    "mtime": "2026-12-18T14:53:03.094Z"
+    "mtime": "2026-12-20T12:58:58.184Z"
    },
    "health": {
     "score": 100,
@@ -1299,7 +1299,7 @@
      "./styles/global.css"
     ],
     "hash": "d25252d2efe3",
-    "mtime": "2026-12-18T14:53:03.088Z"
+    "mtime": "2026-12-20T12:58:58.211Z"
    },
    "health": {
     "score": 100,
@@ -1385,7 +1385,7 @@
      "react-router-dom {Link}"
     ],
     "hash": "8076d48bf8b8",
-    "mtime": "2026-12-18T14:53:03.088Z"
+    "mtime": "2026-12-20T12:58:58.251Z"
    },
    "health": {
     "score": 100,
@@ -1439,7 +1439,7 @@
      "@/store/authStore {useAuthStore}"
     ],
     "hash": "bd0a6108c0dc",
-    "mtime": "2026-12-18T14:53:03.088Z"
+    "mtime": "2026-12-20T12:58:58.266Z"
    },
    "health": {
     "score": 100,
@@ -1489,7 +1489,7 @@
      "@/components/settings/SecuritySettings {SecuritySettings}"
     ],
     "hash": "9b2d9e9a89d0",
-    "mtime": "2026-12-18T14:53:03.090Z"
+    "mtime": "2026-12-20T12:58:58.317Z"
    },
    "health": {
     "score": 100,
@@ -1542,7 +1542,7 @@
      "@/types/user {User}"
     ],
     "hash": "ee9ebf32901c",
-    "mtime": "2026-12-18T14:53:03.090Z"
+    "mtime": "2026-12-20T12:58:58.357Z"
    },
    "health": {
     "score": 100,
@@ -1658,7 +1658,7 @@
      "axios {default as axios}"
     ],
     "hash": "06690c29a64c",
-    "mtime": "2026-12-18T14:53:03.094Z"
+    "mtime": "2026-12-20T12:58:58.370Z"
    },
    "health": {
     "score": 99,
@@ -1709,7 +1709,7 @@
      "@/types/user {User}"
     ],
     "hash": "343c30c1c15d",
-    "mtime": "2026-12-18T14:53:03.094Z"
+    "mtime": "2026-12-20T12:58:58.438Z"
    },
    "health": {
     "score": 99,
@@ -1831,7 +1831,7 @@
      "@/types/user {User}"
     ],
     "hash": "109cd3609292",
-    "mtime": "2026-12-18T14:53:03.104Z"
+    "mtime": "2026-12-20T12:58:58.486Z"
    },
    "health": {
     "score": 100,
@@ -1906,7 +1906,7 @@
     "side": "client",
     "roleConfidence": 1,
     "hash": "b95487edc9f7",
-    "mtime": "2026-12-18T14:53:03.110Z"
+    "mtime": "2026-12-20T12:58:58.502Z"
    },
    "health": {
     "score": 100,
@@ -2020,7 +2020,7 @@
      "UserRole (type)"
     ],
     "hash": "74fa2d8aea17",
-    "mtime": "2026-12-18T14:53:03.104Z"
+    "mtime": "2026-12-20T12:58:58.544Z"
    },
    "health": {
     "score": 100,
@@ -2135,7 +2135,7 @@
      "./format {formatNumber}"
     ],
     "hash": "20dff5f4a8d9",
-    "mtime": "2026-12-18T14:53:03.110Z"
+    "mtime": "2026-12-20T12:58:58.569Z"
    },
    "health": {
     "score": 100,
@@ -2216,7 +2216,7 @@
      "unusedHelper (function)"
     ],
     "hash": "e7bc5fd0d7c4",
-    "mtime": "2026-12-18T14:53:03.104Z"
+    "mtime": "2026-12-20T12:58:58.617Z"
    },
    "health": {
     "score": 100,
@@ -2263,7 +2263,7 @@
      "legacyParse (function)"
     ],
     "hash": "513c9e817fb8",
-    "mtime": "2026-12-18T14:53:03.110Z"
+    "mtime": "2026-12-20T12:58:58.637Z"
    },
    "health": {
     "score": 41,
@@ -2314,7 +2314,7 @@
      "validateEmail (function)"
     ],
     "hash": "fdcb11a91022",
-    "mtime": "2026-12-18T14:53:03.104Z"
+    "mtime": "2026-12-20T12:58:58.674Z"
    },
    "health": {
     "score": 100,
@@ -2356,7 +2356,7 @@
     "side": "infra",
     "roleConfidence": 1,
     "hash": "96d590f112e7",
-    "mtime": "2026-12-18T14:53:03.086Z"
+    "mtime": "2026-12-20T12:58:58.721Z"
    },
    "health": {
     "score": 100,
@@ -2404,7 +2404,7 @@
      "vite {defineConfig}"
     ],
     "hash": "863a14299f42",
-    "mtime": "2026-12-18T14:53:03.086Z"
+    "mtime": "2026-12-20T12:58:58.738Z"
    },
    "health": {
     "score": 100,
@@ -5701,8 +5701,8 @@
   ]
  },
  "scan": {
-  "startedAt": "2026-12-20T12:55:17.791Z",
-  "durationMs": 196,
+  "startedAt": "2026-12-20T13:00:45.189Z",
+  "durationMs": 411,
   "filesScanned": 30,
   "filesParsed": 30,
   "filesFromCache": 0,
@@ -5725,12 +5725,12 @@
  "history": {
   "snapshots": [
    {
-    "id": "2026-12-17T12-55-17-981Z",
-    "createdAt": "2026-12-17T12:55:17.981Z",
+    "id": "2026-12-17T13-00-45-581Z",
+    "createdAt": "2026-12-17T13:00:45.581Z",
     "score": 89,
     "files": {
      ".env": [
-      "6f003036ec8a",
+      "a7d1a3033b35",
       0,
       0
      ],
@@ -6078,12 +6078,12 @@
     }
    },
    {
-    "id": "2026-12-20T12-55-17-981Z",
-    "createdAt": "2026-12-20T12:55:17.981Z",
+    "id": "2026-12-20T13-00-45-581Z",
+    "createdAt": "2026-12-20T13:00:45.581Z",
     "score": 89,
     "files": {
      ".env": [
-      "6f003036ec8a",
+      "a7d1a3033b35",
       0,
       0
      ],
@@ -6436,6 +6436,6 @@
     }
    }
   ],
-  "currentId": "2026-12-20T12-55-17-981Z"
+  "currentId": "2026-12-20T13-00-45-581Z"
  }
 }

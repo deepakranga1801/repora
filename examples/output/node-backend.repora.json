@@ -1,8 +1,8 @@
 {
  "schemaVersion": "1.0",
- "generatedAt": "2026-12-20T12:55:19.058Z",
+ "generatedAt": "2026-12-20T13:00:47.155Z",
  "tool": {
-  "name": "repotopology",
+  "name": "repora",
   "version": "1.0.0"
  },
  "project": {
@@ -186,7 +186,7 @@
    "metrics": {
     "loc": 224,
     "sloc": 188,
-    "size": 8014,
+    "size": 7997,
     "files": 29,
     "functions": 28,
     "classes": 0,
@@ -315,7 +315,7 @@
     "side": "infra",
     "roleConfidence": 0.59,
     "hash": "3ab196cc18ea",
-    "mtime": "2026-12-18T14:57:52.012Z"
+    "mtime": "2026-12-20T12:58:57.533Z"
    },
    "health": {
     "score": 100,
@@ -390,7 +390,7 @@
     "side": "infra",
     "roleConfidence": 0.71,
     "hash": "6bd749d6a782",
-    "mtime": "2026-12-18T14:57:52.012Z"
+    "mtime": "2026-12-20T12:58:57.555Z"
    },
    "health": {
     "score": 100,
@@ -432,7 +432,7 @@
     "side": "infra",
     "roleConfidence": 1,
     "hash": "020635dae2b4",
-    "mtime": "2026-12-18T14:57:52.012Z"
+    "mtime": "2026-12-20T12:58:57.535Z"
    },
    "health": {
     "score": 100,
@@ -452,7 +452,7 @@
    "metrics": {
     "loc": 28,
     "sloc": 26,
-    "size": 1017,
+    "size": 1000,
     "files": 2,
     "functions": 0,
     "classes": 0,
@@ -489,7 +489,7 @@
    "metrics": {
     "loc": 28,
     "sloc": 26,
-    "size": 1017,
+    "size": 1000,
     "files": 2,
     "functions": 0,
     "classes": 0,
@@ -542,7 +542,49 @@
     "side": "infra",
     "roleConfidence": 1,
     "hash": "3c66be5f9fb5",
-    "mtime": "2026-12-18T14:57:52.010Z"
+    "mtime": "2026-12-20T12:58:57.557Z"
+   },
+   "health": {
+    "score": 100,
+    "complexityScore": 100,
+    "couplingScore": 100,
+    "level": "good",
+    "issues": []
+   }
+  },
+  {
+   "id": "file:repora.rules.json",
+   "kind": "file",
+   "name": "repora.rules.json",
+   "type": "config",
+   "parent": "module:Configuration:",
+   "path": "repora.rules.json",
+   "domain": "Configuration",
+   "workspace": "",
+   "language": "json",
+   "description": "config: configuration format",
+   "metrics": {
+    "loc": 18,
+    "sloc": 17,
+    "size": 584,
+    "files": 1,
+    "functions": 0,
+    "classes": 0,
+    "complexity": 0,
+    "totalComplexity": 0,
+    "cognitive": 0,
+    "fanIn": 0,
+    "fanOut": 0,
+    "transitive": 0,
+    "children": 0,
+    "exports": 0,
+    "imports": 0
+   },
+   "meta": {
+    "side": "infra",
+    "roleConfidence": 1,
+    "hash": "10dcbd29ed89",
+    "mtime": "2026-12-20T12:58:57.572Z"
    },
    "health": {
     "score": 100,
@@ -667,7 +709,7 @@
      "./middleware/errors {errorHandler}"
     ],
     "hash": "0cc160182815",
-    "mtime": "2026-12-18T14:57:52.013Z"
+    "mtime": "2026-12-20T12:58:57.587Z"
    },
    "health": {
     "score": 99,
@@ -787,7 +829,7 @@
      "stripeSecretKey (commonjs)"
     ],
     "hash": "f23bc4735da0",
-    "mtime": "2026-12-20T12:41:20.616Z"
+    "mtime": "2026-12-20T12:58:57.599Z"
    },
    "health": {
     "score": 94,
@@ -906,7 +948,7 @@
      "../services/projectService {* as projectService}"
     ],
     "hash": "480ca1583c0d",
-    "mtime": "2026-12-18T14:57:52.017Z"
+    "mtime": "2026-12-20T12:58:57.602Z"
    },
    "health": {
     "score": 99,
@@ -960,7 +1002,7 @@
      "../services/userService {* as userService}"
     ],
     "hash": "d619c1407fd1",
-    "mtime": "2026-12-18T14:57:52.017Z"
+    "mtime": "2026-12-20T12:58:57.617Z"
    },
    "health": {
     "score": 99,
@@ -1010,7 +1052,7 @@
      "mongoose {* as mongoose}"
     ],
     "hash": "859e5dd5121f",
-    "mtime": "2026-12-18T14:57:52.013Z"
+    "mtime": "2026-12-20T12:58:57.645Z"
    },
    "health": {
     "score": 100,
@@ -1091,7 +1133,7 @@
      "events {EventEmitter}"
     ],
     "hash": "16d4289c9e08",
-    "mtime": "2026-12-18T14:57:52.023Z"
+    "mtime": "2026-12-20T12:58:57.662Z"
    },
    "health": {
     "score": 100,
@@ -1137,7 +1179,7 @@
      "../integrations/mailer {sendWelcomeEmail}"
     ],
     "hash": "931ae1bb7fe6",
-    "mtime": "2026-12-18T14:57:52.023Z"
+    "mtime": "2026-12-20T12:58:57.674Z"
    },
    "health": {
     "score": 100,
@@ -1256,7 +1298,7 @@
      "../utils/format {formatEmail}"
     ],
     "hash": "faa5279b49a8",
-    "mtime": "2026-12-18T14:57:52.024Z"
+    "mtime": "2026-12-20T12:58:57.690Z"
    },
    "health": {
     "score": 100,
@@ -1308,7 +1350,7 @@
      "../config {stripeSecretKey}"
     ],
     "hash": "9f593feae896",
-    "mtime": "2026-12-18T14:57:52.024Z"
+    "mtime": "2026-12-20T12:58:57.700Z"
    },
    "health": {
     "score": 100,
@@ -1422,7 +1464,7 @@
      "../repositories/userRepository {* as userRepository}"
     ],
     "hash": "4e44c23ab46d",
-    "mtime": "2026-12-18T14:57:52.024Z"
+    "mtime": "2026-12-20T12:58:57.709Z"
    },
    "health": {
     "score": 100,
@@ -1545,7 +1587,7 @@
      "../config {jwtSecret}"
     ],
     "hash": "1cd001271577",
-    "mtime": "2026-12-18T14:57:52.021Z"
+    "mtime": "2026-12-20T12:58:57.721Z"
    },
    "health": {
     "score": 99,
@@ -1661,7 +1703,7 @@
      "errorHandler (commonjs)"
     ],
     "hash": "641ca00254c7",
-    "mtime": "2026-12-18T14:57:52.023Z"
+    "mtime": "2026-12-20T12:58:57.737Z"
    },
    "health": {
     "score": 99,
@@ -1779,7 +1821,7 @@
      "mongoose {* as mongoose}"
     ],
     "hash": "e3475ed63288",
-    "mtime": "2026-12-18T14:57:52.021Z"
+    "mtime": "2026-12-20T12:58:57.739Z"
    },
    "health": {
     "score": 100,
@@ -1827,7 +1869,7 @@
      "mongoose {* as mongoose}"
     ],
     "hash": "e617d03fc825",
-    "mtime": "2026-12-18T14:57:52.021Z"
+    "mtime": "2026-12-20T12:58:57.767Z"
    },
    "health": {
     "score": 100,
@@ -1912,7 +1954,7 @@
      "../models/User {* as User}"
     ],
     "hash": "6a0f89195d09",
-    "mtime": "2026-12-18T14:57:52.020Z"
+    "mtime": "2026-12-20T12:58:57.777Z"
    },
    "health": {
     "score": 99,
@@ -1997,7 +2039,7 @@
      "../middleware/auth {requireAuth}"
     ],
     "hash": "3b5e89741738",
-    "mtime": "2026-12-18T14:57:52.015Z"
+    "mtime": "2026-12-20T12:58:57.791Z"
    },
    "health": {
     "score": 99,
@@ -2049,7 +2091,7 @@
      "../middleware/auth {requireAuth}"
     ],
     "hash": "78e888d47f5c",
-    "mtime": "2026-12-18T14:57:52.015Z"
+    "mtime": "2026-12-20T12:58:57.804Z"
    },
    "health": {
     "score": 99,
@@ -2100,7 +2142,7 @@
      "../integrations/stripeClient {handleStripeEvent}"
     ],
     "hash": "0525a1dd56c9",
-    "mtime": "2026-12-18T14:57:52.015Z"
+    "mtime": "2026-12-20T12:58:57.816Z"
    },
    "health": {
     "score": 99,
@@ -2151,7 +2193,7 @@
      "./events/listeners"
     ],
     "hash": "7f12a2fa0833",
-    "mtime": "2026-12-18T14:57:52.013Z"
+    "mtime": "2026-12-20T12:58:57.818Z"
    },
    "health": {
     "score": 100,
@@ -2269,7 +2311,7 @@
      "../utils/strings {slugify}"
     ],
     "hash": "1a0936c93ea9",
-    "mtime": "2026-12-18T14:57:52.020Z"
+    "mtime": "2026-12-20T12:58:57.833Z"
    },
    "health": {
     "score": 99,
@@ -2368,7 +2410,7 @@
      "../config {jwtSecret}"
     ],
     "hash": "9f8129084324",
-    "mtime": "2026-12-18T14:57:52.020Z"
+    "mtime": "2026-12-20T12:58:57.839Z"
    },
    "health": {
     "score": 98,
@@ -2453,7 +2495,7 @@
      "./strings {slugify}"
     ],
     "hash": "d11a1443d2b0",
-    "mtime": "2026-12-18T14:57:52.026Z"
+    "mtime": "2026-12-20T12:58:57.859Z"
    },
    "health": {
     "score": 96,
@@ -2504,7 +2546,7 @@
      "./format {formatEmail}"
     ],
     "hash": "d5ec98293944",
-    "mtime": "2026-12-18T14:57:52.024Z"
+    "mtime": "2026-12-20T12:58:57.865Z"
    },
    "health": {
     "score": 96,
@@ -2621,49 +2663,7 @@
      "../src/services/userService {* as userService}"
     ],
     "hash": "5fe5ca978b65",
-    "mtime": "2026-12-18T14:57:52.026Z"
-   },
-   "health": {
-    "score": 100,
-    "complexityScore": 100,
-    "couplingScore": 100,
-    "level": "good",
-    "issues": []
-   }
-  },
-  {
-   "id": "file:universe.rules.json",
-   "kind": "file",
-   "name": "universe.rules.json",
-   "type": "config",
-   "parent": "module:Configuration:",
-   "path": "universe.rules.json",
-   "domain": "Configuration",
-   "workspace": "",
-   "language": "json",
-   "description": "config: configuration format",
-   "metrics": {
-    "loc": 18,
-    "sloc": 17,
-    "size": 601,
-    "files": 1,
-    "functions": 0,
-    "classes": 0,
-    "complexity": 0,
-    "totalComplexity": 0,
-    "cognitive": 0,
-    "fanIn": 0,
-    "fanOut": 0,
-    "transitive": 0,
-    "children": 0,
-    "exports": 0,
-    "imports": 0
-   },
-   "meta": {
-    "side": "infra",
-    "roleConfidence": 1,
-    "hash": "61cff52c6dc1",
-    "mtime": "2026-12-19T18:34:35.564Z"
+    "mtime": "2026-12-20T12:58:57.877Z"
    },
    "health": {
     "score": 100,
@@ -6735,8 +6735,8 @@
   ]
  },
  "scan": {
-  "startedAt": "2026-12-20T12:55:19.002Z",
-  "durationMs": 67,
+  "startedAt": "2026-12-20T13:00:47.068Z",
+  "durationMs": 113,
   "filesScanned": 29,
   "filesParsed": 29,
   "filesFromCache": 0,
@@ -6757,7 +6757,7 @@
  },
  "warnings": [],
  "rules": {
-  "file": "universe.rules.json",
+  "file": "repora.rules.json",
   "passed": false,
   "errors": 3,
   "warnings": 0,
@@ -6841,8 +6841,8 @@
  "history": {
   "snapshots": [
    {
-    "id": "2026-12-17T12-55-19-058Z",
-    "createdAt": "2026-12-17T12:55:19.058Z",
+    "id": "2026-12-17T13-00-47-155Z",
+    "createdAt": "2026-12-17T13:00:47.155Z",
     "score": 89,
     "files": {
      ".github/workflows/nightly.yml": [
@@ -6863,6 +6863,11 @@
      "package.json": [
       "3c66be5f9fb5",
       10,
+      0
+     ],
+     "repora.rules.json": [
+      "10dcbd29ed89",
+      18,
       0
      ],
      "src/app.js": [
@@ -6978,11 +6983,6 @@
      "tests/userService.test.js": [
       "5fe5ca978b65",
       3,
-      0
-     ],
-     "universe.rules.json": [
-      "61cff52c6dc1",
-      18,
       0
      ]
     },
@@ -7181,8 +7181,8 @@
     }
    },
    {
-    "id": "2026-12-20T12-55-19-058Z",
-    "createdAt": "2026-12-20T12:55:19.058Z",
+    "id": "2026-12-20T13-00-47-155Z",
+    "createdAt": "2026-12-20T13:00:47.155Z",
     "score": 86,
     "files": {
      ".github/workflows/nightly.yml": [
@@ -7203,6 +7203,11 @@
      "package.json": [
       "3c66be5f9fb5",
       10,
+      0
+     ],
+     "repora.rules.json": [
+      "10dcbd29ed89",
+      18,
       0
      ],
      "src/app.js": [
@@ -7323,11 +7328,6 @@
      "tests/userService.test.js": [
       "5fe5ca978b65",
       3,
-      0
-     ],
-     "universe.rules.json": [
-      "61cff52c6dc1",
-      18,
       0
      ]
     },
@@ -7543,6 +7543,6 @@
     }
    }
   ],
-  "currentId": "2026-12-20T12-55-19-058Z"
+  "currentId": "2026-12-20T13-00-47-155Z"
  }
 }

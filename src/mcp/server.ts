@@ -23,9 +23,9 @@ export interface ServerOptions {
 }
 
 export function resolveMcpConfig(opts: ServerOptions = {}): McpConfig {
-  const envRoots = (process.env.UNIVERSE_ALLOWED_ROOTS ?? '').split(path.delimiter).map((s) => s.trim()).filter(Boolean);
+  const envRoots = (process.env.REPORA_ALLOWED_ROOTS ?? '').split(path.delimiter).map((s) => s.trim()).filter(Boolean);
   const roots = (opts.allowedRoots && opts.allowedRoots.length ? opts.allowedRoots : envRoots.length ? envRoots : [process.cwd()]).map((r) => path.resolve(r));
-  const d = defaultDirs(opts.outputDir ?? process.env.UNIVERSE_OUTPUT_DIR);
+  const d = defaultDirs(opts.outputDir ?? process.env.REPORA_OUTPUT_DIR);
   return { allowedRoots: roots, outputDir: d.outputDir, historyDir: d.historyDir, cacheDir: d.cacheDir, log: opts.log };
 }
 
@@ -94,7 +94,7 @@ class Session {
     this.reply(req.id, {
       protocolVersion: SUPPORTED_PROTOCOLS.includes(requested) ? requested : SUPPORTED_PROTOCOLS[0],
       capabilities: { tools: { listChanged: false } },
-      serverInfo: { name: 'repotopology', title: 'RepoTopology', version: TOOL_VERSION },
+      serverInfo: { name: 'repora', title: 'Repora', version: TOOL_VERSION },
       instructions: INSTRUCTIONS,
     });
   }
@@ -117,7 +117,7 @@ class Session {
 }
 
 export function startMcpServer(opts: ServerOptions = {}): { close: () => void; config: McpConfig } {
-  const log = opts.log ?? ((m: string) => process.stderr.write(`[repotopology] ${m}\n`));
+  const log = opts.log ?? ((m: string) => process.stderr.write(`[repora] ${m}\n`));
   const config = resolveMcpConfig({ ...opts, log });
   const input = opts.input ?? process.stdin;
   const session = new Session(new ToolRunner(config), opts.output ?? process.stdout, log);

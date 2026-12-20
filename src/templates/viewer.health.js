@@ -1,4 +1,4 @@
-/* RepoTopology viewer — the Health panel: what to fix first, the topics, and the findings about what the chart shows. */
+/* Repora viewer — the Health panel: what to fix first, the topics, and the findings about what the chart shows. */
 
 const SEVERITIES = ['critical', 'high', 'medium', 'low', 'info'];
 /** How many findings per file a colour stands for, when the chart shows one topic. */
@@ -139,7 +139,7 @@ function violationCard(v) {
     v.path ? h('div', { class: 'e', text: `${v.path}${v.line ? ':' + v.line : ''}` }) : null,
     h('div', { class: 'e', text: `Evidence: ${v.evidence}${v.certainty === 'inferred' ? ' (inferred)' : ''}` }));
 }
-/** The project's own rules, from its universe.rules.json. */
+/** The project's own rules, from its repora.rules.json. */
 function rulesSection(R) {
   const open = R.errors + R.warnings, listed = R.violations || [];
   const parts = [h('div', { class: 'group-title', text: open ? `Architecture rules: ${open} broken ${open === 1 ? 'place' : 'places'}` : 'Architecture rules: all hold' })];
@@ -151,6 +151,6 @@ function rulesSection(R) {
   const cards = h('div');
   listSome(cards, listed, violationCard, 'rules', 10, healthState().shown);
   parts.push(cards);
-  if (open > listed.length) parts.push(h('div', { class: 'note', text: `${open - listed.length} more: run "repotopology check" to list them all.` }));
+  if (open > listed.length) parts.push(h('div', { class: 'note', text: `${open - listed.length} more: run "repora check" to list them all.` }));
   return parts;
 }

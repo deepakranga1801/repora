@@ -6,7 +6,7 @@ import path from 'node:path';
 import vm from 'node:vm';
 import {
   generateHtml, generateSvg, writeExports, ALL_FORMATS, architectureReport, dependencyReport, healthReport, flowReport,
-  searchGraph, traceDependencyPath, hierarchy, moduleHealth, makeSnapshot, compareGraphs, RepoTopology,
+  searchGraph, traceDependencyPath, hierarchy, moduleHealth, makeSnapshot, compareGraphs, Repora,
 } from '../dist/sdk/index.js';
 import { scanExample, makeRepo, tmpDir } from './helpers.mjs';
 
@@ -19,9 +19,9 @@ test('HTML is a single offline file with no external resources', async () => {
   assert.match(html, /connect-src 'none'/);
   assert.ok(!/<(script|link|img|iframe)[^>]+(src|href)=["']?(https?:)?\/\//i.test(html), 'no remote src/href');
   assert.ok(!/@import|url\(\s*['"]?https?:/i.test(html), 'no remote CSS');
-  assert.ok(!html.includes('__UNIVERSE_'), 'all placeholders replaced');
+  assert.ok(!html.includes('__REPORA_'), 'all placeholders replaced');
   // the embedded data parses and round-trips
-  const json = html.match(/<script id="universe-data" type="application\/json">([\s\S]*?)<\/script>/)[1];
+  const json = html.match(/<script id="repora-data" type="application\/json">([\s\S]*?)<\/script>/)[1];
   const data = JSON.parse(json);
   assert.equal(data.projects[0].nodes.length, g.nodes.length);
   assert.equal(data.settings.view, 'flow');
@@ -53,7 +53,7 @@ test('planisphere gives every domain its own sector and every visible node a pla
 test('multi-project HTML embeds every project', async () => {
   const gs = [await scanExample('react-ts-app'), await scanExample('fastapi-app')];
   const html = generateHtml(gs);
-  const data = JSON.parse(html.match(/<script id="universe-data" type="application\/json">([\s\S]*?)<\/script>/)[1]);
+  const data = JSON.parse(html.match(/<script id="repora-data" type="application\/json">([\s\S]*?)<\/script>/)[1]);
   assert.deepEqual(data.projects.map((p) => p.project.name), gs.map((g) => g.project.name));
 });
 
@@ -126,7 +126,7 @@ test('snapshots and diffs: added / removed / modified files, dependencies and cy
   });
   const hist = tmpDir();
   try {
-    const uo = new RepoTopology({ outputDir: hist, cacheDir: false });
+    const uo = new Repora({ outputDir: hist, cacheDir: false });
     const g1 = await uo.scan(dir, { workers: false });
     fs.rmSync(path.join(dir, 'src/old.js'));
     fs.writeFileSync(path.join(dir, 'src/c.js'), "import { a } from './a.js';\nexport const c = () => a();\n");

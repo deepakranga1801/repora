@@ -53,7 +53,7 @@ export function rulesSarif(r: RulesReport, tool: { name: string; version: string
         message: { text: [`${v.message}.`, v.reason, `Evidence: ${v.evidence}`].filter(Boolean).join(' ') },
         // a violation of the whole project is reported at the rules file, because every result needs a place
         locations: [{ physicalLocation: { artifactLocation: { uri: encodeURI(v.path ?? r.file) }, region: { startLine: v.line ?? 1 } } }],
-        partialFingerprints: { 'repoTopology/v1': v.id },
+        partialFingerprints: { 'repora/v1': v.id },
       })),
     }],
   }, null, 1);

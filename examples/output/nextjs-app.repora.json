@@ -1,8 +1,8 @@
 {
  "schemaVersion": "1.0",
- "generatedAt": "2026-12-20T12:55:18.318Z",
+ "generatedAt": "2026-12-20T13:00:46.069Z",
  "tool": {
-  "name": "repotopology",
+  "name": "repora",
   "version": "1.0.0"
  },
  "project": {
@@ -299,7 +299,7 @@
      "../lib/orders {createOrder}"
     ],
     "hash": "d46dc6056b67",
-    "mtime": "2026-12-18T14:57:51.908Z"
+    "mtime": "2026-12-20T12:58:57.207Z"
    },
    "health": {
     "score": 100,
@@ -417,7 +417,7 @@
      "@/lib/auth {requireUser}"
     ],
     "hash": "58f3126eeed3",
-    "mtime": "2026-12-18T14:57:51.603Z"
+    "mtime": "2026-12-20T12:58:57.249Z"
    },
    "health": {
     "score": 99,
@@ -501,7 +501,7 @@
      "@/lib/products {listProducts}"
     ],
     "hash": "6434c751a890",
-    "mtime": "2026-12-18T14:57:51.603Z"
+    "mtime": "2026-12-20T12:58:57.276Z"
    },
    "health": {
     "score": 99,
@@ -589,7 +589,7 @@
      "@/lib/db {prisma}"
     ],
     "hash": "e4d30172a471",
-    "mtime": "2026-12-18T14:57:51.603Z"
+    "mtime": "2026-12-20T12:58:57.280Z"
    },
    "health": {
     "score": 99,
@@ -708,7 +708,7 @@
      "@/components/CheckoutForm {CheckoutForm}"
     ],
     "hash": "3d9e447c93db",
-    "mtime": "2026-12-18T14:57:51.603Z"
+    "mtime": "2026-12-20T12:58:57.287Z"
    },
    "health": {
     "score": 100,
@@ -790,7 +790,7 @@
      "@/components/Header {Header}"
     ],
     "hash": "5b4d48c89afb",
-    "mtime": "2026-12-18T14:57:51.603Z"
+    "mtime": "2026-12-20T12:58:57.291Z"
    },
    "health": {
     "score": 100,
@@ -869,7 +869,7 @@
      "default (function)"
     ],
     "hash": "773d1f7ad38e",
-    "mtime": "2026-12-18T14:57:51.603Z"
+    "mtime": "2026-12-20T12:58:57.293Z"
    },
    "health": {
     "score": 100,
@@ -919,7 +919,7 @@
      "@/lib/products {listProducts}"
     ],
     "hash": "578e323e9ea6",
-    "mtime": "2026-12-18T14:57:51.603Z"
+    "mtime": "2026-12-20T12:58:57.298Z"
    },
    "health": {
     "score": 100,
@@ -1002,7 +1002,7 @@
      "@/components/AddToCart {AddToCart}"
     ],
     "hash": "f3a5d88fa8fe",
-    "mtime": "2026-12-18T14:57:51.603Z"
+    "mtime": "2026-12-20T12:58:57.319Z"
    },
    "health": {
     "score": 100,
@@ -1121,7 +1121,7 @@
      "next/navigation {useRouter}"
     ],
     "hash": "0cc644162864",
-    "mtime": "2026-12-18T14:57:51.904Z"
+    "mtime": "2026-12-20T12:58:57.341Z"
    },
    "health": {
     "score": 100,
@@ -1172,7 +1172,7 @@
      "next/navigation {useRouter}"
     ],
     "hash": "d9136a6be2a7",
-    "mtime": "2026-12-18T14:57:51.904Z"
+    "mtime": "2026-12-20T12:58:57.359Z"
    },
    "health": {
     "score": 100,
@@ -1220,7 +1220,7 @@
      "next/link {default as Link}"
     ],
     "hash": "47b9c1fd2d4e",
-    "mtime": "2026-12-18T14:57:51.888Z"
+    "mtime": "2026-12-20T12:58:57.375Z"
    },
    "health": {
     "score": 100,
@@ -1265,7 +1265,7 @@
      "ProductCard (function)"
     ],
     "hash": "cced1ce18792",
-    "mtime": "2026-12-18T14:57:51.904Z"
+    "mtime": "2026-12-20T12:58:57.383Z"
    },
    "health": {
     "score": 100,
@@ -1314,7 +1314,7 @@
      "./ProductCard {ProductCard}"
     ],
     "hash": "4dbfd0d31604",
-    "mtime": "2026-12-18T14:57:51.904Z"
+    "mtime": "2026-12-20T12:58:57.409Z"
    },
    "health": {
     "score": 100,
@@ -1436,7 +1436,7 @@
      "next-auth {getServerSession}"
     ],
     "hash": "44dccf27d422",
-    "mtime": "2026-12-18T14:57:51.603Z"
+    "mtime": "2026-12-20T12:58:57.424Z"
    },
    "health": {
     "score": 100,
@@ -1554,7 +1554,7 @@
      "@prisma/client {PrismaClient}"
     ],
     "hash": "5985e0457617",
-    "mtime": "2026-12-18T14:57:51.603Z"
+    "mtime": "2026-12-20T12:58:57.449Z"
    },
    "health": {
     "score": 100,
@@ -1603,7 +1603,7 @@
      "./payments {createPaymentIntent}"
     ],
     "hash": "9608f3ff292e",
-    "mtime": "2026-12-18T14:57:51.603Z"
+    "mtime": "2026-12-20T12:58:57.468Z"
    },
    "health": {
     "score": 100,
@@ -1722,7 +1722,7 @@
      "stripe {default as Stripe}"
     ],
     "hash": "8359613e59f5",
-    "mtime": "2026-12-18T14:57:51.603Z"
+    "mtime": "2026-12-20T12:58:57.478Z"
    },
    "health": {
     "score": 100,
@@ -1771,7 +1771,7 @@
      "./db {prisma}"
     ],
     "hash": "61e5ff8906fc",
-    "mtime": "2026-12-18T14:57:51.603Z"
+    "mtime": "2026-12-20T12:58:57.485Z"
    },
    "health": {
     "score": 100,
@@ -1888,7 +1888,7 @@
      "next/server {NextResponse}"
     ],
     "hash": "6f5349912834",
-    "mtime": "2026-12-18T14:57:51.908Z"
+    "mtime": "2026-12-20T12:58:57.498Z"
    },
    "health": {
     "score": 99,
@@ -2004,7 +2004,7 @@
      "reactStrictMode (commonjs)"
     ],
     "hash": "b710bf7507dc",
-    "mtime": "2026-12-18T14:57:51.601Z"
+    "mtime": "2026-12-20T12:58:57.498Z"
    },
    "health": {
     "score": 100,
@@ -2046,7 +2046,7 @@
     "side": "infra",
     "roleConfidence": 1,
     "hash": "7766ddf824d3",
-    "mtime": "2026-12-18T14:57:51.601Z"
+    "mtime": "2026-12-20T12:58:57.504Z"
    },
    "health": {
     "score": 100,
@@ -2159,7 +2159,7 @@
      "schema"
     ],
     "hash": "c758c9598c2c",
-    "mtime": "2026-12-18T14:57:51.601Z"
+    "mtime": "2026-12-20T12:58:57.507Z"
    },
    "health": {
     "score": 100,
@@ -2201,7 +2201,7 @@
     "side": "infra",
     "roleConfidence": 1,
     "hash": "70b56b9c6bdb",
-    "mtime": "2026-12-18T14:57:51.601Z"
+    "mtime": "2026-12-20T12:58:57.520Z"
    },
    "health": {
     "score": 100,
@@ -4986,8 +4986,8 @@
   ]
  },
  "scan": {
-  "startedAt": "2026-12-20T12:55:18.274Z",
-  "durationMs": 48,
+  "startedAt": "2026-12-20T13:00:45.984Z",
+  "durationMs": 95,
   "filesScanned": 24,
   "filesParsed": 24,
   "filesFromCache": 0,
@@ -5010,8 +5010,8 @@
  "history": {
   "snapshots": [
    {
-    "id": "2026-12-17T12-55-18-318Z",
-    "createdAt": "2026-12-17T12:55:18.318Z",
+    "id": "2026-12-17T13-00-46-069Z",
+    "createdAt": "2026-12-17T13:00:46.069Z",
     "score": 90,
     "files": {
      "__tests__/orders.test.ts": [
@@ -5290,8 +5290,8 @@
     }
    },
    {
-    "id": "2026-12-20T12-55-18-318Z",
-    "createdAt": "2026-12-20T12:55:18.318Z",
+    "id": "2026-12-20T13-00-46-069Z",
+    "createdAt": "2026-12-20T13:00:46.069Z",
     "score": 90,
     "files": {
      "__tests__/orders.test.ts": [
@@ -5575,6 +5575,6 @@
     }
    }
   ],
-  "currentId": "2026-12-20T12-55-18-318Z"
+  "currentId": "2026-12-20T13-00-46-069Z"
  }
 }

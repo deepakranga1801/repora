@@ -1,15 +1,15 @@
-# RepoTopology
+# Repora
 
-RepoTopology scans a repository, works out its architecture and renders it as an interactive, fully offline **star chart**. The project sits at the centre, each domain owns a sector, and modules, files, functions and endpoints sit further out. It also builds the dependency graph and the execution flows (page → component → API → controller → service → repository → database), scores architecture health with evidence, and records scan history so you can compare any two scans.
+Repora scans a repository, works out its architecture and renders it as an interactive, fully offline **star chart**. The project sits at the centre, each domain owns a sector, and modules, files, functions and endpoints sit further out. It also builds the dependency graph and the execution flows (page → component → API → controller → service → repository → database), scores architecture health with evidence, and records scan history so you can compare any two scans.
 
 It works four ways:
 
 | Interface | Entry point |
 |---|---|
-| **CLI** | `repotopology guide / explain / plan / scan / visualize / report / compare / snapshots / search / query / trace / impact / check / mcp` |
-| **MCP server** | `repotopology mcp`: stdio JSON-RPC with 14 tools |
-| **SDK** | `import { RepoTopology } from 'repotopology'` |
-| **Standalone viewer** | One `.universe.html` file: no server, no CDN, no network access |
+| **CLI** | `repora guide / explain / plan / scan / visualize / report / compare / snapshots / search / query / trace / impact / check / mcp` |
+| **MCP server** | `repora mcp`: stdio JSON-RPC with 14 tools |
+| **SDK** | `import { Repora } from 'repora'` |
+| **Standalone viewer** | One `.repora.html` file: no server, no CDN, no network access |
 
 Scanning is **read-only static analysis**. Repository code, scripts and build tools are never executed, and source is never uploaded anywhere.
 
@@ -26,37 +26,37 @@ node dist/cli/index.js visualize ./path/to/project --open
 Or install the CLI globally from this folder with `npm install -g .`, then run:
 
 ```bash
-repotopology scan ./my-project
-repotopology visualize ./my-project
-repotopology visualize ./my-project --depth 4 --metrics
-repotopology visualize ./my-project --ignore node_modules,.git,dist,build
-repotopology scan ./my-project --format json > graph.json
-repotopology mcp
+repora scan ./my-project
+repora visualize ./my-project
+repora visualize ./my-project --depth 4 --metrics
+repora visualize ./my-project --ignore node_modules,.git,dist,build
+repora scan ./my-project --format json > graph.json
+repora mcp
 ```
 
-`visualize` writes `<name>.universe.html` and `<name>.universe.json` into `./universe-output`. You can change that with `--out`. Open the HTML file in any modern browser.
+`visualize` writes `<name>.repora.html` and `<name>.repora.json` into `./repora-output`. You can change that with `--out`. Open the HTML file in any modern browser.
 
-You can browse the pre-generated examples in [`examples/output/`](examples/output/). Start with `all-examples.universe.html`, which contains six projects behind the project selector.
+You can browse the pre-generated examples in [`examples/output/`](examples/output/). Start with `all-examples.repora.html`, which contains six projects behind the project selector.
 
 ## CLI reference
 
 ```
-repotopology scan <path>        [--format summary|json|md] [--out file]
-repotopology visualize <path>   [--out dir] [--depth 1-4] [--metrics] [--view MODE] [--formats …] [--open]
-repotopology report <path>      [--formats architecture-md,dependencies-md,health-md,flows-md,svg,json,html|all]
-repotopology compare <path>     [--base <snapshotId>] [--target <snapshotId>] [--format md|json]
-repotopology snapshots <path>
-repotopology guide <path>        [--area NAME] [--format json]
-repotopology explain <path> <target>... [--format json]
-repotopology plan <path> "<request>" [--limit N] [--format json]
-repotopology plan <path> --target <ref>… [--change add|edit|signature|remove|connect] [--uses <ref>] [--limit N] [--format json]
-repotopology search <path> <query>
-repotopology trace <path> <from> <to>
-repotopology impact <path> <target>... [--max-distance N] [--limit N] [--format json]
-repotopology impact <path> --diff <file|-> [--max-distance N] [--limit N] [--format json]
-repotopology query <path> "<query>"  [--limit N] [--format json]
-repotopology check <path>       [--rules file] [--baseline file] [--save-baseline file] [--format text|json|md|sarif] [--out file]
-repotopology mcp                [--allow-root dir]… [--output-dir dir]
+repora scan <path>        [--format summary|json|md] [--out file]
+repora visualize <path>   [--out dir] [--depth 1-4] [--metrics] [--view MODE] [--formats …] [--open]
+repora report <path>      [--formats architecture-md,dependencies-md,health-md,flows-md,svg,json,html|all]
+repora compare <path>     [--base <snapshotId>] [--target <snapshotId>] [--format md|json]
+repora snapshots <path>
+repora guide <path>        [--area NAME] [--format json]
+repora explain <path> <target>... [--format json]
+repora plan <path> "<request>" [--limit N] [--format json]
+repora plan <path> --target <ref>… [--change add|edit|signature|remove|connect] [--uses <ref>] [--limit N] [--format json]
+repora search <path> <query>
+repora trace <path> <from> <to>
+repora impact <path> <target>... [--max-distance N] [--limit N] [--format json]
+repora impact <path> --diff <file|-> [--max-distance N] [--limit N] [--format json]
+repora query <path> "<query>"  [--limit N] [--format json]
+repora check <path>       [--rules file] [--baseline file] [--save-baseline file] [--format text|json|md|sarif] [--out file]
+repora mcp                [--allow-root dir]… [--output-dir dir]
 ```
 
 Common scan options:
@@ -71,18 +71,18 @@ Common scan options:
 | `--follow-symlinks` | off | Follows only links that resolve **inside** the project root |
 | `--absolute-paths` | off | Embeds the absolute root, which turns on the viewer's "Open source" (`vscode://`) links |
 | `--no-cache` / `--no-history` / `--no-workers` | | Turn off the incremental parse cache, snapshot recording, or worker threads |
-| `--output-dir DIR` | `./universe-output` | Root for outputs, `.universe-history/` and `.universe-cache/` |
+| `--output-dir DIR` | `./repora-output` | Root for outputs, `.repora-history/` and `.repora-cache/` |
 
 Exit codes are `0` for success, `1` for an error (including security refusals, a broken architecture rule in `check`, and an `explain` or `plan` that matches nothing) and `2` for a usage error.
 
 ## MCP server
 
 ```bash
-repotopology mcp --allow-root /home/me/code --output-dir /home/me/universe-output
+repora mcp --allow-root /home/me/code --output-dir /home/me/repora-output
 ```
 
-* **Allowed roots** come from `--allow-root` (repeatable), or `UNIVERSE_ALLOWED_ROOTS` (path-delimiter separated), or the current directory. Any `projectPath` outside these roots is refused.
-* **The approved output directory** comes from `--output-dir` or `UNIVERSE_OUTPUT_DIR`. Every file a tool writes must resolve inside it.
+* **Allowed roots** come from `--allow-root` (repeatable), or `REPORA_ALLOWED_ROOTS` (path-delimiter separated), or the current directory. Any `projectPath` outside these roots is refused.
+* **The approved output directory** comes from `--output-dir` or `REPORA_OUTPUT_DIR`. Every file a tool writes must resolve inside it.
 * Protocol: newline-delimited JSON-RPC 2.0 over stdio, protocol versions `2025-06-18`, `2025-03-26` and `2024-11-05`. Logs go to stderr only.
 
 Claude Code / Claude Desktop configuration:
@@ -90,9 +90,9 @@ Claude Code / Claude Desktop configuration:
 ```json
 {
   "mcpServers": {
-    "repotopology": {
+    "repora": {
       "command": "node",
-      "args": ["C:/path/to/repotopology/dist/cli/index.js", "mcp", "--allow-root", "D:/code", "--output-dir", "D:/universe-output"]
+      "args": ["C:/path/to/repora/dist/cli/index.js", "mcp", "--allow-root", "D:/code", "--output-dir", "D:/repora-output"]
     }
   }
 }
@@ -131,9 +131,9 @@ A summary is either *the author's own words*, taken from the comment above the c
 `plan` (or **Plan a change** in the viewer) predicts what a change would lead to, before any code is written:
 
 ```bash
-repotopology plan ./my-project "add an endpoint to list invoices"
-repotopology plan ./my-project --target src/auth.ts --change signature
-repotopology plan ./my-project --target src/views/Home.tsx --uses src/db/client.ts
+repora plan ./my-project "add an endpoint to list invoices"
+repora plan ./my-project --target src/auth.ts --change signature
+repora plan ./my-project --target src/views/Home.tsx --uses src/db/client.ts
 ```
 
 * **Something new:** it finds the closest existing example and lists the files to create, the files that must load them, and existing code to use as it is. New file names follow the names of their siblings and are marked as suggestions.
@@ -146,7 +146,7 @@ Requests are matched by their words, not understood by a language model: name th
 
 ## Change impact
 
-`repotopology impact ./my-project src/models/User.ts` lists what may break when that file changes. A target can be a file, a module, `path#symbol`, `Class.method`, a route such as `"GET /api/users"`, or a package. Several targets count as one change.
+`repora impact ./my-project src/models/User.ts` lists what may break when that file changes. A target can be a file, a module, `path#symbol`, `Class.method`, a route such as `"GET /api/users"`, or a package. Several targets count as one change.
 
 * **How it works:** it walks the graph backwards, from used to user. Events and queued jobs also carry impact forwards, to whoever receives them.
 * **Certainty:** an entry is *confirmed* only when every link back to the change is confirmed. A caller that is only known to use the class of a changed method is *inferred*.
@@ -156,11 +156,11 @@ Requests are matched by their words, not understood by a language model: name th
 ### Impact of a diff
 
 ```bash
-git diff main | repotopology impact . --diff -
-repotopology impact . --diff changes.diff --format json
+git diff main | repora impact . --diff -
+repora impact . --diff changes.diff --format json
 ```
 
-The diff is matched to the functions, methods and constants whose lines changed, and those are followed as one change. The scanned files must already contain the edits. RepoTopology only reads the diff and never runs `git` itself.
+The diff is matched to the functions, methods and constants whose lines changed, and those are followed as one change. The scanned files must already contain the edits. Repora only reads the diff and never runs `git` itself.
 
 * A change outside every function counts as a change to the whole file. Changes to comments, imports or blank lines outside functions are listed, but not followed.
 * Files of the diff that the scan does not know, such as deleted ones, are listed separately, because their effect is unknown.
@@ -170,9 +170,9 @@ The diff is matched to the functions, methods and constants whose lines changed,
 `query` answers questions that a text search cannot. The same queries work in the viewer (`Ctrl+K`), in the MCP server and in architecture rules.
 
 ```bash
-repotopology query . "type:function complexity>15 tests=0 sort:complexity"
-repotopology query . "kind:file uses:axios -domain:Integrations"
-repotopology query . "type:route reaches:User"
+repora query . "type:function complexity>15 tests=0 sort:complexity"
+repora query . "kind:file uses:axios -domain:Integrations"
+repora query . "type:route reaches:User"
 ```
 
 | Part | Meaning |
@@ -191,7 +191,7 @@ repotopology query . "type:route reaches:User"
 
 ## Architecture rules
 
-Put a `universe.rules.json` in the root of a project to write down how its parts may depend on each other. Every scan checks it, the Health view shows the result, and `check` makes a build fail.
+Put a `repora.rules.json` in the root of a project to write down how its parts may depend on each other. Every scan checks it, the Health view shows the result, and `check` makes a build fail.
 
 ```json
 {
@@ -213,22 +213,22 @@ Put a `universe.rules.json` in the root of a project to write down how its parts
 * **Dead rules:** when a query of a dependency rule matches no code, the report says so, since a misspelt name would otherwise look like a rule that holds.
 
 ```bash
-repotopology check .                                           # exit code 1 when a rule is broken
-repotopology check . --format sarif --out architecture.sarif   # for GitHub code scanning and editors
-repotopology check . --save-baseline accepted.json             # accept today's violations…
-repotopology check . --baseline accepted.json                  # …and fail only on new ones
+repora check .                                           # exit code 1 when a rule is broken
+repora check . --format sarif --out architecture.sarif   # for GitHub code scanning and editors
+repora check . --save-baseline accepted.json             # accept today's violations…
+repora check . --baseline accepted.json                  # …and fail only on new ones
 ```
 
-This repository checks itself with its own [`universe.rules.json`](universe.rules.json).
+This repository checks itself with its own [`repora.rules.json`](repora.rules.json).
 
 ## SDK
 
 ```js
-import { RepoTopology, searchGraph, traceDependencyPath, changeImpact, diffImpact, queryGraph, checkRules, readRules, generateHtml,
-  explainNode, guideProject, planFor } from 'repotopology';
+import { Repora, searchGraph, traceDependencyPath, changeImpact, diffImpact, queryGraph, checkRules, readRules, generateHtml,
+  explainNode, guideProject, planFor } from 'repora';
 
-const topology = new RepoTopology({ outputDir: './universe-output' });
-const graph = await topology.scan('./my-project', { maxDepth: 4, ignorePatterns: ['legacy/'] });
+const repora = new Repora({ outputDir: './repora-output' });
+const graph = await repora.scan('./my-project', { maxDepth: 4, ignorePatterns: ['legacy/'] });
 
 console.log(graph.project.frameworks, graph.health.score, graph.flows.backend.length);
 searchGraph(graph, 'checkout');                                   // full architectural paths
@@ -239,12 +239,12 @@ queryGraph(graph, 'type:function complexity>15').nodes;           // see "Querie
 explainNode(graph, 'file:src/app.ts')?.summary;                    // what it does, in plain words
 guideProject(graph).chapters;                                     // what to read first
 planFor(graph, { text: 'add an endpoint to list invoices' });     // see "Planning a change"
-checkRules(graph, readRules('./universe.rules.json')).violations; // see "Architecture rules"
-topology.export(graph, ['html', 'json', 'svg', 'health-md']);           // writes files
-const { diff, markdown } = topology.compare('./my-project');            // previous vs. latest scan
+checkRules(graph, readRules('./repora.rules.json')).violations; // see "Architecture rules"
+repora.export(graph, ['html', 'json', 'svg', 'health-md']);           // writes files
+const { diff, markdown } = repora.compare('./my-project');            // previous vs. latest scan
 ```
 
-Other exports: `scanProject`, `planChange`, `explainText`, `guideText`, `planText`, `parseDiff`, `parseRules`, `rulesText`, `rulesMarkdown`, `rulesSarif`, `isQuery`, `generateHtml`, `generateSvg`, `architectureReport`, `dependencyReport`, `healthReport`, `flowReport`, `diffReport`, `hierarchy`, `moduleHealth`, `compareGraphs`, `makeSnapshot`, `writeExports`, and every graph type (`ArchitectureGraph`, `GraphNode`, `GraphEdge`, …). The MCP server can be embedded with `import { startMcpServer } from 'repotopology/mcp'`.
+Other exports: `scanProject`, `planChange`, `explainText`, `guideText`, `planText`, `parseDiff`, `parseRules`, `rulesText`, `rulesMarkdown`, `rulesSarif`, `isQuery`, `generateHtml`, `generateSvg`, `architectureReport`, `dependencyReport`, `healthReport`, `flowReport`, `diffReport`, `hierarchy`, `moduleHealth`, `compareGraphs`, `makeSnapshot`, `writeExports`, and every graph type (`ArchitectureGraph`, `GraphNode`, `GraphEdge`, …). The MCP server can be embedded with `import { startMcpServer } from 'repora/mcp'`.
 
 ## The viewer
 
@@ -269,7 +269,7 @@ Interactions:
 * **Inspector:** Overview begins with what the code does, in plain words. Tabs for Overview, Metrics, Links, Impact, Code and Health. Links are listed by the file at the other end, and open one by one. Long lists are grouped by area, nothing is cut off, and a tab with many rows has a field to find one. `B` goes back to what was open before. While Impact is open, the chart rings direct users of the node in coral and everything behind them in amber. Actions: copy path, copy symbol, open source, isolate branch, expand dependency graph, trace execution (animated packets along the path), compare with the last scan.
 * **Density:** Overview, Standard, Detailed and Deep. The full function graph is never rendered by default. Large graphs render progressively under a node budget, overflow is clustered, and edges are aggregated and capped.
 * **Controls:** project selector, scan status and timestamp, shortcuts to the most used, weakest and most complex code, filters (domains, edge types, confirmed vs. inferred, minimum confidence, externals, tests), activity simulation, settings (stars, motion, labels, curvature), and export (graph JSON, SVG of the current view, Markdown reports; standalone HTML comes from the CLI, SDK and MCP).
-* **Import:** load another `.universe.json` to add a project, or to add snapshots of the same project to the Changes view.
+* **Import:** load another `.repora.json` to add a project, or to add snapshots of the same project to the Changes view.
 * **Keyboard:** `1`–`8` switch views, `F` fits, `R` resets, `+`/`-` zoom, `A` toggles activity, `Space` fires a signal in the Neural view and plays or pauses the orbits, `↑`/`↓` pan, `Esc` clears the selection.
 
 ### Signals
@@ -325,7 +325,7 @@ The overall score (0–100) is a weighted average of rule-based categories: comp
   * Symlinks are skipped by default. With `--follow-symlinks`, only links that resolve inside the root are followed.
   * Outputs must resolve inside the approved output directory, generated file names are sanitised, and writing through a symlink is refused.
 * **Limits:** maximum file count, maximum file size, binary detection, and per-file parse error isolation. Malformed and adversarial files (deep nesting, broken syntax, huge strings, odd file names) are tested.
-* **No LLM analysis:** nothing in RepoTopology calls an AI model or external service. Any future LLM-assisted analysis would have to be opt-in and explicitly configured.
+* **No LLM analysis:** nothing in Repora calls an AI model or external service. Any future LLM-assisted analysis would have to be opt-in and explicitly configured.
 
 ## Performance
 

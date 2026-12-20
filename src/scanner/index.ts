@@ -82,7 +82,7 @@ export async function scanProject(opts: ScanOptions): Promise<ArchitectureGraph>
 
   const problems = parseProblems(files);
   let graph: ArchitectureGraph = {
-    schemaVersion: '1.0', generatedAt: new Date().toISOString(), tool: { name: 'repotopology', version: TOOL_VERSION },
+    schemaVersion: '1.0', generatedAt: new Date().toISOString(), tool: { name: 'repora', version: TOOL_VERSION },
     project: summary, nodes: [...ctx.nodes.values()], edges: [...ctx.edges.values()], flows, health,
     scan: {
       startedAt: new Date(started).toISOString(), durationMs: Date.now() - started, filesScanned: walked.files.length, filesParsed: parsedNow, filesFromCache: walked.files.length - parsedNow,

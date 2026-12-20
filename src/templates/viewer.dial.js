@@ -1,4 +1,4 @@
-/* RepoTopology viewer — planisphere: the rotating star chart used by the Universe, Health and Changes views.
+/* Repora viewer — planisphere: the rotating star chart used by the Universe, Health and Changes views.
  * Each domain owns a sector; depth grows outward from the sun; the rim carries domain names and one graduation per file. */
 
 const TOP = -Math.PI / 2;

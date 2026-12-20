@@ -1,4 +1,4 @@
-/* RepoTopology viewer — search: by name, by several words, or with a query. */
+/* Repora viewer — search: by name, by several words, or with a query. */
 
 let SEARCH = null, palSel = 0, palResults = [], palFound = [];
 /** How the results are narrowed, and how many rows are drawn. */

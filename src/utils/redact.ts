@@ -1,5 +1,5 @@
 /**
- * Secret protection. RepoTopology never stores secret values: env files only contribute
+ * Secret protection. Repora never stores secret values: env files only contribute
  * key names, hardcoded-secret findings only carry a location, and every string that ends up in a
  * generated artifact passes through `deepRedact` as a final safety net.
  */

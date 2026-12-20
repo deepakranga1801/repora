@@ -137,7 +137,7 @@ test('plan: changing shared code reaches its users, and a signature change is ri
 
 test('plan: a new dependency is checked for circles and broken rules, one warning per rule', async () => {
   const g = await scan({
-    'universe.rules.json': JSON.stringify({ rules: [{ name: 'db-knows-no-ui', from: 'path:db/', mustNotUse: 'path:ui/', indirect: true }] }),
+    'repora.rules.json': JSON.stringify({ rules: [{ name: 'db-knows-no-ui', from: 'path:db/', mustNotUse: 'path:ui/', indirect: true }] }),
     'db/store.js': "export const store = () => 1;\n",
     'db/more.js': "import { store } from './store.js';\nexport const more = () => store();\n",
     'ui/page.js': "import { more } from '../db/more.js';\nexport const page = () => more();\n",
@@ -162,7 +162,7 @@ test('plan: predicting leaves the graph as it was', async () => {
 test('viewer: carries the same explanations, tour and predictions as the SDK', async () => {
   const g = await scanExample('node-backend');
   const script = [...generateHtml(g).matchAll(/<script(?: [^>]*)?>([\s\S]*?)<\/script>/g)].map((m) => m[1]).find((s) => s.includes("'use strict'"));
-  const shared = script.slice(script.indexOf("'use strict'"), script.indexOf('/* RepoTopology viewer'));
+  const shared = script.slice(script.indexOf("'use strict'"), script.indexOf('/* Repora viewer'));
   const viewer = new Function(`${shared}\nreturn { explainNode, guideProject, planChange };`)();
   const request = { text: 'add an endpoint to list invoices' }, id = fileId(g, 'src/app.js');
   assert.deepEqual(viewer.explainNode(g, id), explainNode(g, id));

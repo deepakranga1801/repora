@@ -70,10 +70,10 @@ export function generateHtml(graphs: ArchitectureGraph | ArchitectureGraph[], op
   const list = Array.isArray(graphs) ? graphs : [graphs];
   if (!list.length) throw new Error('generateHtml: no graph given');
   const t = loadTemplate();
-  const title = escapeHtml(opts.title ?? `${list[0].project.name} — RepoTopology`);
+  const title = escapeHtml(opts.title ?? `${list[0].project.name} — Repora`);
   const view = opts.view && /^(neural|universe|orbital|hierarchy|flow|deps|health|change)$/.test(opts.view) ? opts.view : undefined;
   const data = serializeForScript({ projects: list, settings: { view } });
   // Single pass with a replacer function: "$" sequences are never interpreted and inserted content is never re-scanned.
-  const parts: Record<string, string> = { __UNIVERSE_TITLE__: title, '/*__UNIVERSE_CSS__*/': t.css, '/*__UNIVERSE_JS__*/': t.js, __UNIVERSE_DATA__: data };
-  return t.html.replace(/__UNIVERSE_TITLE__|\/\*__UNIVERSE_CSS__\*\/|\/\*__UNIVERSE_JS__\*\/|__UNIVERSE_DATA__/g, (m) => parts[m]);
+  const parts: Record<string, string> = { __REPORA_TITLE__: title, '/*__REPORA_CSS__*/': t.css, '/*__REPORA_JS__*/': t.js, __REPORA_DATA__: data };
+  return t.html.replace(/__REPORA_TITLE__|\/\*__REPORA_CSS__\*\/|\/\*__REPORA_JS__\*\/|__REPORA_DATA__/g, (m) => parts[m]);
 }

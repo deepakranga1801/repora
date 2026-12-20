@@ -10,7 +10,7 @@ export const DEFAULT_IGNORES = [
   'node_modules', '.git', '.hg', '.svn', 'dist', 'build', 'out', '.next', '.nuxt', '.output', '.svelte-kit',
   '.turbo', '.cache', '.parcel-cache', 'coverage', '.nyc_output', 'vendor', '__pycache__', '.venv', 'venv',
   '.tox', '.mypy_cache', '.pytest_cache', 'target', 'bin', 'obj', '.idea', '.vscode', '.dart_tool', '.gradle',
-  'Pods', '.terraform', 'universe-output', '.universe-history', 'bower_components', 'jspm_packages',
+  'Pods', '.terraform', 'repora-output', '.repora-history', 'universe-output', '.universe-history', 'bower_components', 'jspm_packages',
   '*.min.js', '*.min.css', '*.map', '*.bundle.js', '*.chunk.js', 'package-lock.json', 'yarn.lock',
   'pnpm-lock.yaml', 'composer.lock', 'Gemfile.lock', 'poetry.lock', 'Cargo.lock', 'go.sum', '*.pyc',
   'storage/framework', 'storage/logs', 'public/build', 'public/hot',

@@ -1,4 +1,4 @@
-// Regression tests for false positives found by scanning RepoTopology with itself.
+// Regression tests for false positives found by scanning Repora with itself.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

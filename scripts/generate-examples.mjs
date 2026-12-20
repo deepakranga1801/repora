@@ -40,5 +40,5 @@ for (const name of projects) {
   graphs.push(graph);
   console.log(`${name.padEnd(14)} ${graph.nodes.length} nodes, ${graph.edges.length} edges, health ${graph.health.score} → ${res.files.length} files`);
 }
-fs.writeFileSync(path.join(out, 'all-examples.universe.html'), generateHtml(graphs, { title: 'RepoTopology — example projects' }));
-console.log('wrote', path.relative(root, path.join(out, 'all-examples.universe.html')));
+fs.writeFileSync(path.join(out, 'all-examples.repora.html'), generateHtml(graphs, { title: 'Repora — example projects' }));
+console.log('wrote', path.relative(root, path.join(out, 'all-examples.repora.html')));

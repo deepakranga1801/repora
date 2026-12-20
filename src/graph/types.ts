@@ -266,7 +266,7 @@ export interface ArchitectureGraph {
   health: HealthReport;
   scan: ScanSummary;
   warnings: string[];
-  /** Present when the project has a universe.rules.json. */
+  /** Present when the project has a repora.rules.json. */
   rules?: RulesReport;
   history?: { snapshots: SnapshotSlim[]; currentId: string };
 }

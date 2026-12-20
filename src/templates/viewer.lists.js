@@ -1,4 +1,4 @@
-/* RepoTopology viewer — what the Health and Changes panels share: which part they are about, and long lists shown bit by bit. */
+/* Repora viewer — what the Health and Changes panels share: which part they are about, and long lists shown bit by bit. */
 
 const panelCentre = (view) => (STATE.view === view ? dialCentre().id : CUR.root.id);
 /** The part that a panel is about when it opens: the one it was about, else the one in the middle of the chart. */

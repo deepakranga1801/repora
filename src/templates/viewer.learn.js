@@ -1,4 +1,4 @@
-/* RepoTopology viewer — learning: plain explanations, the first tour, and the outcome of a planned change. */
+/* Repora viewer — learning: plain explanations, the first tour, and the outcome of a planned change. */
 
 // ---------------------------------------------------------------- explanations
 const BASIS = { comment: 'In the author’s own words', code: 'Worked out from links in the code' };

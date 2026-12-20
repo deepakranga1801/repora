@@ -1,8 +1,8 @@
 {
  "schemaVersion": "1.0",
- "generatedAt": "2026-12-20T12:55:19.251Z",
+ "generatedAt": "2026-12-20T13:00:47.587Z",
  "tool": {
-  "name": "repotopology",
+  "name": "repora",
   "version": "1.0.0"
  },
  "project": {
@@ -312,7 +312,7 @@
     "side": "infra",
     "roleConfidence": 0.8,
     "hash": "ed0a80272d5c",
-    "mtime": "2026-12-18T14:57:52.031Z"
+    "mtime": "2026-12-20T12:58:57.009Z"
    },
    "health": {
     "score": 100,
@@ -427,7 +427,7 @@
      "./routes/tasks {tasksRouter}"
     ],
     "hash": "8d10315e7e3e",
-    "mtime": "2026-12-18T14:57:52.032Z"
+    "mtime": "2026-12-20T12:58:57.018Z"
    },
    "health": {
     "score": 99,
@@ -546,7 +546,7 @@
      "@acme/shared {Task}"
     ],
     "hash": "44c06a429aae",
-    "mtime": "2026-12-18T14:57:52.032Z"
+    "mtime": "2026-12-20T12:58:57.022Z"
    },
    "health": {
     "score": 99,
@@ -630,7 +630,7 @@
      "../services/TaskService {TaskService}"
     ],
     "hash": "7d201259bdb9",
-    "mtime": "2026-12-18T14:57:52.032Z"
+    "mtime": "2026-12-20T12:58:57.025Z"
    },
    "health": {
     "score": 99,
@@ -749,7 +749,7 @@
      "@acme/shared {isOverdue}"
     ],
     "hash": "e380ea674bc6",
-    "mtime": "2026-12-18T14:57:52.032Z"
+    "mtime": "2026-12-20T12:58:57.035Z"
    },
    "health": {
     "score": 99,
@@ -826,7 +826,7 @@
     "side": "infra",
     "roleConfidence": 1,
     "hash": "c6e01308fa6a",
-    "mtime": "2026-12-18T14:57:52.027Z"
+    "mtime": "2026-12-20T12:58:57.040Z"
    },
    "health": {
     "score": 100,
@@ -908,7 +908,7 @@
      "@acme/shared {Task}"
     ],
     "hash": "625053d8464d",
-    "mtime": "2026-12-18T14:57:52.031Z"
+    "mtime": "2026-12-20T12:58:57.048Z"
    },
    "health": {
     "score": 99,
@@ -1027,7 +1027,7 @@
      "@acme/shared {formatDue}"
     ],
     "hash": "ca8570095e3e",
-    "mtime": "2026-12-18T14:57:52.031Z"
+    "mtime": "2026-12-20T12:58:57.100Z"
    },
    "health": {
     "score": 100,
@@ -1144,7 +1144,7 @@
      "./pages/TaskDetailPage {TaskDetailPage}"
     ],
     "hash": "16c7c2d01ae0",
-    "mtime": "2026-12-18T14:57:52.029Z"
+    "mtime": "2026-12-20T12:58:57.126Z"
    },
    "health": {
     "score": 100,
@@ -1227,7 +1227,7 @@
      "../api/tasks {completeTask}"
     ],
     "hash": "227e046ff20d",
-    "mtime": "2026-12-18T14:57:52.029Z"
+    "mtime": "2026-12-20T12:58:57.130Z"
    },
    "health": {
     "score": 93,
@@ -1282,7 +1282,7 @@
      "../api/tasks {fetchTasks}"
     ],
     "hash": "6e9e40f5b026",
-    "mtime": "2026-12-18T14:57:52.029Z"
+    "mtime": "2026-12-20T12:58:57.154Z"
    },
    "health": {
     "score": 93,
@@ -1326,7 +1326,7 @@
     "side": "infra",
     "roleConfidence": 1,
     "hash": "f854ee9e8d26",
-    "mtime": "2026-12-18T14:57:52.027Z"
+    "mtime": "2026-12-20T12:58:57.158Z"
    },
    "health": {
     "score": 100,
@@ -1401,7 +1401,7 @@
     "side": "infra",
     "roleConfidence": 1,
     "hash": "9dd56f2a4b50",
-    "mtime": "2026-12-18T14:57:52.026Z"
+    "mtime": "2026-12-20T12:58:57.166Z"
    },
    "health": {
     "score": 100,
@@ -1476,7 +1476,7 @@
     "side": "infra",
     "roleConfidence": 0.8,
     "hash": "2e121c5ded73",
-    "mtime": "2026-12-18T14:57:52.034Z"
+    "mtime": "2026-12-20T12:58:57.171Z"
    },
    "health": {
     "score": 100,
@@ -1590,7 +1590,7 @@
      "./dates {isOverdue}"
     ],
     "hash": "256f84dffc05",
-    "mtime": "2026-12-18T14:57:52.035Z"
+    "mtime": "2026-12-20T12:58:57.173Z"
    },
    "health": {
     "score": 100,
@@ -1704,7 +1704,7 @@
      "formatDue (function)"
     ],
     "hash": "35f99bbcfa65",
-    "mtime": "2026-12-18T14:57:52.035Z"
+    "mtime": "2026-12-20T12:58:57.176Z"
    },
    "health": {
     "score": 100,
@@ -1825,7 +1825,7 @@
      "./dates"
     ],
     "hash": "9976b70ffebd",
-    "mtime": "2026-12-18T14:57:52.034Z"
+    "mtime": "2026-12-20T12:58:57.182Z"
    },
    "health": {
     "score": 100,
@@ -1870,7 +1870,7 @@
      "Task (interface)"
     ],
     "hash": "19879b3d8b90",
-    "mtime": "2026-12-18T14:57:52.035Z"
+    "mtime": "2026-12-20T12:58:57.199Z"
    },
    "health": {
     "score": 100,
@@ -1912,7 +1912,7 @@
     "side": "infra",
     "roleConfidence": 1,
     "hash": "757881697a63",
-    "mtime": "2026-12-18T14:57:52.027Z"
+    "mtime": "2026-12-20T12:58:57.201Z"
    },
    "health": {
     "score": 100,
@@ -3886,8 +3886,8 @@
   ]
  },
  "scan": {
-  "startedAt": "2026-12-20T12:55:19.218Z",
-  "durationMs": 35,
+  "startedAt": "2026-12-20T13:00:47.516Z",
+  "durationMs": 75,
   "filesScanned": 19,
   "filesParsed": 19,
   "filesFromCache": 0,
@@ -3910,8 +3910,8 @@
  "history": {
   "snapshots": [
    {
-    "id": "2026-12-17T12-55-19-251Z",
-    "createdAt": "2026-12-17T12:55:19.251Z",
+    "id": "2026-12-17T13-00-47-587Z",
+    "createdAt": "2026-12-17T13:00:47.587Z",
     "score": 82,
     "files": {
      "apps/api/package.json": [
@@ -4110,8 +4110,8 @@
     }
    },
    {
-    "id": "2026-12-20T12-55-19-251Z",
-    "createdAt": "2026-12-20T12:55:19.251Z",
+    "id": "2026-12-20T13-00-47-587Z",
+    "createdAt": "2026-12-20T13:00:47.587Z",
     "score": 83,
     "files": {
      "apps/api/package.json": [
@@ -4320,6 +4320,6 @@
     }
    }
   ],
-  "currentId": "2026-12-20T12-55-19-251Z"
+  "currentId": "2026-12-20T13-00-47-587Z"
  }
 }

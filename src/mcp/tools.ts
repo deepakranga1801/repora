@@ -231,7 +231,7 @@ export class ToolRunner {
   private async architecture(args: Args): Promise<Record<string, unknown>> {
     const g = await this.graphFor(str(args, 'projectPath', true)!, { ignorePatterns: strArr(args, 'ignorePatterns'), maxFiles: int(args, 'maxFiles', 1, 200000) });
     const depth = int(args, 'maxDepth', 1, 4, 2)!;
-    return { tool: { name: 'repotopology', version: TOOL_VERSION }, project: g.project, health: { score: g.health.score, grade: g.health.grade }, hierarchy: hierarchy(g, depth, 150), scan: summarizeScan(g), warnings: g.warnings };
+    return { tool: { name: 'repora', version: TOOL_VERSION }, project: g.project, health: { score: g.health.score, grade: g.health.grade }, hierarchy: hierarchy(g, depth, 150), scan: summarizeScan(g), warnings: g.warnings };
   }
 
   private async search(args: Args): Promise<Record<string, unknown>> {
@@ -355,11 +355,11 @@ export class ToolRunner {
     if (out && /\.html?$/i.test(out)) {
       htmlPath = this.resolveOutput(out);
       prepareOutputDir(path.dirname(htmlPath), [this.cfg.outputDir]);
-    } else htmlPath = path.join(prepareOutputDir(this.resolveOutput(out), [this.cfg.outputDir]), `${base}.universe.html`);
+    } else htmlPath = path.join(prepareOutputDir(this.resolveOutput(out), [this.cfg.outputDir]), `${base}.repora.html`);
     assertWithin(this.cfg.outputDir, htmlPath, 'outputPath');
     if (fs.existsSync(htmlPath) && fs.lstatSync(htmlPath).isSymbolicLink()) throw new SecurityError('Refusing to overwrite a symbolic link');
     fs.writeFileSync(htmlPath, generateHtml(g, { view: viewMode }), 'utf8');
-    const jsonPath = path.join(path.dirname(htmlPath), `${base}.universe.json`);
+    const jsonPath = path.join(path.dirname(htmlPath), `${base}.repora.json`);
     fs.writeFileSync(assertWithin(this.cfg.outputDir, jsonPath, 'outputPath'), JSON.stringify(g), 'utf8');
     const includeMetrics = bool(args, 'includeMetrics', true);
     const includeGraph = bool(args, 'includeGraph', true) && g.nodes.length <= 4000;

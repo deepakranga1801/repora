@@ -1,4 +1,4 @@
-/* RepoTopology viewer — rendering: SVG scene, camera, interaction, animation, starfield, minimap. */
+/* Repora viewer — rendering: SVG scene, camera, interaction, animation, starfield, minimap. */
 
 const stage = $('stage');
 const world = $('world');

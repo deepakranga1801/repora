@@ -1,4 +1,4 @@
-/* RepoTopology viewer — the Links view: one part between what uses it and what it uses, or a map of all parts. */
+/* Repora viewer — the Links view: one part between what uses it and what it uses, or a map of all parts. */
 
 const DEP_LIMIT = 420;
 /** A map with more parts than this is a tangle: one part at a time is shown instead, unless the map is asked for. */
