@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import type { ArchitectureGraph } from '../graph/types.js';
 import type { ProjectCode } from '../scanner/source-code.js';
 
-const SCRIPT_PARTS = ['viewer.core.js', 'viewer.render.js', 'viewer.dial.js', 'viewer.inside.js', 'viewer.orbits.js', 'viewer.neural.js', 'viewer.columns.js', 'viewer.flows.js', 'viewer.links.js', 'viewer.learn.js', 'viewer.lists.js', 'viewer.health.js', 'viewer.changes.js', 'viewer.details.js', 'viewer.code.js', 'viewer.home.js', 'viewer.search.js', 'viewer.ui.js'];
+const SCRIPT_PARTS = ['viewer.core.js', 'viewer.render.js', 'viewer.dial.js', 'viewer.inside.js', 'viewer.orbits.js', 'viewer.neural.js', 'viewer.columns.js', 'viewer.flows.js', 'viewer.links.js', 'viewer.learn.js', 'viewer.lists.js', 'viewer.health.js', 'viewer.changes.js', 'viewer.details.js', 'viewer.code.js', 'viewer.home.js', 'viewer.ask.js', 'viewer.search.js', 'viewer.ui.js'];
 
 function templateDir(): string {
   const here = path.dirname(fileURLToPath(import.meta.url));
@@ -17,7 +17,7 @@ function templateDir(): string {
 const SHARED: [string, string][] = [
   ['impact.js', 'analyzeImpact'], ['query-language.js', 'queryGraph, isQuery'], ['rules.js', 'checkRules'],
   ['explain.js', 'explainNode, summarize, graphIndex, insideOf, ownerOf, isTestCode, isCovered, testsReaching, shownName, flowPath, authorDoc, pluralOf, counted, listed, nameWords'],
-  ['guide.js', 'guideProject'], ['plan.js', 'planChange'],
+  ['guide.js', 'guideProject'], ['plan.js', 'planChange'], ['ask.js', 'readQuestion, routeBetween'],
 ];
 
 /** A compiled graph module as an expression, so that the viewer runs the same code as the CLI and MCP server. */

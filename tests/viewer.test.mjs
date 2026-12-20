@@ -25,7 +25,7 @@ const BROKEN = /undefined|\bnull\b|NaN|\[object/;
 test('viewer: the page carries the current version of every viewer script, in order', async () => {
   const html = generateHtml(await scanExample('react-ts-app')), dir = new URL('../src/templates/', import.meta.url);
   let at = 0;
-  for (const name of ['viewer.core.js', 'viewer.render.js', 'viewer.dial.js', 'viewer.inside.js', 'viewer.orbits.js', 'viewer.neural.js', 'viewer.columns.js', 'viewer.flows.js', 'viewer.links.js', 'viewer.learn.js', 'viewer.lists.js', 'viewer.health.js', 'viewer.changes.js', 'viewer.details.js', 'viewer.code.js', 'viewer.home.js', 'viewer.search.js', 'viewer.ui.js']) {
+  for (const name of ['viewer.core.js', 'viewer.render.js', 'viewer.dial.js', 'viewer.inside.js', 'viewer.orbits.js', 'viewer.neural.js', 'viewer.columns.js', 'viewer.flows.js', 'viewer.links.js', 'viewer.learn.js', 'viewer.lists.js', 'viewer.health.js', 'viewer.changes.js', 'viewer.details.js', 'viewer.code.js', 'viewer.home.js', 'viewer.ask.js', 'viewer.search.js', 'viewer.ui.js']) {
     const found = html.indexOf(fs.readFileSync(new URL(name, dir), 'utf8'), at);
     assert.ok(found > 0, name);
     at = found;
@@ -156,7 +156,7 @@ test('viewer: search by query shows the same code as the graph, and says what is
   p.type('#palette-input', 'zzzqqq');
   assert.match(p.text('#palette-results'), /^No matches/);
   p.type('#palette-input', '');
-  p.all('#palette-results .pr').find((r) => r.querySelector('.k').textContent === 'query').click();
+  p.named('#palette-results .nm', 'Complex functions without tests').parentNode.parentNode.click();
   assert.match(p.$('#palette-input').value, /^type:function/, 'an example fills in its query');
 });
 
