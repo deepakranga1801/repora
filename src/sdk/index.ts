@@ -14,6 +14,7 @@ import { changeImpact, hierarchy, moduleHealth, planFor, pruneGraph, resolveNode
 import { explainNode } from '../graph/explain.js';
 import { guideProject } from '../graph/guide.js';
 import { planChange } from '../graph/plan.js';
+import { readQuestion, routeBetween } from '../graph/ask.js';
 import { explainText, guideText, planText } from '../renderer/learn.js';
 import { diffImpact, parseDiff } from '../graph/diff-impact.js';
 import { reviewChange } from '../graph/review.js';
@@ -40,6 +41,7 @@ export type { Explanation, ExplainPoint, ExplainRef } from '../graph/explain.js'
 export type { GuideArea, GuideChapter, GuideStop, ProjectGuide } from '../graph/guide.js';
 export type { ChangeKind, PlanRequest, PlanResult, PlanStep } from '../graph/plan.js';
 export type { ImpactFile, ImpactItem, ImpactOptions, ImpactPage, ImpactResult, ImpactStep, ImpactTest } from '../graph/impact.js';
+export type { FoundRoute, Question, QuestionKind, RouteStep } from '../graph/ask.js';
 export type { ChangeReview } from '../graph/review.js';
 export type { CodeOptions, ProjectCode } from '../scanner/source-code.js';
 export type { WatchOptions } from '../scanner/watch.js';
@@ -52,7 +54,7 @@ export {
   searchGraph, traceDependencyPath, changeImpact, hierarchy, moduleHealth, resolveNodeRef, pruneGraph, diffSnapshots, makeSnapshot, writeExports, renderFormat, ALL_FORMATS,
   queryGraph, isQuery, diffImpact, parseDiff, checkRules, parseRules, readRules, rulesText, rulesMarkdown, rulesSarif, RULES_FILE,
   reviewChange, reviewMarkdown, watchProject, projectFingerprint,
-  explainNode, guideProject, planChange, planFor, explainText, guideText, planText,
+  explainNode, guideProject, planChange, planFor, readQuestion, routeBetween, explainText, guideText, planText,
 };
 
 export interface ReporaOptions {

@@ -401,6 +401,12 @@ pre.sig { font: 12px/1.5 var(--code); background: var(--deep); border-radius: 4p
 .pal-kind span { color: var(--faint); }
 .palette-narrow select { margin-left: auto; max-width: 190px; background: var(--panel); border: 1px solid var(--line-strong); border-radius: 4px; padding: 4px 6px; }
 .pal-title { color: var(--faint); font-size: 12.5px; padding: 9px 12px 3px; }
+.ask-answer { padding: 10px 12px 6px; }
+.ask-answer p { margin: 0 0 4px; }
+.ask-names { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 8px; color: var(--faded); font-size: 12.5px; }
+.ask-names label { display: flex; align-items: center; gap: 6px; max-width: 100%; }
+.ask-names select { min-width: 0; max-width: 300px; background: var(--panel); border: 1px solid var(--line-strong); border-radius: 4px; padding: 4px 6px; }
+.ask-how { margin: 8px 0 2px; }
 .pr .main { min-width: 0; flex: 1; }
 .pr .nm { font-size: 14.5px; }
 .pr .nm mark { background: none; color: var(--brass); }

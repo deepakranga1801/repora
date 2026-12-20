@@ -264,11 +264,15 @@ function impactOf(id) {
   }
   return known.get(id);
 }
+/** The outcome of a change in one line, for the code by the given name. */
+function impactSays({ affected, summary: s }, name) {
+  const reach = [plural(s.files, 'other file'), s.routes && plural(s.routes, 'route'), s.pages && plural(s.pages, 'page')].filter(Boolean);
+  return affected.length ? `Changing ${name} may affect ${reach.join(', ')}` : `Nothing found that depends on ${name}`;
+}
 function inspImpact(body, n) {
   if (n.kind === 'project') { body.append(h('div', { class: 'empty', text: 'Select a domain, file or function to see what depends on it.' })); return; }
-  const r = impactOf(n.id), s = r.summary;
-  const reach = [plural(s.files, 'other file'), s.routes && plural(s.routes, 'route'), s.pages && plural(s.pages, 'page')].filter(Boolean);
-  body.append(h('div', { class: 'verdict', text: r.affected.length ? `Changing this may affect ${reach.join(', ')}` : 'Nothing found that depends on this' }));
+  const r = impactOf(n.id);
+  body.append(h('div', { class: 'verdict', text: impactSays(r, 'this') }));
   const list = (title, arr, row, key) => detailList(body, title, arr, (x) => h('div', null, ...row(x)), { key, text: (x) => `${nodeText(x.id)} ${x.name || ''} ${x.path || ''} ${x.certainty || ''} ${x.via ? x.via.type : ''}` });
   const line = (id, type, name, certainty, why) => [
     h('div', { class: 'rel', title: why || name, onclick: () => navigateTo(id) }, h('span', { class: 't', text: type }), h('span', { class: 'n', text: name }), h('span', { class: 'c ' + certainty, text: certainty })),

@@ -673,7 +673,8 @@ function addressOf() {
   else if (STATE.inside && INSIDE_VIEWS.has(STATE.view)) parts.push(['in', STATE.inside]);
   if (homeOpen()) parts.push(['summary', 'yes']);
   if (codeOpen()) parts.push(['code', codeNow().id]);
-  if (sel && (sel.flow || sel.journey)) parts.push(['flow', (sel.flow || sel.journey).id]);
+  if (sel && sel.flow && sel.flow.asked) parts.push(['asked', sel.flow.asked.join('|')]);
+  else if (sel && (sel.flow || sel.journey)) parts.push(['flow', (sel.flow || sel.journey).id]);
   return parts.map(([key, value]) => `${key}=${encodeURIComponent(value)}`).join('&');
 }
 function noteAddress() {
@@ -695,7 +696,7 @@ function readAddress() {
 }
 /** Shows the place an address names, as far as this scan still has it. Returns false when it names no code. */
 function goToPlace(asked) {
-  const node = CUR.byId.get(asked.at), flow = asked.flow && flowsOf(CUR.G).find((f) => f.id === asked.flow), journey = asked.flow && (CUR.G.flows.journeys || []).find((j) => j.id === asked.flow);
+  const node = CUR.byId.get(asked.at), flow = asked.asked ? askedAgain(asked.asked) : asked.flow && flowsOf(CUR.G).find((f) => f.id === asked.flow), journey = asked.flow && (CUR.G.flows.journeys || []).find((j) => j.id === asked.flow);
   if (flow || journey) { STATE.flowSel = flow ? { kind: 'flow', flow } : { kind: 'journey', journey }; buildViewControls(); renderPanel(); render(); }
   if (node) { if (STATE.view === 'deps') STATE.depFocus = node.id; navigateTo(node.id, { view: STATE.view }); }
   else if (asked.in && CUR.byId.has(asked.in) && INSIDE_VIEWS.has(STATE.view)) enterPart(asked.in);

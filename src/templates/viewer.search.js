@@ -99,7 +99,8 @@ function startEntries() {
   const titled = (title, list) => list.map((e, i) => (i ? e : { ...e, title }));
   return [
     ...titled('You looked at', entries(recentlySeen(5))),
-    ...titled('Questions to ask', QUERY_EXAMPLES.map(([name, query]) => ({ name, query, kind: 'query', detail: query }))),
+    ...titled('Ask a question', exampleQuestions()),
+    ...titled('Search by numbers', QUERY_EXAMPLES.map(([name, query]) => ({ name, query, kind: 'query', tag: 'search', detail: query }))),
     ...titled('Areas of the project', entries((CUR.kids.get(CUR.root.id) || []).map((d) => d.id))),
   ];
 }
@@ -117,7 +118,7 @@ function markedName(e, words) {
 function paletteRow(e, i, words) {
   const where = e.detail || pathOf(e.id).slice(1, -1).map(displayName).join(' › ') || (e.kind === 'domain' ? plural(CUR.byId.get(e.id).metrics.files || 0, 'file') : kindLabel(CUR.byId.get(e.id)));
   return h('div', { class: `pr${i === palSel ? ' active' : ''}${e.kind === 'query' ? ' all' : ''}`, role: 'option', 'aria-selected': i === palSel ? 'true' : 'false', onclick: (ev) => choose(i, ev.shiftKey), onmouseenter: () => { palSel = i; markPal(); } },
-    h('span', { class: 'k', text: e.kind === 'symbol' ? e.type : e.kind }), h('div', { class: 'main' }, markedName(e, words), h('div', { class: 'pth', text: where })),
+    h('span', { class: 'k', text: e.tag || (e.kind === 'symbol' ? e.type : e.kind) }), h('div', { class: 'main' }, markedName(e, words), h('div', { class: 'pth', text: where })),
     e.used && !e.detail && e.kind !== 'domain' && e.kind !== 'module' ? h('span', { class: 'u', text: `used by ${fmt(e.used)}` }) : null);
 }
 /** Starts a search from the top. The area and the kind that were chosen stay. */
@@ -125,11 +126,14 @@ function newSearch(text) { palSel = 0; runSearch(text); }
 function runSearch(text) {
   const q = text.trim().toLowerCase();
   let found = { entries: [], problem: 'No matches. Try part of a file name, function, route path or area.' };
+  const asked = q && askAnswer(text);
   if (!q) found.entries = startEntries();
+  else if (asked) found = { problem: '', ...asked };
   else if (isQuery(text)) found = queryMatches(text);
   else {
     found.entries = nameMatches(q);
     if (!found.entries.length && /[a-z]\s*[:<>=]/.test(q)) found = queryMatches(text); // probably a misspelt field
+    else if (!found.entries.length && LOOKS_ASKED.test(q)) { found.entries = exampleQuestions(); found.hint = 'Go on: name the code you are asking about. These are questions it can answer.'; found.fixed = true; }
     else if (!found.entries.length) { found.entries = looseMatches(q); found.hint = 'Nothing has these words. These names come closest.'; }
   }
   palFound = found.entries;
@@ -140,24 +144,26 @@ function narrow(q, found) {
   const inKind = (e) => !PALETTE.kind || resultKind(e) === PALETTE.kind, inArea = (e) => !PALETTE.area || resultArea(e) === PALETTE.area;
   const again = () => { palSel = 0; narrow(q, found); $('palette-input').focus(); };
   const wide = clear($('palette-narrow'));
-  wide.classList.toggle('hidden', !q || (palFound.length < 2 && !PALETTE.kind && !PALETTE.area));
+  wide.classList.toggle('hidden', !q || found.fixed || (palFound.length < 2 && !PALETTE.kind && !PALETTE.area));
   palResults = palFound;
-  if (q) {
+  if (q && !found.fixed) {
     palResults = palFound.filter((e) => inKind(e) && inArea(e));
     wide.append(...narrowControls(inKind, inArea, again));
-    if (found.query && palResults.length > 1) palResults = [showAllEntry(palResults, PALETTE.kind || PALETTE.area ? palResults.length : found.total), ...palResults];
+    if ((found.query || found.showAll) && palResults.length > 1) palResults = [showAllEntry(palResults, PALETTE.kind || PALETTE.area || !found.query ? palResults.length : found.total), ...palResults];
   }
+  if (found.first) palResults = [...found.first, ...palResults];
   palSel = clamp(palSel, 0, Math.max(0, palResults.length - 1));
   PALETTE.rows = 0;
   const res = clear($('palette-results'));
   res.scrollTop = 0;
+  if (found.answer) res.append(found.answer);
   if (found.hint && palResults.length) res.append(h('div', { class: 'pal-title', text: found.hint }));
   if (palResults.length) morePaletteRows();
-  else res.append(h('div', { class: 'empty', style: 'padding:14px', text: palFound.length ? 'Nothing of this kind here. Choose “All” or another area.' : found.problem }));
+  else if (palFound.length || found.problem) res.append(h('div', { class: 'empty', style: 'padding:14px', text: palFound.length ? 'Nothing of this kind here. Choose “All” or another area.' : found.problem }));
 }
 function showAllEntry(list, total) {
   const shown = Math.min(MAX_SHOWN, list.length);
-  return { name: total > shown ? `Show the first ${shown} of ${fmt(total)} on the chart` : `Show all ${shown} on the chart`, kind: 'query', ids: list.slice(0, shown).map((e) => e.id), detail: 'Selects them, so that you can isolate them or see how they are linked' };
+  return { name: total > shown ? `Show the first ${shown} of ${fmt(total)} on the chart` : `Show all ${shown} on the chart`, kind: 'query', tag: 'show', ids: list.slice(0, shown).map((e) => e.id), detail: 'Selects them, so that you can isolate them or see how they are linked' };
 }
 /** A button for each kind of result and a menu of areas, each with its count. */
 function narrowControls(inKind, inArea, again) {
@@ -181,7 +187,7 @@ function narrowControls(inKind, inArea, again) {
 }
 /** The next rows, below a button for those after them. */
 function morePaletteRows() {
-  const res = $('palette-results'), q = $('palette-input').value, words = isQuery(q) ? [] : wordsOf(q), to = Math.min(palResults.length, PALETTE.rows + MAX_SHOWN);
+  const res = $('palette-results'), q = $('palette-input').value, words = isQuery(q) || readQuestion(q) ? [] : wordsOf(q), to = Math.min(palResults.length, PALETTE.rows + MAX_SHOWN);
   const old = res.querySelector('.more');
   if (old) old.remove();
   for (let i = PALETTE.rows; i < to; i++) {
@@ -214,6 +220,7 @@ function choose(i, add) {
   if (!e) return;
   if (e.query) { $('palette-input').value = e.query; newSearch(e.query); $('palette-input').focus(); return; }
   closePalette();
+  if (e.run) { e.run(); return; }
   if (e.ids) { showNodes(e.ids); return; }
   if (add) { if (!STATE.selected.includes(e.id)) STATE.selected.push(e.id); STATE.focus = e.id; if (INSIDE_VIEWS.has(STATE.view)) showInDial(STATE.selected.slice()); else reveal(e.id); render({ fit: false }); openInspector(e.id); focusOn(e.id); return; }
   navigateTo(e.id);

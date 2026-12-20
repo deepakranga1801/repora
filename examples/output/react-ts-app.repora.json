@@ -1,6 +1,6 @@
 {
  "schemaVersion": "1.0",
- "generatedAt": "2026-12-20T16:31:32.922Z",
+ "generatedAt": "2026-12-20T19:41:33.044Z",
  "tool": {
   "name": "repora",
   "version": "1.0.0"
@@ -5701,8 +5701,8 @@
   ]
  },
  "scan": {
-  "startedAt": "2026-12-20T16:31:32.716Z",
-  "durationMs": 214,
+  "startedAt": "2026-12-20T19:41:32.842Z",
+  "durationMs": 210,
   "filesScanned": 30,
   "filesParsed": 30,
   "filesFromCache": 0,
@@ -5725,8 +5725,8 @@
  "history": {
   "snapshots": [
    {
-    "id": "2026-12-17T16-31-32-922Z",
-    "createdAt": "2026-12-17T16:31:32.922Z",
+    "id": "2026-12-17T19-41-33-044Z",
+    "createdAt": "2026-12-17T19:41:33.044Z",
     "score": 89,
     "files": {
      ".env": [
@@ -6078,8 +6078,8 @@
     }
    },
    {
-    "id": "2026-12-20T16-31-32-922Z",
-    "createdAt": "2026-12-20T16:31:32.922Z",
+    "id": "2026-12-20T19-41-33-044Z",
+    "createdAt": "2026-12-20T19:41:33.044Z",
     "score": 89,
     "files": {
      ".env": [
@@ -6436,6 +6436,6 @@
     }
    }
   ],
-  "currentId": "2026-12-20T16-31-32-922Z"
+  "currentId": "2026-12-20T19-41-33-044Z"
  }
 }

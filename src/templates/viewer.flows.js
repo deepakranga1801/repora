@@ -58,6 +58,7 @@ function stepsAfter(starts, next) {
  * a trigger first, and whatever an event or a queue sets off after that.
  */
 function flowLanes(flow) {
+  if (flow.asked) return askedLanes(flow);
   const next = new Map();
   for (const e of flow.edges) pushTo(next, e.from, e.to);
   const inLayer = (...layers) => flow.nodes.filter((n) => layers.includes(n.layer)).map((n) => n.id);
@@ -76,6 +77,21 @@ function flowLanes(flow) {
     lanes.get(key).nodes.push(n);
   }
   return { next, lanes: [...lanes.values()].sort((a, b) => a.key - b.key) };
+}
+/** The lanes of a way the reader asked for: its steps in order, those of one layer that follow each other together. */
+function askedLanes(flow) {
+  const next = new Map(), lanes = [];
+  for (const e of flow.edges) pushTo(next, e.from, e.to);
+  for (const n of flow.nodes) {
+    const last = lanes[lanes.length - 1], title = laneName(n.layer);
+    if (last && last.title === title) last.nodes.push(n); else lanes.push({ key: lanes.length, title, nodes: [n] });
+  }
+  return { next, lanes };
+}
+/** An answer should be seen to its end: its lanes get narrower to fit, as far as the longest name allows. */
+function askedWidth(flow, lanes) {
+  const longest = Math.max(...flow.nodes.map((n) => n.label.length)), least = clamp(LANE.width + (longest - LANE.text) * 7.3, 180, LANE.width);
+  return Math.ceil(clamp(viewportBox().w / LEAST_LANE_SCALE / lanes, least, LANE.width));
 }
 /** The place of each step when the flow is followed from where it starts. */
 function stepOrder(flow, next) {
@@ -155,14 +171,15 @@ function renderFlowLanes(R, flow) {
   const views = lanes.map((lane) => laneView(lane, limit, next, S));
   S.follow = null;
   R.flow = flow;
-  placeLanes(R, lanes, views, LANE.width);
+  const width = flow.asked ? askedWidth(flow, lanes.length) : LANE.width;
+  placeLanes(R, lanes, views, width);
   lanes.forEach((lane, i) => {
     const V = views[i];
     for (const n of lane.nodes) if (V.open) rowOf.set(n.id, V.back.id);
     for (const row of V.rows) for (const n of row.step ? [row.step] : row.steps || []) rowOf.set(n.id, row.id);
   });
   for (const n of flow.nodes) if (n.nodeId && !byNode.has(n.nodeId)) byNode.set(n.nodeId, n.id);
-  R.lanes = { limit, S, views, width: LANE.width, keys: lanes.map((l) => l.key), has: (id) => byNode.has(id) || rowOf.has(id), rowOf: (id) => rowOf.get(byNode.get(id) || id) || null };
+  R.lanes = { limit, S, views, width, keys: lanes.map((l) => l.key), has: (id) => byNode.has(id) || rowOf.has(id), rowOf: (id) => rowOf.get(byNode.get(id) || id) || null };
   drawFlowEdges(R, foldedEdges(flow, rowOf), R.pos, { path: lanePath });
   drawLaneRows(R);
 }
@@ -352,6 +369,7 @@ function flowGroups(F) {
   const flows = (list, sub) => (list || []).map((flow) => ({ selection: { kind: 'flow', flow }, title: flow.title, sub: sub(flow), also: flow.subtitle, steps: flow.nodes }));
   const pages = (F.website && F.website.children) || [];
   return [
+    ['Your questions', flows(CUR.asked, (f) => `${plural(f.edges.length, 'step')}, ${f.subtitle || f.certainty}`)],
     ['Website map', pages.length ? [{ selection: { kind: 'tree', tree: F.website, title: 'Website map' }, title: 'Pages, sections, components and APIs', sub: plural(pages.length, 'page') }] : []],
     ['User journeys', (F.journeys || []).map((journey) => ({ selection: { kind: 'journey', journey }, title: journey.title, sub: count(journey) }))],
     ['From interface to database', flows(F.crossSystem, count)],
@@ -414,7 +432,7 @@ function panelFlows(body) {
     }
     if (!list.childNodes.length) list.append(h('div', { class: 'empty', text: text ? 'No flow has that in its route, file or steps.' : 'No flows could be derived from static evidence in this repository.' }));
   };
-  body.append(q, list, h('div', { class: 'note', text: 'Flows are reconstructed from static evidence (imports, calls, route registrations, HTTP calls matched to routes). Dashed links are inferred; nothing is shown without code evidence.' }));
+  body.append(q, h('button', { type: 'button', class: 'btn small ask-how', text: 'Ask how one thing reaches another', onclick: askHow }), list, h('div', { class: 'note', text: 'Flows are reconstructed from static evidence (imports, calls, route registrations, HTTP calls matched to routes). Dashed links are inferred; nothing is shown without code evidence.' }));
   fill();
 }
 /** The row if the text is in it; one that only has it in a step says which. */

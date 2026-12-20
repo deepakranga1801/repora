@@ -3,8 +3,8 @@
     {
       "name": "viewer-modules-stand-alone",
       "reason": "These files are inlined into the offline viewer, so they may only import each other and types.",
-      "from": "path:src/graph/impact.ts,src/graph/query-language.ts,src/graph/rules.ts,src/graph/explain.ts,src/graph/guide.ts,src/graph/plan.ts",
-      "mustNotUse": "kind:file -path:src/graph/types.ts,src/graph/impact.ts,src/graph/query-language.ts,src/graph/rules.ts,src/graph/explain.ts,src/graph/guide.ts,src/graph/plan.ts"
+      "from": "path:src/graph/impact.ts,src/graph/query-language.ts,src/graph/rules.ts,src/graph/explain.ts,src/graph/guide.ts,src/graph/plan.ts,src/graph/ask.ts",
+      "mustNotUse": "kind:file -path:src/graph/types.ts,src/graph/impact.ts,src/graph/query-language.ts,src/graph/rules.ts,src/graph/explain.ts,src/graph/guide.ts,src/graph/plan.ts,src/graph/ask.ts"
     },
     {
       "name": "parsers-know-no-graph",
