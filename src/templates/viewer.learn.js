@@ -102,6 +102,7 @@ const RISK_WORDS = { low: 'Low risk', medium: 'Some risk', high: 'High risk', un
 
 /** Opens the panel for one piece of code, or for a request in words. */
 function openPlan(id) {
+  hideHome();
   Object.assign(PLAN, { targets: id ? [id] : [], change: id ? 'edit' : null, uses: null, result: null, for: CUR.G });
   if (id) runPlan();
   STATE.panel = 'plan';

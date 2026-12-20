@@ -14,7 +14,13 @@ export interface GuideStop {
   summary: string;
   basis: 'comment' | 'code';
 }
-export interface GuideChapter { title: string; intro: string; stops: GuideStop[] }
+export interface GuideChapter {
+  title: string;
+  intro: string;
+  stops: GuideStop[];
+  /** Id of the request that the chapter follows. */
+  flow?: string;
+}
 export interface GuideArea { id: string; name: string; files: number; summary: string; relies: string[] }
 export interface ProjectGuide {
   name: string;
@@ -41,16 +47,16 @@ class Tour {
   constructor(readonly g: ArchitectureGraph) { this.ix = graphIndex(g); }
 
   /** Adds a chapter with the files that no earlier chapter showed. A chain keeps its beginning, or it could not be followed. */
-  chapter(title: string, intro: string, picks: Pick[], most: number, chain = false): void {
+  chapter(title: string, intro: string, picks: Pick[], most: number, flow?: string): void {
     const stops: GuideStop[] = [];
     for (const { id, why } of picks) {
       const n = this.ix.byId.get(id), file = ownerOf(this.ix, id);
-      if (!n || !file || (this.seen.has(file.id) && !(chain && id === picks[0].id)) || stops.length >= most) continue;
+      if (!n || !file || (this.seen.has(file.id) && !(flow && id === picks[0].id)) || stops.length >= most) continue;
       this.seen.add(file.id);
       const { text, basis } = summarize(this.g, n.id);
       stops.push({ id, name: n.kind === 'file' ? n.path ?? n.name : `${n.name} in ${file.path ?? file.name}`, path: n.path, why, summary: text, basis });
     }
-    if (stops.length) this.chapters.push({ title, intro, stops });
+    if (stops.length) this.chapters.push({ title, intro, stops, ...(flow ? { flow } : {}) });
   }
 
   files(): GraphNode[] { return this.g.nodes.filter((n) => n.kind === 'file' && !isTestCode(n)); }
@@ -90,7 +96,7 @@ function exampleChapter(t: Tour, inArea?: Set<string>): void {
   if (!best) return;
   const intro = inArea ? `${best.flow.title} passes through this area. Read the steps in this order, also those outside it, to see what the area is for.`
     : `${best.flow.title} passes through as many layers of the program as any request. Read them in this order to see how the parts work together.`;
-  t.chapter('Follow one request', intro, best.path.map((s, i) => ({ id: s.n.id, why: `${i ? 'Next step' : 'It begins here'}: ${s.n.name}.` })), 8, true);
+  t.chapter('Follow one request', intro, best.path.map((s, i) => ({ id: s.n.id, why: `${i ? 'Next step' : 'It begins here'}: ${s.n.name}.` })), 8, best.flow.id);
 }
 
 function dataChapter(t: Tour, inArea?: Set<string>): void {

@@ -6,6 +6,7 @@ const VIEWS = [
 ];
 /** 24-unit line icons. */
 const ICONS = {
+  home: 'M5 4h14v16H5zM8 8h8M8 12h8M8 16h5',
   neural: 'M5 5.500a2 2 0 1 0 0 4 2 2 0 0 0 0-4M5 14.500a2 2 0 1 0 0 4 2 2 0 0 0 0-4M12 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4M19 5.500a2 2 0 1 0 0 4 2 2 0 0 0 0-4M19 14.500a2 2 0 1 0 0 4 2 2 0 0 0 0-4M6.700 8.600l3.600 2.300M6.700 15.400l3.600-2.300M13.700 10.900l3.600-2.300M13.700 13.100l3.600 2.300',
   universe: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5M12 3v6.5M4.2 16.5l5.6-3.2M19.8 16.5l-5.6-3.2',
   orbital: 'M12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5M3.4 15.5C2 12 6 7.600 12 5.700s9 .8 8.600 2.800c-.4 3-4.600 6.500-9.600 8.200s-7 .6-7.600-1.200',
@@ -104,6 +105,7 @@ function buildHud() {
   document.title = `${G.project.name} — Repora`;
   buildBrief();
   const tabs = clear($('view-tabs'));
+  tabs.append(h('button', { id: 'home-tab', class: 'tab', type: 'button', role: 'tab', title: 'Summary (0)', onclick: openHome }, icon('home'), h('span', { text: 'Summary' })));
   for (const [id, label, key] of VIEWS) tabs.append(h('button', { class: 'tab' + (STATE.view === id ? ' active' : ''), type: 'button', role: 'tab', 'aria-selected': STATE.view === id ? 'true' : 'false', title: `${label} (${key})`, 'data-view': id, onclick: () => setView(id) }, icon(id), h('span', { text: label })));
   const dens = clear(document.querySelector('.density'));
   for (const [id, label] of DENSITY) dens.append(h('button', { class: STATE.density === id ? 'active' : '', type: 'button', role: 'radio', 'aria-checked': STATE.density === id ? 'true' : 'false', text: label, onclick: () => setDensity(id) }));
@@ -135,14 +137,14 @@ function setDensity(d) {
 const KEEPS_OPEN = new Set(['filters', 'guide', 'plan']);
 function setView(v, opts = {}) {
   const prev = STATE.view;
-  hideCode();
+  hideCode(); hideHome();
   STATE.view = v;
   if (v === 'hierarchy' && prev !== v && STATE.focus) openInColumns(STATE.focus);
   if (v === 'change') computeChange();
   const defaults = { flow: 'flows', health: 'health', change: 'changes', deps: 'deps' };
   if (defaults[v] && !KEEPS_OPEN.has(STATE.panel)) STATE.panel = defaults[v];
   else if (!KEEPS_OPEN.has(STATE.panel)) STATE.panel = null;
-  for (const b of document.querySelectorAll('#view-tabs .tab')) { const on = b.getAttribute('data-view') === v; b.classList.toggle('active', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); }
+  markHome();
   $('app').classList.toggle('no-density', v === 'flow' || v === 'deps');
   $('app').classList.toggle('in-orbits', v === 'orbital');
   $('app').classList.toggle('flat', v === 'hierarchy' || v === 'flow' || v === 'deps');
@@ -320,6 +322,7 @@ function reveal(id) {
 function navigateTo(id, opts = {}) {
   if (!CUR.byId.has(id)) return;
   if (codeOpen()) { if (openCode(id)) return; hideCode(); }
+  hideHome();
   let view = opts.view || STATE.view;
   if (view === 'flow' && !opts.view) { if (RENDER.lanes && RENDER.lanes.has(id)) RENDER.lanes.S.follow = id; else if (![...RENDER.items.values()].some((it) => it.nodeId === id)) view = 'universe'; }
   if (view === 'deps' && !opts.view && RENDER.lanes && centreOn(id)) { /* the lanes show it */ }
@@ -334,7 +337,7 @@ function navigateTo(id, opts = {}) {
 }
 
 // ---------------------------------------------------------------- side panel
-function togglePanel(name) { STATE.panel = STATE.panel === name ? null : name; renderPanel(); refitSoon(); }
+function togglePanel(name) { hideHome(); STATE.panel = STATE.panel === name ? null : name; renderPanel(); refitSoon(); }
 /** The panel that was drawn last; null starts the next one at its top. */
 let panelShown = null;
 function renderPanel() {
@@ -599,6 +602,7 @@ document.addEventListener('keydown', (ev) => {
   if (ev.key === 'Escape') {
     if (!$('popover').classList.contains('hidden')) { $('popover').classList.add('hidden'); return; }
     if (codeOpen()) { closeCode(); return; }
+    if (homeOpen()) { leaveHome(); return; }
     if (STATE.selected.length) { clearSelection(); return; }
     if (STATE.isolate) { STATE.isolate = null; render(); return; }
     if (RENDER.neural && STATE.within) { keepWithin(null); return; }
@@ -606,7 +610,9 @@ document.addEventListener('keydown', (ev) => {
     return;
   }
   if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
+  if (ev.key === '0') { openHome(); return; }
   if (codeOpen() && codeKey(ev.key)) return;
+  if (homeOpen() && homeKey(ev.key)) return;
   const k = ev.key.toLowerCase();
   const v = VIEWS.find((x) => x[2] === ev.key);
   if (v) { setView(v[0]); return; }
@@ -665,6 +671,7 @@ function addressOf() {
   if (PROJECTS.length > 1) parts.push(['project', CUR.G.project.name]);
   if (STATE.focus) parts.push(['at', STATE.focus]);
   else if (STATE.inside && INSIDE_VIEWS.has(STATE.view)) parts.push(['in', STATE.inside]);
+  if (homeOpen()) parts.push(['summary', 'yes']);
   if (codeOpen()) parts.push(['code', codeNow().id]);
   if (sel && (sel.flow || sel.journey)) parts.push(['flow', (sel.flow || sel.journey).id]);
   return parts.map(([key, value]) => `${key}=${encodeURIComponent(value)}`).join('&');
@@ -693,7 +700,8 @@ function goToPlace(asked) {
   if (node) { if (STATE.view === 'deps') STATE.depFocus = node.id; navigateTo(node.id, { view: STATE.view }); }
   else if (asked.in && CUR.byId.has(asked.in) && INSIDE_VIEWS.has(STATE.view)) enterPart(asked.in);
   const read = !!asked.code && openCode(asked.code);
-  return !!(node || flow || journey || asked.in || read);
+  if (asked.summary && !read) openHome();
+  return !!(node || flow || journey || asked.in || read || asked.summary);
 }
 const projectNamed = (name) => Math.max(0, PROJECTS.findIndex((g) => g.project && g.project.name === name));
 const isView = (id) => VIEWS.some((v) => v[0] === id);
@@ -729,11 +737,11 @@ function boot() {
   const asked = readAddress(), view = asked.view || EMBED_SETTINGS.view;
   if (isView(view)) STATE.view = view;
   selectProject(projectNamed(asked.project));
-  if (!goToPlace(asked)) openingTurn();
+  if (!goToPlace(asked)) { if (isView(view)) openingTurn(); else openHome(); } // whoever asked for a view gets it
   addressReady = true;
   window.addEventListener('hashchange', followAddress);
   if (EMBED_SETTINGS.live) followFile();
-  if (RENDER.neural) setTimeout(fireSignal, 500);
+  if (RENDER.neural && !homeOpen()) setTimeout(fireSignal, 500);
   requestAnimationFrame(() => $('app').classList.remove('booting'));
   requestAnimationFrame(loop);
 }

@@ -570,3 +570,60 @@ textarea.text-input { resize: vertical; min-height: 66px; line-height: 1.4; marg
   .code-acts { flex-wrap: wrap; }
 }
 @media (max-width: 700px) { #code-screen { bottom: 58px; } }
+
+/* ---------- the summary ---------- */
+#home { position: absolute; inset: 0 0 0 var(--rail); z-index: 23; overflow: auto; background: radial-gradient(circle at 78% 150px, #114166 0, var(--plate) 340px, var(--deep) 900px) var(--deep); font-size: 14.5px; }
+.home-page { max-width: 1180px; margin: 0 auto; padding: 52px 40px 48px; }
+.home-head { display: flex; justify-content: space-between; align-items: center; gap: 48px; }
+.home-head > div { min-width: 0; }
+.home-head h2 { margin: 0; font: 400 clamp(32px, 5vw, 54px)/1.08 var(--chart); overflow-wrap: anywhere; }
+.home-about { margin: 14px 0 8px; max-width: 64ch; font-size: 18px; line-height: 1.5; }
+.home-projects { display: block; margin-bottom: 14px; color: var(--faded); }
+.home-projects select { margin-left: 10px; background: var(--panel); border: 1px solid var(--line-strong); border-radius: 4px; padding: 5px 8px; max-width: 100%; }
+.home-doors { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; }
+.home-doors .btn { padding: 9px 18px; font-size: 15px; }
+.home-dial { flex: none; width: 250px; height: 250px; }
+.home-arc { fill: none; stroke-width: 16; cursor: pointer; opacity: .8; transition: stroke-width .15s, opacity .15s; }
+.home-arc.lit { stroke-width: 24; opacity: 1; }
+.home-rim { fill: none; stroke: var(--line-strong); stroke-dasharray: 1 5.66; stroke-width: 6; pointer-events: none; }
+.home-dial text { fill: var(--chalk); font: 400 21px var(--chart); }
+.home-cols { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 56px; margin-top: 44px; }
+.home-part { margin-bottom: 36px; }
+.home-part h3 { margin: 0 0 6px; font: 400 23px/1.25 var(--chart); }
+.home-part > p { margin: 0 0 10px; }
+.home-part > .btn { margin-top: 10px; padding: 4px 11px; font-size: 13px; }
+.home-part ol { list-style: none; margin: 0; padding: 0; }
+.home-area, .home-stops button, .home-steps button, .home-care button { width: 100%; border: 0; background: none; text-align: left; }
+.home-area { display: block; padding: 10px 12px 11px 16px; border-top: 1px solid var(--line); box-shadow: inset 3px 0 0 -1px var(--c); }
+.home-area:hover, .home-area.lit, .home-stops button:hover, .home-steps button:hover, .home-care button:hover { background: rgba(190, 220, 240, .08); }
+.home-area b, .home-stops b { display: block; font-weight: 400; font-size: 16.5px; }
+.home-area span, .home-stops span { display: block; color: var(--faded); overflow-wrap: anywhere; }
+.home-area small { display: block; color: var(--faint); font-size: 13px; }
+.home-part .more { margin-top: 10px; }
+.home-stops { counter-reset: stop; }
+.home-stops li { counter-increment: stop; border-top: 1px solid var(--line); }
+.home-stops button { position: relative; padding: 9px 8px 10px 34px; overflow-wrap: anywhere; }
+.home-stops button::before { content: counter(stop); position: absolute; left: 8px; top: 8px; color: var(--brass); font: 400 18px/1.35 var(--chart); }
+.home-steps { border-left: 1px solid var(--line-strong); margin-left: 8px !important; }
+.home-steps button { position: relative; display: flex; justify-content: space-between; gap: 14px; padding: 6px 8px 6px 20px; }
+.home-steps button::before { content: ""; position: absolute; left: -5px; top: 12px; width: 8px; height: 8px; border-radius: 50%; border: 1px solid var(--sky); background: var(--plate); }
+.home-steps li:first-child button::before { background: var(--brass); border-color: var(--brass); }
+.home-steps b { font-weight: 400; overflow-wrap: anywhere; min-width: 0; }
+.home-steps span { color: var(--faint); flex: none; }
+.home-shape b { font-weight: 400; font-size: 17px; }
+.home-shape b::after { content: "."; }
+.home-care button { display: flex; align-items: baseline; gap: 12px; padding: 7px 8px; border-top: 1px solid var(--line); }
+.home-care b { flex: none; min-width: 30px; text-align: right; font: 400 19px var(--chart); color: var(--amber); }
+.home-note { margin: 8px 0 0; font-size: 13px; }
+#home-tab { margin-bottom: 10px; }
+@media (max-width: 900px) {
+  .home-dial { display: none; }
+  .home-cols { grid-template-columns: minmax(0, 1fr); gap: 0; }
+}
+@media (max-width: 700px) {
+  #home { bottom: 58px; left: 0; }
+  .home-page { padding: 26px 16px 30px; }
+  .home-about { font-size: 16.5px; }
+  .home-cols { margin-top: 32px; }
+  #home-tab { margin-bottom: 0; }
+}
