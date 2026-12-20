@@ -195,6 +195,7 @@ function morePaletteRows() {
 /** Selects several nodes and brings them all into view. */
 function showNodes(ids) {
   const known = ids.filter((id) => CUR.byId.has(id));
+  hideHome();
   if (known.length < 2) { if (known.length) navigateTo(known[0]); return; }
   if (['flow', 'deps'].includes(STATE.view) || (RENDER.neural && !known.every(isNeuron))) setView('universe', { fit: false });
   if (INSIDE_VIEWS.has(STATE.view)) showInDial(known); else known.forEach(reveal);

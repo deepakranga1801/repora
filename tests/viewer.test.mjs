@@ -25,7 +25,7 @@ const BROKEN = /undefined|\bnull\b|NaN|\[object/;
 test('viewer: the page carries the current version of every viewer script, in order', async () => {
   const html = generateHtml(await scanExample('react-ts-app')), dir = new URL('../src/templates/', import.meta.url);
   let at = 0;
-  for (const name of ['viewer.core.js', 'viewer.render.js', 'viewer.dial.js', 'viewer.inside.js', 'viewer.orbits.js', 'viewer.neural.js', 'viewer.columns.js', 'viewer.flows.js', 'viewer.links.js', 'viewer.learn.js', 'viewer.lists.js', 'viewer.health.js', 'viewer.changes.js', 'viewer.details.js', 'viewer.code.js', 'viewer.search.js', 'viewer.ui.js']) {
+  for (const name of ['viewer.core.js', 'viewer.render.js', 'viewer.dial.js', 'viewer.inside.js', 'viewer.orbits.js', 'viewer.neural.js', 'viewer.columns.js', 'viewer.flows.js', 'viewer.links.js', 'viewer.learn.js', 'viewer.lists.js', 'viewer.health.js', 'viewer.changes.js', 'viewer.details.js', 'viewer.code.js', 'viewer.home.js', 'viewer.search.js', 'viewer.ui.js']) {
     const found = html.indexOf(fs.readFileSync(new URL(name, dir), 'utf8'), at);
     assert.ok(found > 0, name);
     at = found;
@@ -37,9 +37,10 @@ test('viewer: every view opens by key and by tab, says so, and draws code of the
     const { g, p } = await open(example), ids = new Set(g.nodes.map((n) => n.id));
     assert.equal(p.text('#project-name'), g.project.name);
     const tabs = p.all('#view-tabs .tab').map((t) => t.textContent);
+    assert.equal(tabs.shift(), 'Summary');
     assert.equal(tabs.length, 8);
     for (const [i, label] of tabs.entries()) {
-      if (i % 2) p.press(String(i + 1)); else p.all('#view-tabs .tab')[i].click();
+      if (i % 2) p.press(String(i + 1)); else p.all('#view-tabs .tab')[i + 1].click();
       p.wait(1000);
       assert.deepEqual(p.all('.tab.active').map((t) => [t.textContent, t.getAttribute('aria-selected')]), [[label, 'true']], example);
       assert.doesNotMatch(p.text('#side-panel') + p.text('#legend') + p.text('#chips') + p.text('#layer-nodes'), BROKEN, `${example}: ${label}`);
@@ -99,6 +100,7 @@ test('viewer: the Impact tab lists who uses a file, and a row leads there', asyn
 
 test('viewer: Shift adds to the selection, Remove takes away, Escape and the empty chart clear it', async () => {
   const { p } = await open('node-backend'), a = 'file:src/app.js', b = 'file:src/server.js';
+  p.press('1');
   clickNode(p, a);
   assert.equal(p.text('#insp-name'), 'app.js');
   clickNode(p, b, { shiftKey: true });
@@ -736,7 +738,7 @@ test('viewer: zoom, isolate and the workspace menu', async () => {
 
 test('viewer: simulated activity runs dots along the links, and stops', async () => {
   const { p } = await open('node-backend');
-  p.press('a'); p.wait(2000);
+  p.press('1'); p.press('a'); p.wait(2000);
   assert.ok(p.all('.packet').length);
   assert.equal(p.$('#activity-btn').getAttribute('aria-pressed'), 'true');
   assert.match(p.text('#chips'), /Simulated activity/);
