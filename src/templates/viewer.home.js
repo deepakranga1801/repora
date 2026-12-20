@@ -27,13 +27,13 @@ function leaveHome() {
 /** The bar on the left says where the reader is: at the summary or in a view. */
 function markHome() {
   for (const b of document.querySelectorAll('#view-tabs button')) {
-    const on = b.id === 'home-tab' ? homeShown : !homeShown && b.getAttribute('data-view') === STATE.view;
+    const on = b.id === 'home-tab' ? homeShown : !homeShown && b.getAttribute('data-view') === tabOf(STATE.view);
     b.classList.toggle('active', on);
     b.setAttribute('aria-selected', on ? 'true' : 'false');
   }
 }
 /** Keys while the summary is open: Enter and Space press what has the focus, and the arrows scroll. Returns true when the chart must not hear the key. */
-const homeKey = (key) => !/^[1-8gpb]$/i.test(key);
+const homeKey = (key) => !/^[1-5gpbm]$/i.test(key);
 
 // ---------------------------------------------------------------- what is said
 /** Findings in everyday words: for one place and for several. */

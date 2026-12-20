@@ -171,6 +171,13 @@ kbd { font: 11px var(--ui); border: 1px solid var(--line-strong); border-radius:
 /* ---------- dock ---------- */
 #dock { position: absolute; bottom: 16px; left: calc(var(--left) + 14px); right: calc(var(--right) + 14px); margin: 0 auto; width: fit-content; max-width: calc(100vw - var(--left) - var(--right) - 28px); z-index: 19; display: flex; align-items: center; gap: 14px; padding: 6px; background: var(--panel); border: 1px solid var(--line-strong); border-radius: 26px; }
 .density { display: flex; }
+#map-shapes { display: none; flex: none; padding-right: 8px; border-right: 1px solid var(--line-strong); }
+.on-map #map-shapes { display: flex; }
+#map-shapes button { display: flex; align-items: center; gap: 6px; border: 0; background: none; color: var(--faded); padding: 6px 9px; border-radius: 18px; white-space: nowrap; }
+#map-shapes button:hover { color: var(--chalk); }
+#map-shapes button[aria-checked="true"] { background: var(--raised); color: var(--brass); }
+#map-shapes svg.icon { width: 19px; height: 19px; }
+#dock.tight #map-shapes button:not([aria-checked="true"]) span { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
 #density-pick { display: none; background: var(--panel); border: 1px solid var(--line-strong); border-radius: 4px; padding: 6px 8px; }
 #dock.tight { gap: 8px; overflow-x: auto; scrollbar-width: none; }
 #dock.tight .density { display: none; }
@@ -250,6 +257,12 @@ input[type=checkbox] { accent-color: var(--brass); width: 15px; height: 15px; ma
 #minimap canvas { display: block; width: 200px; height: 140px; cursor: crosshair; touch-action: none; }
 #minimap.idle { opacity: 0; pointer-events: none; }
 .side-open #minimap:not(.idle) ~ #legend { bottom: 172px; }
+/* the bar is wide on the map: what sits in the corners goes above it */
+@media (max-width: 1760px) {
+  .on-map:not(.side-open) #legend { bottom: 78px; }
+  .on-map #minimap { bottom: 80px; }
+  .on-map.side-open #minimap:not(.idle) ~ #legend { bottom: 234px; }
+}
 
 /* ---------- panels ---------- */
 #inspector { position: absolute; inset: 0 0 0 auto; width: 400px; z-index: 21; display: flex; flex-direction: column; background: var(--panel); border-left: 1px solid var(--line-strong); transform: translateX(100%); transition: transform .32s cubic-bezier(.2, .8, .2, 1), visibility 0s; }

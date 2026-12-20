@@ -135,7 +135,7 @@ test('code screen: a reader walks from code to code and back, and the address fo
   assert.equal(p.text('#inspector h2'), 'total', 'the chart is at the code that was read last');
   p.press('c');
   assert.ok(shown(p));
-  p.press('3');
+  p.named('#map-shapes button', 'Orbits').click();
   assert.ok(!shown(p), 'opening a view leaves the code');
   p.globals.location.hash = `#view=neural&code=${encodeURIComponent(TAX)}`;
   p.send(p.window, 'hashchange'); p.wait(1000);

@@ -11,7 +11,7 @@ import { queryGraph } from '../graph/query-language.js';
 import { checkRules, parseRules, RULES_FILE, type ArchitectureRule } from '../graph/rules.js';
 import { readProjectRules } from '../scanner/rules-file.js';
 import { ALL_FORMATS, prepareOutputDir, writeExports, type ExportFormat } from '../renderer/exporter.js';
-import { generateHtml } from '../renderer/html.js';
+import { generateHtml, VIEW_NAMES, viewNamed } from '../renderer/html.js';
 import { compareProjectScans } from '../sdk/index.js';
 import { assertWithin, assertWithinAny, realpathSafe, safeFileName, SecurityError } from '../utils/paths.js';
 import type { ArchitectureGraph, Issue } from '../graph/types.js';
@@ -27,7 +27,6 @@ export interface McpConfig {
   log?: (msg: string) => void;
 }
 
-const VIEW_MODES = ['neural', 'universe', 'orbital', 'hierarchy', 'flow', 'deps', 'health', 'change'];
 const ignoreSchema = { type: 'array', items: { type: 'string' }, description: 'Extra ignore patterns (folder names, globs like **/*.gen.ts or anchored paths like /legacy). Defaults such as node_modules, .git, dist, build are always applied.' };
 const projectPathSchema = { type: 'string', description: 'Path of the repository to analyse. Must be inside one of the server\'s allowed roots.' };
 const maxFilesSchema = { type: 'integer', minimum: 1, maximum: 200000, description: 'Maximum number of files to scan (default 20000).' };
@@ -49,7 +48,7 @@ const DEFINITIONS: ToolDefinition[] = [
         includeMetrics: { type: 'boolean', default: true, description: 'With includeGraph: include metrics and health data of each node.' },
         outputPath: { type: 'string', description: 'HTML file path or directory for the output. Must be inside the approved output directory. Defaults to the approved output directory.' },
         ignorePatterns: ignoreSchema,
-        viewMode: { type: 'string', enum: VIEW_MODES, default: 'neural', description: 'Initial view of the generated HTML.' },
+        viewMode: { type: 'string', enum: VIEW_NAMES, default: 'map', description: 'View the HTML opens on. layers, circle, orbits and tree are shapes of the map.' },
         maxFiles: maxFilesSchema,
         includeGraph: { type: 'boolean', default: false, description: 'Also return the graph JSON, if it fits into "maxChars". It is very large, and the JSON file is always written.' },
       },
@@ -383,8 +382,8 @@ export class ToolRunner {
 
   private async visualize(args: Args): Promise<Record<string, unknown>> {
     const maxDepth = int(args, 'maxDepth', 1, 4, 4)!;
-    const viewMode = str(args, 'viewMode') ?? 'neural';
-    if (!VIEW_MODES.includes(viewMode)) throw new ToolError(`viewMode must be one of ${VIEW_MODES.join(', ')}`);
+    const viewMode = str(args, 'viewMode') ?? 'map';
+    if (!viewNamed(viewMode)) throw new ToolError(`viewMode must be one of ${VIEW_NAMES.join(', ')}`);
     const g = await this.graphFor(str(args, 'projectPath', true)!, { ignorePatterns: strArr(args, 'ignorePatterns'), maxFiles: int(args, 'maxFiles', 1, 200000), maxDepth, record: true });
     const out = str(args, 'outputPath');
     let htmlPath: string;

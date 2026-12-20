@@ -270,7 +270,7 @@ const STATE = {
   filters: { hiddenDomains: new Set(), hiddenEdges: new Set(['type-import', 'tests']), confirmed: true, inferred: true, minConf: 0, externals: true, packages: false, hideTests: false },
   settings: { stars: true, motion: !PREFERS_REDUCED, labels: 'auto', curvature: 0.22, orbitSpeed: 1, playing: !PREFERS_REDUCED, edges: true },
   activity: false, hierDir: 'steps', hierBy: 'domain', hierSort: 'weight', hierDeps: false, depLevel: 'module', depFocus: null, depLayout: null, depQuery: '', cyclesOnly: false, signal: 'uses',
-  healthMetric: 'score', flowSel: null, flowSteps: 'key', siteLayout: null, flowQuery: '', change: { a: 0, b: 0 }, changeOnly: true, workspace: '',
+  mapShape: 'neural', healthMetric: 'score', flowSel: null, flowSteps: 'key', siteLayout: null, flowQuery: '', change: { a: 0, b: 0 }, changeOnly: true, workspace: '',
 };
 let PROJECTS = [];
 let CUR = null; // current index

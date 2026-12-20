@@ -119,7 +119,7 @@ test('viewer: a watched page reads its file again when the reader returns, and g
   const reloads = (p) => { const r = { count: 0 }; p.globals.location.reload = () => { r.count++; }; return r; };
   const leaveFor = (p, ms) => { p.send(p.window, 'blur'); p.wait(ms); p.send(p.window, 'focus'); };
   const p = openPage(html), loads = reloads(p);
-  p.press('2'); p.wait(1000);
+  p.named('#map-shapes button', 'Circle').click(); p.wait(1000);
   leaveFor(p, 200);
   assert.equal(loads.count, 0, 'a short look elsewhere is nothing');
   leaveFor(p, 5000);

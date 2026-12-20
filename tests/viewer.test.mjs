@@ -37,11 +37,12 @@ test('viewer: every view opens by key and by tab, says so, and draws code of the
     const { g, p } = await open(example), ids = new Set(g.nodes.map((n) => n.id));
     assert.equal(p.text('#project-name'), g.project.name);
     const tabs = p.all('#view-tabs .tab').map((t) => t.textContent);
-    assert.equal(tabs.shift(), 'Summary');
-    assert.equal(tabs.length, 8);
-    for (const [i, label] of tabs.entries()) {
-      if (i % 2) p.press(String(i + 1)); else p.all('#view-tabs .tab')[i + 1].click();
-      p.wait(1000);
+    assert.deepEqual(tabs, ['Summary', 'Map', 'Flows', 'Links', 'Health', 'Changes']);
+    const ways = tabs.slice(1).flatMap((label, i) => [[label, () => p.press(String(i + 1))], [label, () => p.named('#view-tabs .tab', label).click()]]);
+    for (const shape of p.all('#map-shapes button')) ways.push(['Map', () => shape.click()]);
+    assert.equal(ways.length, 14);
+    for (const [label, open] of ways) {
+      open(); p.wait(1000);
       assert.deepEqual(p.all('.tab.active').map((t) => [t.textContent, t.getAttribute('aria-selected')]), [[label, 'true']], example);
       assert.doesNotMatch(p.text('#side-panel') + p.text('#legend') + p.text('#chips') + p.text('#layer-nodes'), BROKEN, `${example}: ${label}`);
       if (label === 'Flows') continue; // its steps have ids of their own
@@ -52,9 +53,38 @@ test('viewer: every view opens by key and by tab, says so, and draws code of the
   }
 });
 
+test('viewer: the map keeps its shape, M goes to the next one, and other views have none', async () => {
+  const { p } = await open('node-backend'), shape = () => p.all('#map-shapes button').filter((b) => b.getAttribute('aria-checked') === 'true').map((b) => b.textContent), onMap = () => p.$('#app').classList.contains('on-map');
+  p.press('1');
+  assert.deepEqual(shape(), ['Layers']);
+  const seen = ['Circle', 'Orbits', 'Tree', 'Layers', 'Circle'].map(() => { p.press('m'); p.wait(1000); assert.ok(onMap() && drawn(p).length > 1); return shape()[0]; });
+  assert.deepEqual(seen, ['Circle', 'Orbits', 'Tree', 'Layers', 'Circle']);
+  p.press('3');
+  assert.ok(!onMap());
+  assert.deepEqual(shape(), []);
+  p.press('1');
+  assert.deepEqual(shape(), ['Circle'], 'the shape it had last');
+  p.press('4'); p.press('m');
+  assert.deepEqual(shape(), ['Circle'], 'M leads back to the map first');
+  for (const key of ['6', '7', '8']) { p.press(key); assert.equal(p.text('.tab.active'), 'Map'); }
+});
+
+test('viewer: a page opens on a view by its everyday name or by the name it had before', async () => {
+  const g = await scanExample('node-backend'), names = { map: 'neural', layers: 'neural', circle: 'universe', orbits: 'orbital', tree: 'hierarchy', flows: 'flow', links: 'deps', health: 'health', changes: 'change' };
+  for (const [name, id] of Object.entries(names)) {
+    for (const view of [name, id]) {
+      const p = openPage(generateHtml(g, { view })), shape = p.all('#map-shapes button').find((b) => b.getAttribute('aria-checked') === 'true');
+      assert.ok(p.$('#home').classList.contains('hidden'), view);
+      assert.equal(shape ? shape.getAttribute('data-shape') : p.$('.tab.active').getAttribute('data-view'), id, view);
+    }
+    assert.ok(openPage(generateHtml(g), { hash: `#view=${id}` }).$('#home').classList.contains('hidden'), `an older link to ${id}`);
+  }
+  for (const view of ['nonsense', 'constructor']) assert.ok(!openPage(generateHtml(g, { view })).$('#home').classList.contains('hidden'), view);
+});
+
 test('viewer: more detail draws more, and reset goes back to the whole chart', async () => {
   const { p } = await open('node-backend');
-  p.press('2');
+  p.named('#map-shapes button', 'Circle').click();
   const counts = ['Overview', 'Standard', 'Detailed', 'Deep'].map((level) => { p.named('.density button', level).click(); p.wait(1000); return drawn(p).length; });
   assert.ok(counts.every((n, i) => !i || n >= counts[i - 1]) && counts[3] > counts[0], counts.join(' → '));
   goTo(p, 'src/services/userService.js');
@@ -100,7 +130,7 @@ test('viewer: the Impact tab lists who uses a file, and a row leads there', asyn
 
 test('viewer: Shift adds to the selection, Remove takes away, Escape and the empty chart clear it', async () => {
   const { p } = await open('node-backend'), a = 'file:src/app.js', b = 'file:src/server.js';
-  p.press('1');
+  p.named('#map-shapes button', 'Layers').click();
   clickNode(p, a);
   assert.equal(p.text('#insp-name'), 'app.js');
   clickNode(p, b, { shiftKey: true });
@@ -166,7 +196,7 @@ test('viewer: keys do nothing while someone types', async () => {
   const field = p.$('#side-panel textarea');
   for (const key of ['g', '2', 'Escape', '/']) p.press(key, { on: field });
   assert.equal(p.text('#side-panel h3'), 'Plan a change');
-  assert.equal(p.text('.tab.active'), 'Neural');
+  assert.equal(p.text('.tab.active'), 'Map');
   assert.ok(!p.isShown('palette'));
   p.press('g', { ctrlKey: true });
   assert.equal(p.text('#side-panel h3'), 'Plan a change', 'shortcuts of the browser are left alone');
@@ -174,7 +204,7 @@ test('viewer: keys do nothing while someone types', async () => {
 
 test('viewer: filters take code off the chart, and reset brings it back', async () => {
   const { g, p } = await open('node-backend');
-  p.press('2'); p.$('#filters-btn').click(); p.wait(1000);
+  p.named('#map-shapes button', 'Circle').click(); p.$('#filters-btn').click(); p.wait(1000);
   const before = drawn(p), domain = g.nodes.find((n) => n.kind === 'domain' && before.filter((id) => id === n.id).length);
   const row = box(p, domain.name);
   row.click();
@@ -192,7 +222,7 @@ test('viewer: filters take code off the chart, and reset brings it back', async 
 
 test('viewer: the flow list can be narrowed, and a flow draws its own steps', async () => {
   const { g, p } = await open('node-backend'), flow = g.flows.backend.find((f) => f.title === 'GET /api/projects');
-  p.press('5');
+  p.press('2');
   const rows = () => p.all('#side-panel .list-item'), all = rows().length;
   p.type('#side-panel input', 'api/projects');
   assert.ok(rows().length && rows().length < all);
@@ -221,7 +251,7 @@ const spot = (el) => el.getAttribute('transform').match(/translate\(([-\d.]+),([
 test('viewer: a big flow fits the window, and every step can be opened', async () => {
   const g = await bigBackend(25), p = openPage(generateHtml(g)), flow = g.flows.backend.find((f) => f.title === 'GET /big/data');
   assert.ok(flow.nodes.length > 30);
-  p.press('5'); openFlow(p, flow.title);
+  p.press('2'); openFlow(p, flow.title);
   const label = (el) => el.querySelector('.lab').textContent, rows = () => p.all('.node'), bundles = () => p.all('.node.bundle');
   const height = () => { const ys = rows().map((r) => spot(r)[1]); return Math.max(...ys) - Math.min(...ys); };
   assert.ok(rows().length < flow.nodes.length && height() < 900, `${rows().length} rows, ${height()} high`);
@@ -256,7 +286,7 @@ test('viewer: a big flow fits the window, and every step can be opened', async (
 
 test('viewer: links of steps that share a row are joined, and none is lost', async () => {
   const g = await bigBackend(25), p = openPage(generateHtml(g)), flow = g.flows.backend.find((f) => f.title === 'GET /big/data');
-  p.press('5'); openFlow(p, flow.title);
+  p.press('2'); openFlow(p, flow.title);
   const load = flow.nodes.find((n) => n.label.endsWith('load')), into = new Set(flow.edges.filter((e) => e.from === load.id).map((e) => e.to));
   const alone = drawn(p).filter((id) => into.has(id)).length, bundles = p.all('.node.bundle').length;
   clickNode(p, load.id); p.wait(1000);
@@ -266,7 +296,7 @@ test('viewer: links of steps that share a row are joined, and none is lost', asy
 
 test('viewer: the search opens the bundle that holds a step', async () => {
   const g = await bigBackend(25), p = openPage(generateHtml(g)), step = g.nodes.find((n) => n.name === 'many24');
-  p.press('5'); openFlow(p, 'GET /big/data');
+  p.press('2'); openFlow(p, 'GET /big/data');
   assert.ok(!drawn(p).includes(step.id));
   goTo(p, 'many24');
   assert.equal(p.text('.tab.active'), 'Flows');
@@ -275,7 +305,7 @@ test('viewer: the search opens the bundle that holds a step', async () => {
 
 test('viewer: many flows are listed by area, and none is left out', async () => {
   const p = openPage(generateHtml(await bigBackend(3, 340)));
-  p.press('5');
+  p.press('2');
   const areas = () => p.all('#side-panel .area').map((a) => [a.querySelector('.area-name').textContent, a.querySelector('.count').textContent]);
   assert.deepEqual(areas(), [['/area0', '10'], ['/area1', '10'], ['/area2', '10'], ['/area3', '10'], ['/bulk', '300'], ['Everything else', '1']]);
   const rows = () => p.all('#side-panel .list-item').length, before = rows();
@@ -291,7 +321,7 @@ test('viewer: many flows are listed by area, and none is left out', async () => 
 
 test('viewer: lanes follow what happens: a trigger first, and what an event sets off after it', async () => {
   const { g, p } = await open('node-backend');
-  p.press('5');
+  p.press('2');
   const x = (n) => spot(p.all('.node').find((el) => el.getAttribute('data-id') === n.id))[0];
   for (const flow of [...g.flows.jobs, ...g.flows.events]) {
     openFlow(p, flow.title);
@@ -308,7 +338,7 @@ test('viewer: the map of a big website opens one page at a time', async () => {
   const files = { 'package.json': '{"name":"site","dependencies":{"next":"14","react":"18"}}', 'components/Nav.tsx': 'export function Nav() { return <nav/>; }\n' };
   for (let i = 0; i < 60; i++) files[`app/p${i}/page.tsx`] = `import { Nav } from '../../components/Nav';\nexport default function P${i}() { return <Nav/>; }\n`;
   const p = openPage(generateHtml(await scan(files)));
-  p.press('5'); p.wait(1000);
+  p.press('2'); p.wait(1000);
   assert.equal(p.all('.lane-title').map((t) => t.textContent)[0], 'Pages');
   assert.match(p.text('.column-count'), /^1–\d+ of 60$/);
   const page = p.all('.node').find((n) => n.querySelector('.lab').textContent === '/p10');
@@ -335,7 +365,7 @@ const allFindings = (p) => {
 
 test('viewer: every finding can be reached, by severity, topic, problem, file and name', async () => {
   const { g, p } = await open('laravel-app'), issues = g.health.issues, severity = issues[0].severity;
-  p.press('7'); p.wait(1000);
+  p.press('4'); p.wait(1000);
   const select = (label) => p.all('#side-panel select').find((s) => s.getAttribute('aria-label') === label);
   assert.equal(allFindings(p).length, issues.length);
   p.choose(select('Grouped by'), 'file');
@@ -355,7 +385,7 @@ test('viewer: every finding can be reached, by severity, topic, problem, file an
 test('viewer: a health topic colours the chart, and the panel follows the reader into a part', async () => {
   const { g, p } = await open('node-backend'), issues = g.health.issues, topic = g.health.categories.find((c) => issues.some((i) => i.category === c.key));
   const about = issues.filter((i) => i.category === topic.key), colours = () => p.all('.node circle').map((c) => c.getAttribute('fill')).join();
-  p.press('7'); p.wait(1000);
+  p.press('4'); p.wait(1000);
   const before = colours(), row = () => p.$(`[data-key="topic:${topic.key}"]`);
   row().click(); p.wait(1000);
   assert.notEqual(colours(), before);
@@ -382,7 +412,7 @@ test('viewer: a broken architecture rule leads to the code that breaks it', asyn
   const g = structuredClone(await scanExample('node-backend'));
   g.rules = checkRules(g, [{ name: 'no-db-file', forbid: 'path:src/db.js kind:file' }, { name: 'no-cycles', noCycles: true }, { name: 'no-app-to-db', from: 'path:src/server.js kind:file', mustNotUse: 'path:src/app.js kind:file' }]);
   const p = openPage(generateHtml(g)), card = (rule) => p.all('#side-panel .issue').find((c) => c.querySelector('.h').textContent.endsWith(rule));
-  p.press('7');
+  p.press('4');
   assert.match(p.text('#side-panel'), /Architecture rules: 3 broken places/);
   card('no-db-file').click(); p.wait(1000);
   assert.equal(p.text('#insp-name'), 'db.js');
@@ -430,7 +460,7 @@ const withHistory = async (n, changed, scans = 3) => {
 
 test('viewer: Changes of a big project starts with the latest scans that differ, and draws only what changed', async () => {
   const paths = Array.from({ length: 10 }, (_, i) => `src/utils/part${i + 5}.js`), g = await withHistory(200, paths), p = openPage(generateHtml(g));
-  p.press('8'); p.wait(1000);
+  p.press('5'); p.wait(1000);
   assert.equal(p.text('.change-head .verdict'), `${paths.length} files changed`);
   assert.match(p.text('#scan-history'), /^2 scans without changes/);
   assert.deepEqual(filesDrawn(p).map((id) => id.replace(/^file:/, '')).sort(), [...paths].sort(), 'all of them, and nothing else');
@@ -449,7 +479,7 @@ test('viewer: Changes of a big project starts with the latest scans that differ,
 
 test('viewer: scans of the same code say that nothing changed, and show the whole project', async () => {
   const p = openPage(generateHtml(await withHistory(30, [])));
-  p.press('8'); p.wait(1000);
+  p.press('5'); p.wait(1000);
   assert.equal(p.text('.change-head .verdict'), 'Nothing changed');
   assert.match(p.text('.change-head'), /All 4 scans hold the same code/);
   assert.match(p.text('#chips'), /Nothing changed between these two scans/);
@@ -528,23 +558,23 @@ test('viewer: names from the scanned code stay text', async () => {
 
 test('viewer: the controls of each view change what it draws', async () => {
   const { g, p } = await open('node-backend'), kindOf = (id) => g.nodes.find((n) => n.id === id)?.kind, select = () => p.$('#view-controls select');
-  p.press('4'); p.wait(1000);
+  p.named('#map-shapes button', 'Tree').click(); p.wait(1000);
   p.choose(select(), 'h'); p.wait(1000);
   const lying = places(p);
   p.choose(select(), 'v'); p.wait(1000);
   assert.notEqual(places(p), lying, 'Hierarchy stands up');
-  p.press('6'); p.wait(1000);
+  p.press('3'); p.wait(1000);
   for (const kind of ['domain', 'file']) {
     p.choose(select(), kind); p.wait(1000);
     assert.ok(drawn(p).some((id) => kindOf(id) === kind) && drawn(p).every((id) => [kind, 'external'].includes(kindOf(id))), kind);
   }
   box(p, 'Cycles only').click(); p.wait(1000);
   assert.deepEqual(drawn(p).sort(), [...new Set(g.health.cycles.flatMap((c) => c.path))].sort(), 'the same cycles as in the Health report');
-  p.press('7'); p.wait(1000);
+  p.press('4'); p.wait(1000);
   const colours = () => p.all('.node circle').map((c) => c.getAttribute('fill')).join(), byHealth = colours();
   p.choose(select(), 'coupling'); p.wait(1000);
   assert.notEqual(colours(), byHealth);
-  p.press('1'); p.wait(1000);
+  p.named('#map-shapes button', 'Layers').click(); p.wait(1000);
   clickNode(p, 'file:src/services/userService.js'); p.wait(1000);
   assert.match(p.text('#signal-chip'), /^The signal from userService\.js reaches/);
   p.choose(select(), 'users'); p.wait(1000);
@@ -563,10 +593,10 @@ const bigProject = () => scan({
 
 test('viewer: Hierarchy opens one branch at a time, and names the way', async () => {
   const { g, p } = await open('node-backend'), node = (id) => g.nodes.find((n) => n.id === id);
-  p.press('4'); p.wait(1000);
+  p.named('#map-shapes button', 'Tree').click(); p.wait(1000);
   assert.deepEqual(titles(p), ['Domains', 'Modules', 'Files']);
   const start = trail(p);
-  p.press('1'); goTo(p, 'src/services/userService.js'); p.press('4'); p.wait(1000);
+  p.named('#map-shapes button', 'Layers').click(); goTo(p, 'src/services/userService.js'); p.named('#map-shapes button', 'Tree').click(); p.wait(1000);
   assert.equal(trail(p).at(-1), 'userService.js', 'it opens at what was selected before');
   p.press('r'); p.wait(1000);
   assert.deepEqual(trail(p), start);
@@ -590,7 +620,7 @@ test('viewer: Hierarchy opens one branch at a time, and names the way', async ()
 
 test('viewer: Hierarchy shows a long list in part, and scrolls through all of it', async () => {
   const g = await bigProject(), p = openPage(generateHtml(g)), file = g.nodes.find((n) => n.path === 'src/utils/part7.js' && n.kind === 'file');
-  p.press('4'); p.wait(1000);
+  p.named('#map-shapes button', 'Tree').click(); p.wait(1000);
   openRow(p, g.nodes.find((n) => n.id === file.parent).parent); openRow(p, file.parent);
   const listed = () => drawn(p).filter((id) => id.startsWith('file:')), first = listed(), page = first.length;
   assert.ok(page > 5 && page < 40);
@@ -615,16 +645,16 @@ test('viewer: Hierarchy shows a long list in part, and scrolls through all of it
 
 test('viewer: Hierarchy follows the search, also deep into a long list', async () => {
   const g = await bigProject(), p = openPage(generateHtml(g));
-  p.press('4'); p.wait(1000);
+  p.named('#map-shapes button', 'Tree').click(); p.wait(1000);
   goTo(p, 'part250.js');
-  assert.equal(p.text('.tab.active'), 'Hierarchy');
+  assert.equal(p.text('.tab.active'), 'Map');
   assert.equal(trail(p).at(-1), 'part250.js');
   assert.ok(p.$('.node[data-id="file:src/utils/part250.js"]').classList.contains('open'));
 });
 
 test('viewer: Hierarchy by folder is the folders on disk', async () => {
   const { g, p } = await open('node-backend');
-  p.press('4'); p.wait(1000);
+  p.named('#map-shapes button', 'Tree').click(); p.wait(1000);
   p.choose(p.all('#view-controls select')[1], 'folder'); p.wait(1000);
   const paths = g.nodes.filter((n) => n.kind === 'file').map((n) => n.path), top = new Set(paths.map((x) => x.split('/')[0]));
   assert.deepEqual(p.all('.node .lab').map((l) => l.textContent).sort(), [...top].sort());
@@ -651,7 +681,7 @@ test('viewer: Hierarchy by folder is the folders on disk', async () => {
 
 test('viewer: Hierarchy goes along with the arrow keys, the order and the filters', async () => {
   const { g, p } = await open('node-backend'), at = () => p.all('.node.open').at(-1)?.getAttribute('data-id'), arrow = (key) => { p.press(key); p.wait(1000); };
-  p.press('4'); p.wait(1000);
+  p.named('#map-shapes button', 'Tree').click(); p.wait(1000);
   openRow(p, g.nodes.find((n) => n.kind === 'domain' && n.name === 'Services')?.id ?? g.nodes.find((n) => n.kind === 'domain').id);
   const domain = at();
   arrow('ArrowDown');
@@ -675,7 +705,7 @@ test('viewer: Hierarchy goes along with the arrow keys, the order and the filter
 
 test('viewer: a whole tree too long for the window starts at its beginning, readable', async () => {
   const p = openPage(generateHtml(await scan(Object.fromEntries(Array.from({ length: 90 }, (_, i) => [`src/part${i % 6}/file${i}.js`, `export const p${i} = 1;\n`])))));
-  p.press('4'); p.choose(p.$('#view-controls select'), 'h'); p.named('.density button', 'Detailed').click(); p.wait(1000);
+  p.named('#map-shapes button', 'Tree').click(); p.choose(p.$('#view-controls select'), 'h'); p.named('.density button', 'Detailed').click(); p.wait(1000);
   assert.match(p.text('#chips'), /Too long to fit/);
   const [, x, y, k] = p.$('#world').getAttribute('transform').match(/translate\(([-\d.]+),([-\d.]+)\) scale\(([\d.]+)/).map(Number);
   const [, nx, ny] = p.$('.node[data-id="project"]').getAttribute('transform').match(/translate\(([-\d.]+),([-\d.]+)/).map(Number);
@@ -685,7 +715,7 @@ test('viewer: a whole tree too long for the window starts at its beginning, read
 
 test('viewer: the orbits move until Space stops them', async () => {
   const { p } = await open('node-backend'), moves = () => { const before = places(p); p.wait(500); return places(p) !== before; };
-  p.press('3'); p.wait(1000);
+  p.named('#map-shapes button', 'Orbits').click(); p.wait(1000);
   assert.ok(moves());
   p.press(' ');
   assert.equal(p.text('#view-controls .btn'), 'Play');
@@ -696,14 +726,14 @@ test('viewer: the orbits move until Space stops them', async () => {
 
 test('viewer: a double click goes inside a part, looks closer, or goes to the code', async () => {
   const { g, p } = await open('node-backend');
-  p.press('2'); p.wait(1000);
+  p.named('#map-shapes button', 'Circle').click(); p.wait(1000);
   const domain = g.nodes.find((n) => n.kind === 'domain' && drawn(p).includes(n.id) && g.nodes.some((k) => k.parent === n.id));
-  p.press('3'); p.wait(1000);
+  p.named('#map-shapes button', 'Orbits').click(); p.wait(1000);
   doubleClick(p, domain.id); p.wait(1000);
   assert.equal(trail(p).at(-1), domain.name);
   p.press('Escape'); p.wait(1000);
   assert.ok(p.$('#crumbs').classList.contains('hidden'));
-  p.press('6'); p.wait(1000);
+  p.press('3'); p.wait(1000);
   p.choose(p.$('#view-controls select'), 'file'); p.wait(1000);
   const all = drawn(p).length;
   doubleClick(p, 'file:src/jobs/cleanup.js');
@@ -711,15 +741,15 @@ test('viewer: a double click goes inside a part, looks closer, or goes to the co
   assert.ok(drawn(p).length < all);
   button(p, 'Show everything').click(); p.wait(1000);
   assert.equal(drawn(p).length, all);
-  p.press('1'); p.wait(1000);
+  p.named('#map-shapes button', 'Layers').click(); p.wait(1000);
   doubleClick(p, 'file:src/app.js');
-  assert.equal(p.text('.tab.active'), 'Universe');
+  assert.equal(p.text('.tab.active'), 'Map');
   assert.ok(drawn(p).includes('file:src/app.js'));
 });
 
 test('viewer: zoom, isolate and the workspace menu', async () => {
   const { g, p } = await open('monorepo'), scale = () => Number(p.$('#world').getAttribute('transform').match(/scale\(([\d.]+)/)[1]);
-  p.press('2'); p.wait(1000);
+  p.named('#map-shapes button', 'Circle').click(); p.wait(1000);
   const start = scale();
   p.$('#zoom-in').click(); p.wait(1000);
   assert.ok(scale() > start);
@@ -738,7 +768,7 @@ test('viewer: zoom, isolate and the workspace menu', async () => {
 
 test('viewer: simulated activity runs dots along the links, and stops', async () => {
   const { p } = await open('node-backend');
-  p.press('1'); p.press('a'); p.wait(2000);
+  p.named('#map-shapes button', 'Layers').click(); p.press('a'); p.wait(2000);
   assert.ok(p.all('.packet').length);
   assert.equal(p.$('#activity-btn').getAttribute('aria-pressed'), 'true');
   assert.match(p.text('#chips'), /Simulated activity/);
@@ -748,7 +778,7 @@ test('viewer: simulated activity runs dots along the links, and stops', async ()
 });
 
 test('viewer: Trace execution follows a known flow, else the calls, else says there is nothing', async () => {
-  const { g, p } = await open('node-backend'), trace = (name) => { p.press('1'); goTo(p, name); button(p, 'Trace execution').click(); p.wait(800); };
+  const { g, p } = await open('node-backend'), trace = (name) => { p.named('#map-shapes button', 'Layers').click(); goTo(p, name); button(p, 'Trace execution').click(); p.wait(800); };
   trace('src/controllers/userController.js');
   assert.equal(p.text('.tab.active'), 'Flows');
   assert.ok(p.all('.packet').length, 'dots run along the flow');
@@ -757,7 +787,7 @@ test('viewer: Trace execution follows a known flow, else the calls, else says th
   assert.ok(calls.length && calls.every((id) => drawn(p).includes(id)));
   trace('errorHandler');
   assert.equal(p.text('#toast'), 'No outgoing execution path found from static evidence');
-  assert.equal(p.text('.tab.active'), 'Neural');
+  assert.equal(p.text('.tab.active'), 'Map');
 });
 
 test('viewer: test files can be hidden, and searching for one brings them back', async () => {
@@ -765,7 +795,7 @@ test('viewer: test files can be hidden, and searching for one brings them back',
   assert.ok(drawn(p).includes(id));
   p.$('#filters-btn').click(); box(p, 'Hide test files').click(); p.wait(1000);
   assert.ok(!drawn(p).includes(id));
-  p.press('2'); goTo(p, 'userService.test.js');
+  p.named('#map-shapes button', 'Circle').click(); goTo(p, 'userService.test.js');
   assert.ok(drawn(p).includes(id));
 });
 
@@ -775,7 +805,7 @@ const detail = (p, level) => { p.named('.density button', level).click(); p.wait
 
 test('viewer: a crowded chart keeps to the names that fit, and every file can still be reached', async () => {
   const g = await manyFiles(300), p = openPage(generateHtml(g)), home = g.nodes.find((n) => n.id === 'file:src/utils/part7.js').parent;
-  p.press('2'); detail(p, 'Detailed');
+  p.named('#map-shapes button', 'Circle').click(); detail(p, 'Detailed');
   assert.ok(filesDrawn(p).length > 20 && filesDrawn(p).length < 100);
   const hidden = 301 - filesDrawn(p).length;
   assert.match(p.text('#chips'), new RegExp(`^${hidden} more behind`));
@@ -797,7 +827,7 @@ test('viewer: names in Orbits stay apart while they move, and every file can sti
   const g = await manyFiles(300), p = openPage(generateHtml(g)), home = g.nodes.find((n) => n.id === 'file:src/utils/part7.js').parent;
   const named = () => p.all('.node').filter((el) => !el.classList.contains('moon') && el.getAttribute('data-id') !== 'project').map((el) => [el.getAttribute('data-id'), ...el.getAttribute('transform').match(/-?[\d.]+/g).map(Number)]);
   const apart = () => { const all = named(); all.forEach(([a, x, y], i) => all.slice(i + 1).forEach(([b, u, v]) => assert.ok(Math.abs(x - u) > 110 || Math.abs(y - v) > 28, `${a} is on ${b}`))); return all.length; };
-  p.press('3'); detail(p, 'Deep');
+  p.named('#map-shapes button', 'Orbits').click(); detail(p, 'Deep');
   assert.ok(apart() > 10);
   const before = places(p);
   for (let i = 0; i < 10; i++) { p.wait(3000); apart(); }
@@ -828,7 +858,7 @@ test('viewer: Neural keeps every name readable, and what does not fit stays in t
   const spots = p.all('.node').map((el) => el.getAttribute('transform').match(/-?[\d.]+/g).map(Number));
   spots.forEach(([x, y], i) => spots.slice(i + 1).forEach(([u, v]) => assert.ok(Math.abs(x - u) > 140 || Math.abs(y - v) > 40, 'names have room')));
   goTo(p, 'src/main.js');
-  assert.match(p.text('#signal-chip'), /reaches 201 of 202 neurons/, 'also those that are not drawn');
+  assert.match(p.text('#signal-chip'), /reaches 201 of 202 dots/, 'also those that are not drawn');
   p.press('Escape'); p.wait(1000);
   const seen = new Set(filesDrawn(p));
   for (let i = 0; i < 60 && drawn(p).includes(after); i++) { clickNode(p, after); p.wait(1000); filesDrawn(p).forEach((id) => seen.add(id)); }
@@ -836,7 +866,7 @@ test('viewer: Neural keeps every name readable, and what does not fit stays in t
   for (let i = 0; i < 60 && drawn(p).includes(before); i++) { clickNode(p, before); p.wait(1000); }
   assert.ok(!drawn(p).includes(before), 'and back to the first page');
   goTo(p, 'src/utils/part180.js');
-  assert.equal(p.text('.tab.active'), 'Neural');
+  assert.equal(p.text('.tab.active'), 'Map');
   assert.ok(drawn(p).includes('file:src/utils/part180.js'), 'the search brings a hidden neuron in');
   p.choose(p.$('#view-controls select'), 'users');
   button(p, 'Show only these').click(); p.wait(1000);
@@ -850,7 +880,7 @@ test('viewer: Neural keeps every name readable, and what does not fit stays in t
 test('viewer: Universe goes inside a part, shows what it is linked with outside, and comes back out', async () => {
   const { g, p } = await open('node-backend'), file = g.nodes.find((n) => n.id === 'file:src/services/userService.js'), module = g.nodes.find((n) => n.id === file.parent), domain = g.nodes.find((n) => n.id === module.parent);
   const within = (id, top) => { let n = g.nodes.find((x) => x.id === id); while (n && n.id !== top) n = g.nodes.find((x) => x.id === n.parent); return !!n; };
-  p.press('2'); p.wait(1000);
+  p.named('#map-shapes button', 'Circle').click(); p.wait(1000);
   const whole = drawn(p);
   goTo(p, 'src/services/userService.js'); button(p, 'Look inside').click(); p.wait(1000);
   assert.deepEqual(trail(p), [g.project.name, domain.name, module.name, 'userService.js']);
@@ -887,7 +917,7 @@ test('viewer: an explanation from a comment is marked as the author’s, and a l
   goTo(p, 'letter'); if (p.text('#insp-kind') !== 'Function') { p.press('/'); p.type('#palette-input', 'letter'); p.all('#palette-results .pr').find((r) => r.querySelector('.k').textContent === 'function').click(); p.wait(1000); }
   assert.equal(p.text('#insp-body .basis'), 'In the author’s own words');
   assert.ok(p.text('#insp-body .lead').includes('leaves out whatever was cancelled'));
-  p.press('2'); p.named('.density button', 'Deep').click(); p.wait(1000);
+  p.named('#map-shapes button', 'Circle').click(); p.named('.density button', 'Deep').click(); p.wait(1000);
   p.send(p.$('.node[data-id="sym:src/letter.js#letter"]'), 'pointermove', { clientX: 5, clientY: 5 }); p.wait(100);
   const tip = p.all('#tooltip .tt-s').map((x) => x.textContent).find((t) => t.startsWith('Turns the orders'));
   assert.ok(tip.length <= 160 && tip.endsWith('…'), tip);
@@ -1200,7 +1230,7 @@ test('viewer: a plan does not outlive its project', async () => {
 // the Links view, one part at a time
 const depRows = (p, way) => p.all('.node').map((n) => n.getAttribute('data-id')).filter((id) => id.startsWith(way + ':')).map((id) => id.slice(way.length + 1));
 const oneAtATime = (p, level = 'file') => {
-  p.press('6'); p.wait(1000);
+  p.press('3'); p.wait(1000);
   p.choose(p.all('#view-controls select')[0], level); p.wait(1000);
   p.choose(p.all('#view-controls select')[1], 'steps'); p.wait(1000);
 };
@@ -1237,7 +1267,7 @@ test('viewer: Links of a big project opens on one part, pages through its list a
   files['src/hub.js'] = Object.keys(files).map((f, i) => `import { part${i} } from './parts/part${i}.js';`).join('\n') + '\nexport const all = [part0];\n';
   files['src/alone.js'] = 'export const alone = 1;\n';
   const p = openPage(generateHtml(await scan({ 'package.json': '{"name":"wide","type":"module"}', ...files })));
-  p.press('6'); p.wait(1000);
+  p.press('3'); p.wait(1000);
   p.choose(p.all('#view-controls select')[0], 'file'); p.wait(1000);
   assert.equal(p.all('#view-controls select')[1].value, 'steps', 'a map of so many is not the first thing shown');
   assert.ok(drawn(p).includes('file:src/hub.js'), 'the best linked part comes first');
@@ -1258,9 +1288,9 @@ test('viewer: Links of a big project opens on one part, pages through its list a
 test('viewer: the address keeps the place, and a copied link leads back to it', async () => {
   const g = await scanExample('node-backend'), html = generateHtml(g);
   const p = openPage(html), id = 'file:src/services/userService.js';
-  p.press('7');
+  p.press('4');
   assert.equal(p.globals.location.hash, '#view=health');
-  p.press('3');
+  p.named('#map-shapes button', 'Orbits').click();
   p.press('k', { ctrlKey: true });
   p.type('#palette-input', 'userService.js');
   p.press('Enter', { on: p.$('#palette-input') });
@@ -1297,7 +1327,7 @@ test('viewer: files of the same name say which folder they are in', async () => 
   const files = { 'package.json': '{"name":"names"}', 'index.js': "import './src/a/index.js';\nimport './src/b/index.js';\nimport './lib/b/index.js';\nimport './src/only.js';\n" };
   for (const f of ['src/a/index.js', 'src/b/index.js', 'lib/b/index.js', 'src/only.js']) files[f] = 'export const x = 1;\n';
   const p = openPage(generateHtml(await scan(files))), label = (id) => p.all('.node').find((n) => n.getAttribute('data-id') === `file:${id}`).querySelectorAll('text').map((t) => t.textContent);
-  p.press('1');
+  p.named('#map-shapes button', 'Layers').click();
   assert.deepEqual(['index.js', 'src/a/index.js', 'src/b/index.js', 'lib/b/index.js', 'src/only.js'].map((id) => label(id).filter((t) => /^in |\.js$/.test(t)).join(' ')),
     ['index.js in the top folder', 'index.js in a', 'index.js in src/b', 'index.js in lib/b', 'only.js']);
 });

@@ -54,10 +54,10 @@ test('summary: every way in leads to its place', async () => {
   const go = async (act) => { const { g, p } = await page('node-backend'); act(p, g); p.wait(1000); assert.ok(!shown(p)); return p; };
   assert.match((await go((p) => door(p, 'Take the tour').click())).text('#side-panel h3'), /Start here/);
   assert.match((await go((p) => door(p, 'Plan a change').click())).text('#side-panel h3'), /Plan a change/);
-  assert.deepEqual(tab(await go((p) => door(p, 'Open the chart').click())), ['Neural']);
-  assert.deepEqual(tab(await go((p) => p.press('Escape'))), ['Neural']);
+  assert.deepEqual(tab(await go((p) => door(p, 'Open the chart').click())), ['Map']);
+  assert.deepEqual(tab(await go((p) => p.press('Escape'))), ['Map']);
   assert.match((await go((p) => p.press('g'))).text('#side-panel h3'), /Start here/);
-  assert.deepEqual(tab(await go((p) => p.press('5'))), ['Flows']);
+  assert.deepEqual(tab(await go((p) => p.press('2'))), ['Flows']);
   const area = await go((p) => p.$('.home-area').click());
   assert.ok(area.text('.tour-name').length);
   const stop = await go((p) => p.$('.home-stops button').click());
@@ -76,14 +76,14 @@ test('summary: keys that move the chart do nothing under it, and it can be opene
   for (const key of ['a', 'f', 'r', '+', 'ArrowDown', ' ', 'c']) p.press(key);
   assert.ok(shown(p));
   assert.equal(p.$('#activity-btn').getAttribute('aria-pressed'), 'false');
-  p.press('2'); p.wait(1000);
+  p.named('#map-shapes button', 'Circle').click(); p.wait(1000);
   assert.equal(p.globals.location.hash, '#view=universe');
   p.press('0');
   assert.ok(shown(p));
   assert.equal(p.globals.location.hash, '#view=universe&summary=yes');
   p.$('#home-tab').click();
   p.press('Escape'); p.wait(1000);
-  assert.deepEqual(tab(p), ['Universe'], 'back to the view that was open');
+  assert.deepEqual(tab(p), ['Map'], 'back to the view that was open');
 });
 
 test('summary: pointing at a part shows its share, and tests come after what they test', async () => {
