@@ -122,7 +122,7 @@ const orbitsOutgrown = () => RENDER.orbital.count !== orbitCount();
 let ORBIT_T = 0;
 let lastOrbitDraw = 0;
 function tickOrbital(dt, now) {
-  if (RENDER.view !== 'orbital' || !RENDER.orbital || !STATE.settings.playing || !STATE.settings.motion) return;
+  if (RENDER.view !== 'orbital' || !RENDER.orbital || !STATE.settings.playing || !STATE.settings.motion || dotCursor) return; // a dot that is being looked at stays where it is
   ORBIT_T += dt;
   if (now - lastOrbitDraw < 33) return;
   lastOrbitDraw = now;

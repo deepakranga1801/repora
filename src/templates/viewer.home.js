@@ -6,6 +6,7 @@ function openHome() {
   homeShown = true;
   hideCode();
   drawHome();
+  coverChart();
   markHome();
   noteAddress();
 }
@@ -14,6 +15,7 @@ function hideHome() {
   if (!homeShown) return;
   homeShown = false;
   $('home').classList.add('hidden');
+  coverChart();
   markHome();
 }
 /** From the summary to the chart, which comes to rest as it does when it is opened. */

@@ -287,6 +287,15 @@ Other exports: `scanProject`, `planChange`, `explainText`, `guideText`, `planTex
 
 ## The viewer
 
+| | |
+|---|---|
+| ![The summary of Repora's own code: what it is, the parts it is made of, the files to read first and how it is doing.](docs/summary.png) | ![The map as Layers: Repora's files in columns from what nothing uses to what everything rests on, with a signal going through them.](docs/map-layers.png) |
+| The page opens on a summary in plain words. | The **Map** as Layers, with a signal going through it. |
+| ![The map as Circle in the light theme: one sector per part of the project around the health score.](docs/map-circle-light.png) | ![Flows: one route of an example API, from the route through middleware, controller and service to the model and the database.](docs/flows.png) |
+| The same map as a Circle, in the light theme. | **Flows**: one request from the route to the database. |
+| ![The code of one function, with the test that uses it on the left and what it calls on the right, each tied to its line.](docs/code.png) | ![Health in the light theme: parts coloured from healthy green to red, and the files to fix first.](docs/health-light.png) |
+| The code of a function, between what uses it and what it uses. | **Health**: what to fix first, on the chart and in a list. |
+
 The page opens on the summary. Five views follow:
 
 | View | What it shows |
@@ -303,7 +312,7 @@ The page opens on the summary. Five views follow:
 
 Interactions:
 
-* **Turn the chart:** drag the rim, or use `←` and `→` to step through domains. Choosing a search result turns the chart until that node is at three o'clock, where its name reads level.
+* **Turn the chart:** drag the rim, or use `Shift` with `←` and `→` to step through domains. Choosing a search result turns the chart until that node is at three o'clock, where its name reads level.
 * **Navigate:** drag to pan, wheel or pinch to zoom, zoom buttons, fit, reset, and a minimap with a draggable viewport (it appears once part of the chart is off screen).
 * **Select:** click to inspect, Shift/Ctrl-click to multi-select, double-click to go inside a part (Circle, Orbits, Health, Changes).
 * **Search:** Ctrl+K or `/` opens the palette. Type several words in any order, such as `orders route`: each has to be in the name, the route or the path, and what is used most comes first. Narrow the results by kind or by area; every match can be reached. When nothing has the words, the closest names are offered. Before you type, it lists what you looked at last. Choosing a result flies to the node, highlights its parent chain and edges, and opens the inspector. The palette also takes [queries](#queries) and can show up to 40 matches together on the chart.
@@ -313,10 +322,12 @@ Interactions:
 * **Inspector:** Overview begins with what the code does, in plain words. Tabs for Overview, Metrics, Links, Impact, Code and Health. Links are listed by the file at the other end, and open one by one. Long lists are grouped by area, nothing is cut off, and a tab with many rows has a field to find one. `B` goes back to what was open before. While Impact is open, the chart rings direct users of the node in coral and everything behind them in amber. Actions: copy path, copy symbol, open source, isolate branch, expand dependency graph, trace execution (animated packets along the path), compare with the last scan.
 * **The code itself** (`C`, or **See the code**): the code of a function in the middle, what uses it on the left, and what it uses on the right, each tied to the line where it is named. Click a name to go on to its code, `B` to go back. A file or class shows what is declared in it. The page holds code only when it was made with `--include-code`; see [Source code in the page](#source-code-in-the-page).
 * **Density:** Overview, Standard, Detailed and Deep. The full function graph is never rendered by default. Large graphs render progressively under a node budget, overflow is clustered, and edges are aggregated and capped.
-* **Controls:** project selector, scan status and timestamp, shortcuts to the most used, weakest and most complex code, filters (domains, edge types, confirmed vs. inferred, minimum confidence, externals, tests), activity simulation, settings (stars, motion, labels, curvature), and export (graph JSON, SVG of the current view, Markdown reports; standalone HTML comes from the CLI, SDK and MCP).
+* **Controls:** project selector, scan status and timestamp, shortcuts to the most used, weakest and most complex code, filters (domains, edge types, confirmed vs. inferred, minimum confidence, externals, tests), activity simulation, settings (colours, stars, motion, labels, curvature), and export (graph JSON, SVG of the current view, Markdown reports; standalone HTML comes from the CLI, SDK and MCP).
 * **Links to a place:** the address always holds the view and what is selected in it. **Copy link** (under More in the details panel, or in the export menu) copies it; it opens the same place for anyone who can open the same file.
 * **Import:** load another `.repora.json` to add a project, or to add snapshots of the same project to the Changes view.
-* **Keyboard:** `0` opens the summary, `1`–`5` switch views, `M` gives the map its next shape, `F` fits, `R` resets, `+`/`-` zoom, `A` toggles activity, `Space` fires a signal in the Layers map and plays or pauses the orbits, `↑`/`↓` pan, `Esc` clears the selection.
+* **Without a mouse:** every dot can be reached with the keyboard. The arrow keys go from dot to dot, a ring shows where you are, and a screen reader hears what the dot is. `Enter` opens it like a click, a second `Enter` goes on to its details, and `Esc` comes back to the chart. `Shift Enter` goes inside, `Ctrl Enter` adds to the selection, and `Shift` with the arrows turns or pans the chart. What lies behind the summary or the code cannot be reached by `Tab`.
+* **Light and dark:** the page follows the computer's setting. The button at the bottom of the left bar, or `T`, switches; Settings can go back to following the computer. The choice is kept for the next page in the same browser. Colours from the scan are darkened on paper until they stand out, and an exported SVG has the colours of the screen.
+* **Keyboard:** `0` opens the summary, `1`–`5` switch views, `M` gives the map its next shape, `T` light or dark, `F` fits, `R` resets, `+`/`-` zoom, `A` toggles activity, `Space` fires a signal in the Layers map and plays or pauses the orbits, `Esc` clears the selection. Settings lists all keys.
 
 ### Source code in the page
 

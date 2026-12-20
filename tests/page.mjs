@@ -188,7 +188,7 @@ class Page {
   opened = []; copied = []; files = new Map(); scrolledTo = null;
   #now = 0; #due = []; #lastId = 0;
 
-  constructor(html) {
+  constructor(html, { light = false, kept = null } = {}) {
     const page = this, document = new Node(this), window = new Target();
     Object.assign(this, { document, window });
     Object.assign(document, {
@@ -199,12 +199,14 @@ class Page {
     });
     parseInto(this, html);
     document.body = document.querySelector('body');
+    document.documentElement = document.querySelector('html');
     const schedule = (run, after = 0) => { this.#due.push({ id: ++this.#lastId, at: this.#now + Math.max(1, after), run }); return this.#lastId; };
     class Blob { constructor(parts) { this.text = parts.join(''); } }
     this.globals = {
       document, window, Node, Blob, location: { hash: '', href: 'file:///scan.html' }, history: { replaceState: (_, __, url) => { this.globals.location.hash = url; } }, innerWidth: this.width, innerHeight: this.height,
       navigator: { clipboard: { writeText: async (text) => { this.copied.push(text); } } },
-      matchMedia: () => ({ matches: false }), performance: { now: () => this.#now },
+      matchMedia: (query) => ({ matches: light && query.includes('light') }),
+      ...(kept && { localStorage: { getItem: (k) => kept.get(k) ?? null, setItem: (k, v) => kept.set(k, String(v)), removeItem: (k) => kept.delete(k) } }), performance: { now: () => this.#now },
       requestAnimationFrame: (run) => schedule(() => run(this.#now), 16), setTimeout: schedule, clearTimeout: (id) => { this.#due = this.#due.filter((t) => t.id !== id); },
       URL: { createObjectURL: (blob) => { const url = `blob:${this.files.size}`; this.files.set(url, blob.text); return url; }, revokeObjectURL() {} },
       XMLSerializer: class { serializeToString(n) { return serialize(n); } },
@@ -254,8 +256,8 @@ class Page {
 }
 
 /** Opens a generated page and lets its opening animation finish. */
-export function openPage(html, { hash = '' } = {}) {
-  const page = new Page(html);
+export function openPage(html, { hash = '', ...more } = {}) {
+  const page = new Page(html, more);
   page.globals.location.hash = hash;
   page.start();
   page.wait(3000);

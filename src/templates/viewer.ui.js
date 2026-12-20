@@ -17,6 +17,8 @@ function nextShape() {
 }
 /** 24-unit line icons. */
 const ICONS = {
+  sun: 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600l1.400 1.400M17 17l1.400 1.400M5.600 18.400l1.400-1.400M17 7l1.400-1.400',
+  moon: 'M19.500 14.500A8 8 0 0 1 9.500 4.500a8 8 0 1 0 10 10z',
   home: 'M5 4h14v16H5zM8 8h8M8 12h8M8 16h5',
   neural: 'M5 5.500a2 2 0 1 0 0 4 2 2 0 0 0 0-4M5 14.500a2 2 0 1 0 0 4 2 2 0 0 0 0-4M12 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4M19 5.500a2 2 0 1 0 0 4 2 2 0 0 0 0-4M19 14.500a2 2 0 1 0 0 4 2 2 0 0 0 0-4M6.700 8.600l3.600 2.300M6.700 15.400l3.600-2.300M13.700 10.900l3.600-2.300M13.700 13.100l3.600 2.300',
   map: 'M9 4L3 6.500v13L9 17l6 2.500 6-2.500V4l-6 2.500zM9 4v13M15 6.500v13',
@@ -404,9 +406,9 @@ function panelFilters(body) {
 function scoreRing(score, size = 74) {
   const r = size / 2 - 6, c = TAU * r;
   const s = sv('svg', { width: size, height: size, viewBox: `0 0 ${size} ${size}` });
-  s.append(sv('circle', { cx: size / 2, cy: size / 2, r, fill: 'none', stroke: 'rgba(190,220,240,.17)', 'stroke-width': 5 }));
+  s.append(sv('circle', { cx: size / 2, cy: size / 2, r, fill: 'none', stroke: 'var(--line)', 'stroke-width': 5 }));
   s.append(sv('circle', { cx: size / 2, cy: size / 2, r, fill: 'none', stroke: healthColor(score), 'stroke-width': 5, 'stroke-linecap': 'round', 'stroke-dasharray': `${(c * clamp(score || 0, 0, 100)) / 100} ${c}`, transform: `rotate(-90 ${size / 2} ${size / 2})` }));
-  s.append(sv('text', { x: size / 2, y: size / 2 + 1, 'text-anchor': 'middle', 'dominant-baseline': 'central', fill: '#ecf3f5', 'font-size': size / 3 }, score == null ? '–' : Math.round(score)));
+  s.append(sv('text', { x: size / 2, y: size / 2 + 1, 'text-anchor': 'middle', 'dominant-baseline': 'central', fill: 'currentColor', 'font-size': size / 3 }, score == null ? '–' : Math.round(score)));
   return s;
 }
 function issueCard(is, withNav = true) {
@@ -500,7 +502,10 @@ function settingsMenu(pop) {
   const chk = (key, after) => h('input', { type: 'checkbox', checked: S[key], onchange: (e) => { S[key] = e.target.checked; if (after) after(); } });
   const labels = h('select', { onchange: (e) => { S.labels = e.target.value; updateLOD(); } }, h('option', { value: 'auto', text: 'By zoom' }), h('option', { value: 'all', text: 'All' }), h('option', { value: 'none', text: 'Selection only' }));
   labels.value = S.labels;
+  const theme = h('select', { onchange: (e) => setTheme(e.target.value) }, h('option', { value: 'auto', text: 'Same as this computer' }), h('option', { value: 'light', text: 'Light' }), h('option', { value: 'dark', text: 'Dark' }));
+  theme.value = THEME.choice;
   pop.append(h('h4', { text: 'Settings' }),
+    row('Colours', theme),
     row('Starfield', chk('stars', drawStars)),
     row('Motion', chk('motion', () => { $('app').classList.toggle('reduced', !S.motion); render({ fit: false }); })),
     row('Links', chk('edges', () => render({ fit: false }))),
@@ -511,7 +516,9 @@ function settingsMenu(pop) {
     h('div', { class: 'note', text: 'This file works offline. It makes no network requests; the scan is embedded in it.' }));
 }
 function shortcutsMenu(pop) {
-  const keys = [['Ctrl K', 'Search'], ['G', 'Start here: a tour of the project'], ['P', 'Plan a change, of the selection if there is one'], ['B', 'Back to what was open before'], ['1 to 8', 'Switch view'], ['← →', 'Turn the chart one domain, or pan'], ['↑ ↓', 'Pan'], ['+ −', 'Zoom'], ['F', 'Fit to screen'], ['R', 'Reset view'], ['A', 'Simulated activity'], ['Space', 'Fire a signal, or play and pause the orbits'], ['Esc', 'Clear the selection, then go back out of a part']];
+  const keys = [['Ctrl K', 'Search'], ['Arrows', 'Go from dot to dot'], ['Enter', 'Open the dot, then go to its details'], ['Shift Enter', 'Go inside it'], ['Ctrl Enter', 'Add it to the selection'], ['Shift Arrows', 'Turn the chart one domain, or pan'], ['Esc', 'Clear the selection, then go back out of a part'],
+    ['0', 'Summary'], ['1 to 5', 'Switch view'], ['M', 'Next shape of the map'], ['G', 'Start here: a tour of the project'], ['P', 'Plan a change, of the selection if there is one'], ['C', 'The code of the selection'], ['B', 'Back to what was open before'],
+    ['+ −', 'Zoom'], ['F', 'Fit to screen'], ['R', 'Reset view'], ['T', 'Light or dark'], ['A', 'Simulated activity'], ['Space', 'Fire a signal, or play and pause the orbits']];
   pop.append(h('h4', { text: 'Keyboard shortcuts' }), h('dl', { class: 'keys' }, ...keys.flatMap(([k, what]) => [h('dt', null, h('kbd', { text: k })), h('dd', { text: what })])));
 }
 function resetAll() {
@@ -608,6 +615,7 @@ $('export-btn').addEventListener('click', (e) => popover(e.currentTarget, export
 $('settings-btn').addEventListener('click', (e) => popover(e.currentTarget, settingsMenu));
 $('activity-btn').addEventListener('click', (e) => { STATE.activity = !STATE.activity; e.currentTarget.setAttribute('aria-pressed', String(STATE.activity)); if (!STATE.activity) stopPackets(); onRendered(RENDER); toast(STATE.activity ? 'Simulated activity on. Dots follow real links; timing is illustrative.' : 'Simulated activity off'); });
 $('insp-close').addEventListener('click', clearSelection);
+$('theme-btn').addEventListener('click', switchTheme);
 $('zoom-in').addEventListener('click', () => zoomBy(1.35));
 $('zoom-out').addEventListener('click', () => zoomBy(1 / 1.35));
 $('zoom-fit').addEventListener('click', () => fitView());
@@ -621,16 +629,19 @@ document.addEventListener('keydown', (ev) => {
     if (!$('popover').classList.contains('hidden')) { $('popover').classList.add('hidden'); return; }
     if (codeOpen()) { closeCode(); return; }
     if (homeOpen()) { leaveHome(); return; }
-    if (STATE.selected.length) { clearSelection(); return; }
+    if (STATE.selected.length) { const inside = $('inspector').contains(document.activeElement); clearSelection(); if (inside) stage.focus(); return; }
     if (STATE.isolate) { STATE.isolate = null; render(); return; }
     if (RENDER.neural && STATE.within) { keepWithin(null); return; }
     leavePart();
     return;
   }
+  if (ev.key === 'Enter' && !homeOpen() && !codeOpen() && chartKey(ev)) { ev.preventDefault(); return; }
   if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
+  if (ev.key.toLowerCase() === 't') { switchTheme(); return; }
   if (ev.key === '0') { openHome(); return; }
   if (codeOpen() && codeKey(ev.key)) return;
   if (homeOpen() && homeKey(ev.key)) return;
+  if (chartKey(ev)) { ev.preventDefault(); return; }
   const k = ev.key.toLowerCase();
   const v = VIEWS.find((x) => x[2] === ev.key);
   if (v) { openView(v[0]); return; }
@@ -644,7 +655,6 @@ document.addEventListener('keydown', (ev) => {
   else if (k === 'b') goBack();
   else if (k === 'c' && STATE.focus) { if (!openCode(STATE.focus)) toast(projectCode() ? 'The page has no code for this' : 'This page holds no source code'); }
   else if (k === 'p') { $('plan-btn').click(); ev.preventDefault(); }
-  else if (ev.key.startsWith('Arrow') && (ev.target === stage || ev.target === document.body)) { arrowKey(ev.key); ev.preventDefault(); }
   else if (k === ' ' && STATE.view === 'neural' && ev.target.tagName !== 'BUTTON') { fireOnRequest(); ev.preventDefault(); }
   else if (k === ' ' && STATE.view === 'orbital') { STATE.settings.playing = !STATE.settings.playing; buildViewControls(); ev.preventDefault(); }
 });
@@ -652,14 +662,6 @@ document.addEventListener('keydown', (ev) => {
 function codeKey(key) {
   if (key.toLowerCase() === 'b') codeBack();
   return !VIEWS.some((v) => v[2] === key);
-}
-function arrowKey(key) {
-  if (RENDER.columns) { columnKey(key); return; }
-  const dx = { ArrowLeft: 1, ArrowRight: -1 }[key] || 0, dy = { ArrowUp: 1, ArrowDown: -1 }[key] || 0;
-  if (dx && RENDER.dial) { stepSector(-dx); return; }
-  fitted = false;
-  const at = cameraGoal();
-  animateCamera({ k: at.k, x: at.x + dx * 90, y: at.y + dy * 90 }, 160);
 }
 let resizeT = 0;
 window.addEventListener('resize', () => { clearTimeout(resizeT); resizeT = setTimeout(() => { initStars(); fitDock(); drawMinimap(); if (fitted) fitView(true); }, 120); });
@@ -740,6 +742,7 @@ function followAddress() {
 function boot() {
   for (const el of document.querySelectorAll('svg[data-icon]')) el.replaceWith(icon(el.getAttribute('data-icon')));
   initStars();
+  showThemeButton();
   $('app').classList.toggle('reduced', !STATE.settings.motion);
   PROJECTS = loadEmbedded();
   if (!PROJECTS.length) {
