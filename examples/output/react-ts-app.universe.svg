@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-354 -377 728 727" width="728" height="727" font-family="Segoe UI, system-ui, sans-serif" role="img" aria-label="acme-dashboard — architecture universe">
+<title>acme-dashboard — architecture universe</title>
+<defs>
+<radialGradient id="sun" cx="40%" cy="38%" r="70%"><stop offset="0%" stop-color="#fffbeb"/><stop offset="35%" stop-color="#fde68a"/><stop offset="75%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#b45309"/></radialGradient>
+<radialGradient id="halo"><stop offset="0%" stop-color="#a78bfa" stop-opacity="0.5"/><stop offset="100%" stop-color="#a78bfa" stop-opacity="0"/></radialGradient>
+<radialGradient id="corona"><stop offset="40%" stop-color="#fbbf24" stop-opacity="0.45"/><stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/></radialGradient>
+<style>.label{fill:#e6ebff;font-size:13px;font-weight:600;text-anchor:middle}.small{fill:#8f9bc7;font-size:9.5px;text-anchor:middle}.orbit{fill:none;stroke:#94a3ff;stroke-opacity:.18;stroke-dasharray:3 7}.orbit.minor{stroke-opacity:.1}.edge{fill:none;stroke:#6d7dff;stroke-opacity:.35}.title{fill:#e6ebff;font-size:20px;font-weight:600}.sub{fill:#8f9bc7;font-size:12px}</style>
+</defs>
+<rect x="-354" y="-377" width="728" height="727" fill="#030612"/>
+<text x="-330" y="-343" class="title">acme-dashboard</text>
+<text x="-330" y="-323" class="sub">typescript · React · React Router — 30 files · 334 LOC · health 89/100 (B) · scanned 2026-12-20T12:55:17.981Z</text>
+<circle cx="0" cy="0" r="245.3" class="orbit"/>
+<circle cx="123.8" cy="-211.7" r="62.3" class="orbit minor"/>
+<circle cx="245.3" cy="-2.6" r="59.3" class="orbit minor"/>
+<circle cx="151.9" cy="192.6" r="48.5" class="orbit minor"/>
+<circle cx="-39.2" cy="242.1" r="49.5" class="orbit minor"/>
+<circle cx="-206.6" cy="132.3" r="50.8" class="orbit minor"/>
+<circle cx="-234.2" cy="-72.8" r="53.0" class="orbit minor"/>
+<circle cx="-98.1" cy="-224.8" r="48.5" class="orbit minor"/>
+<path d="M123.8,-211.7 Q101.5,-58.9 245.3,-2.6" class="edge" stroke-width="3.80"><title>Frontend → Components: 16 relationships</title></path>
+<path d="M245.3,-2.6 Q3.0,-20.7 -234.2,-72.8" class="edge" stroke-width="2.92"><title>Components → Utilities: 8 relationships</title></path>
+<path d="M245.3,-2.6 Q56.7,65.9 -39.2,242.1" class="edge" stroke-width="2.48"><title>Components → Services: 5 relationships</title></path>
+<path d="M123.8,-211.7 Q23.3,8.4 -39.2,242.1" class="edge" stroke-width="2.48"><title>Frontend → Services: 5 relationships</title></path>
+<path d="M245.3,-2.6 Q101.5,-58.9 123.8,-211.7" class="edge" stroke-width="2.10"><title>Components → Frontend: 3 relationships</title></path>
+<path d="M245.3,-2.6 Q109.2,52.3 151.9,192.6" class="edge" stroke-width="1.86"><title>Components → Authentication: 2 relationships</title></path>
+<path d="M123.8,-211.7 Q75.8,-5.3 151.9,192.6" class="edge" stroke-width="1.86"><title>Frontend → Authentication: 2 relationships</title></path>
+<path d="M-98.1,-224.8 Q-91.4,-81.8 -234.2,-72.8" class="edge" stroke-width="1.55"><title>Testing → Utilities: 1 relationships</title></path>
+<circle cx="0" cy="0" r="110.39999999999999" fill="url(#corona)"/>
+<circle cx="0" cy="0" r="46" fill="url(#sun)"><title>acme-dashboard</title></circle>
+<text x="0" y="66" class="label">acme-dashboard</text>
+<g class="moon"><circle cx="155.2" cy="-265.5" r="9.6" fill="#38bdf8" fill-opacity="0.55" stroke="#38bdf8"/><title>src/pages — 4 files</title><text x="155.2" y="-245.9" class="small">src/pages</text></g>
+<g class="moon"><circle cx="184.6" cy="-198.5" r="8.5" fill="#38bdf8" fill-opacity="0.55" stroke="#38bdf8"/><title>src — 2 files</title><text x="184.6" y="-179.9" class="small">src</text></g>
+<g class="moon"><circle cx="130.0" cy="-149.8" r="8.5" fill="#38bdf8" fill-opacity="0.55" stroke="#38bdf8"/><title>src/hooks — 2 files</title><text x="130.0" y="-131.2" class="small">src/hooks</text></g>
+<g class="moon"><circle cx="66.8" cy="-186.7" r="7.8" fill="#38bdf8" fill-opacity="0.55" stroke="#38bdf8"/><title>(root) — 1 files</title><text x="66.8" y="-168.9" class="small">(root)</text></g>
+<g class="moon"><circle cx="82.4" cy="-258.2" r="7.8" fill="#38bdf8" fill-opacity="0.55" stroke="#38bdf8"/><title>src/styles — 1 files</title><text x="82.4" y="-240.4" class="small">src/styles</text></g>
+<g class="planet"><circle cx="123.8" cy="-211.7" r="50.5" fill="url(#halo)" opacity="0.5"/><circle cx="123.8" cy="-211.7" r="25.3" fill="#38bdf8" stroke="#ffffff" stroke-opacity="0.35"/><title>Frontend: 10 files, 141 LOC</title><text x="123.8" y="-170.5" class="label">Frontend</text><text x="123.8" y="-157.5" class="small">10 files · 141 LOC</text></g>
+<g class="moon"><circle cx="304.6" cy="-3.2" r="9.1" fill="#a78bfa" fill-opacity="0.55" stroke="#a78bfa"/><title>components/dashboard — 3 files</title><text x="304.6" y="15.9" class="small">components/dashboard</text></g>
+<g class="moon"><circle cx="245.9" cy="56.7" r="8.5" fill="#a78bfa" fill-opacity="0.55" stroke="#a78bfa"/><title>components/settings — 2 files</title><text x="245.9" y="75.3" class="small">components/settings</text></g>
+<g class="moon"><circle cx="186.0" cy="-1.9" r="8.5" fill="#a78bfa" fill-opacity="0.55" stroke="#a78bfa"/><title>components/users — 2 files</title><text x="186.0" y="16.6" class="small">components/users</text></g>
+<g class="moon"><circle cx="244.6" cy="-61.9" r="7.8" fill="#a78bfa" fill-opacity="0.55" stroke="#a78bfa"/><title>components/layout — 1 files</title><text x="244.6" y="-44.1" class="small">components/layout</text></g>
+<g class="planet"><circle cx="245.3" cy="-2.6" r="49.0" fill="url(#halo)" opacity="0.5"/><circle cx="245.3" cy="-2.6" r="24.5" fill="#a78bfa" stroke="#ffffff" stroke-opacity="0.35"/><title>Components: 8 files, 105 LOC</title><text x="245.3" y="37.9" class="label">Components</text><text x="245.3" y="50.9" class="small">8 files · 105 LOC</text></g>
+<g class="moon"><circle cx="181.9" cy="230.7" r="7.8" fill="#fb7185" fill-opacity="0.55" stroke="#fb7185"/><title>src/store — 1 files</title><text x="181.9" y="248.5" class="small">src/store</text></g>
+<g class="planet"><circle cx="151.9" cy="192.6" r="40.6" fill="url(#halo)" opacity="0.5"/><circle cx="151.9" cy="192.6" r="20.3" fill="#fb7185" stroke="#ffffff" stroke-opacity="0.35"/><title>Authentication: 1 files, 14 LOC</title><text x="151.9" y="228.9" class="label">Authentication</text><text x="151.9" y="241.9" class="small">1 files · 14 LOC</text></g>
+<g class="moon"><circle cx="-47.1" cy="290.9" r="8.5" fill="#34d399" fill-opacity="0.55" stroke="#34d399"/><title>src/services — 2 files</title><text x="-47.1" y="309.5" class="small">src/services</text></g>
+<g class="planet"><circle cx="-39.2" cy="242.1" r="42.5" fill="url(#halo)" opacity="0.5"/><circle cx="-39.2" cy="242.1" r="21.3" fill="#34d399" stroke="#ffffff" stroke-opacity="0.35"/><title>Services: 2 files, 24 LOC</title><text x="-39.2" y="279.4" class="label">Services</text><text x="-39.2" y="292.4" class="small">2 files · 24 LOC</text></g>
+<g class="moon"><circle cx="-249.3" cy="159.6" r="9.6" fill="#c084fc" fill-opacity="0.55" stroke="#c084fc"/><title>(root) — 4 files</title><text x="-249.3" y="179.2" class="small">(root)</text></g>
+<g class="planet"><circle cx="-206.6" cy="132.3" r="45.2" fill="url(#halo)" opacity="0.5"/><circle cx="-206.6" cy="132.3" r="22.6" fill="#c084fc" stroke="#ffffff" stroke-opacity="0.35"/><title>Configuration: 4 files, 19 LOC</title><text x="-206.6" y="170.9" class="label">Configuration</text><text x="-206.6" y="183.9" class="small">4 files · 19 LOC</text></g>
+<g class="moon"><circle cx="-284.8" cy="-88.6" r="9.1" fill="#94a3b8" fill-opacity="0.55" stroke="#94a3b8"/><title>src/utils — 3 files</title><text x="-284.8" y="-69.4" class="small">src/utils</text></g>
+<g class="moon"><circle cx="-183.6" cy="-57.1" r="7.8" fill="#94a3b8" fill-opacity="0.55" stroke="#94a3b8"/><title>src/types — 1 files</title><text x="-183.6" y="-39.3" class="small">src/types</text></g>
+<g class="planet"><circle cx="-234.2" cy="-72.8" r="45.2" fill="url(#halo)" opacity="0.5"/><circle cx="-234.2" cy="-72.8" r="22.6" fill="#94a3b8" stroke="#ffffff" stroke-opacity="0.35"/><title>Utilities: 4 files, 26 LOC</title><text x="-234.2" y="-34.2" class="label">Utilities</text><text x="-234.2" y="-21.2" class="small">4 files · 26 LOC</text></g>
+<g class="moon"><circle cx="-117.5" cy="-269.3" r="7.8" fill="#4ade80" fill-opacity="0.55" stroke="#4ade80"/><title>src/utils — 1 files</title><text x="-117.5" y="-251.5" class="small">src/utils</text></g>
+<g class="planet"><circle cx="-98.1" cy="-224.8" r="40.6" fill="url(#halo)" opacity="0.5"/><circle cx="-98.1" cy="-224.8" r="20.3" fill="#4ade80" stroke="#ffffff" stroke-opacity="0.35"/><title>Testing: 1 files, 5 LOC</title><text x="-98.1" y="-188.5" class="label">Testing</text><text x="-98.1" y="-175.5" class="small">1 files · 5 LOC</text></g>
+</svg>

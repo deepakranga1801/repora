@@ -1,0 +1,8 @@
+{
+  "name": "acme-platform",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Acme platform monorepo (web + api + shared packages)",
+  "workspaces": ["apps/*", "packages/*"],
+  "devDependencies": { "turbo": "^2.0.0", "typescript": "^5.5.0" }
+}

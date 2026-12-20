@@ -1,0 +1,5 @@
+{
+  // path aliases are resolved by the scanner
+  "compilerOptions": { "target": "ES2020", "jsx": "react-jsx", "baseUrl": ".", "paths": { "@/*": ["src/*"] }, "strict": true },
+  "include": ["src"]
+}

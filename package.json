@@ -1,0 +1,52 @@
+{
+  "name": "repotopology",
+  "version": "1.0.0",
+  "description": "Software architecture discovery & visualization: scans a repository, builds a real dependency + execution-flow graph, scores architecture health and renders it as an interactive, offline star chart.",
+  "type": "module",
+  "main": "dist/sdk/index.js",
+  "types": "dist/sdk/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/sdk/index.d.ts",
+      "default": "./dist/sdk/index.js"
+    },
+    "./mcp": {
+      "types": "./dist/mcp/server.d.ts",
+      "default": "./dist/mcp/server.js"
+    }
+  },
+  "bin": {
+    "repotopology": "dist/cli/index.js"
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json && node scripts/copy-templates.mjs",
+    "test": "npm run build && node --test tests/*.test.mjs",
+    "test:only": "node --test tests/*.test.mjs",
+    "examples": "node scripts/generate-examples.mjs",
+    "start": "node dist/cli/index.js",
+    "mcp": "node dist/cli/index.js mcp"
+  },
+  "keywords": [
+    "architecture",
+    "visualization",
+    "dependency-graph",
+    "static-analysis",
+    "mcp",
+    "code-map"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.17"
+  },
+  "dependencies": {
+    "typescript": "^5.9.3",
+    "web-tree-sitter": "^0.27.3"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8"
+  }
+}

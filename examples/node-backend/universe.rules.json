@@ -1,0 +1,17 @@
+{
+  "rules": [
+    {
+      "name": "routes-go-through-controllers",
+      "reason": "Routes only wire requests to controllers, so that the logic can be tested without HTTP.",
+      "from": "path:src/routes/",
+      "mustNotUse": "path:src/services/,src/repositories/,src/models/,src/integrations/"
+    },
+    {
+      "name": "models-only-through-repositories",
+      "reason": "Queries live in one place, so that the database can be changed.",
+      "target": "path:src/models/",
+      "onlyUsedBy": "path:src/repositories/"
+    },
+    { "name": "no-cycles", "noCycles": true }
+  ]
+}

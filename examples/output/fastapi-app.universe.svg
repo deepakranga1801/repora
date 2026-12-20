@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-350 -377 692 716" width="692" height="716" font-family="Segoe UI, system-ui, sans-serif" role="img" aria-label="ledger-api — architecture universe">
+<title>ledger-api — architecture universe</title>
+<defs>
+<radialGradient id="sun" cx="40%" cy="38%" r="70%"><stop offset="0%" stop-color="#fffbeb"/><stop offset="35%" stop-color="#fde68a"/><stop offset="75%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#b45309"/></radialGradient>
+<radialGradient id="halo"><stop offset="0%" stop-color="#a78bfa" stop-opacity="0.5"/><stop offset="100%" stop-color="#a78bfa" stop-opacity="0"/></radialGradient>
+<radialGradient id="corona"><stop offset="40%" stop-color="#fbbf24" stop-opacity="0.45"/><stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/></radialGradient>
+<style>.label{fill:#e6ebff;font-size:13px;font-weight:600;text-anchor:middle}.small{fill:#8f9bc7;font-size:9.5px;text-anchor:middle}.orbit{fill:none;stroke:#94a3ff;stroke-opacity:.18;stroke-dasharray:3 7}.orbit.minor{stroke-opacity:.1}.edge{fill:none;stroke:#6d7dff;stroke-opacity:.35}.title{fill:#e6ebff;font-size:20px;font-weight:600}.sub{fill:#8f9bc7;font-size:12px}</style>
+</defs>
+<rect x="-350" y="-377" width="692" height="716" fill="#030612"/>
+<text x="-326" y="-343" class="title">ledger-api</text>
+<text x="-326" y="-323" class="sub">python · FastAPI · Pydantic · SQLAlchemy · PostgreSQL — 18 files · 222 LOC · health 89/100 (B) · scanned 2026-12-20T12:55:18.784Z</text>
+<circle cx="0" cy="0" r="234.0" class="orbit"/>
+<circle cx="84.2" cy="-218.3" r="53.0" class="orbit minor"/>
+<circle cx="210.6" cy="-101.9" r="54.6" class="orbit minor"/>
+<circle cx="224.9" cy="64.6" r="50.2" class="orbit minor"/>
+<circle cx="132.3" cy="193.0" r="49.5" class="orbit minor"/>
+<circle cx="-19.1" cy="233.2" r="48.5" class="orbit minor"/>
+<circle cx="-161.1" cy="169.6" r="48.5" class="orbit minor"/>
+<circle cx="-232.1" cy="30.0" r="49.5" class="orbit minor"/>
+<circle cx="-199.0" cy="-123.1" r="48.5" class="orbit minor"/>
+<circle cx="-77.8" cy="-220.7" r="48.5" class="orbit minor"/>
+<path d="M84.2,-218.3 Q85.0,-42.3 224.9,64.6" class="edge" stroke-width="3.80"><title>API → Services: 9 relationships</title></path>
+<path d="M224.9,64.6 Q17.5,64.4 -161.1,169.6" class="edge" stroke-width="3.45"><title>Services → Database: 7 relationships</title></path>
+<path d="M84.2,-218.3 Q59.5,-7.0 132.3,193.0" class="edge" stroke-width="3.25"><title>API → Backend: 6 relationships</title></path>
+<path d="M84.2,-218.3 Q81.1,-88.1 210.6,-101.9" class="edge" stroke-width="3.04"><title>API → Authentication: 5 relationships</title></path>
+<path d="M-161.1,169.6 Q-7.9,99.7 132.3,193.0" class="edge" stroke-width="2.80"><title>Database → Backend: 4 relationships</title></path>
+<path d="M84.2,-218.3 Q-31.6,-93.9 -199.0,-123.1" class="edge" stroke-width="2.21"><title>API → Utilities: 2 relationships</title></path>
+<path d="M210.6,-101.9 Q94.3,25.1 132.3,193.0" class="edge" stroke-width="2.21"><title>Authentication → Backend: 2 relationships</title></path>
+<path d="M84.2,-218.3 Q17.9,4.1 -19.1,233.2" class="edge" stroke-width="2.21"><title>API → Background Jobs: 2 relationships</title></path>
+<path d="M210.6,-101.9 Q13.6,18.6 -161.1,169.6" class="edge" stroke-width="2.21"><title>Authentication → Database: 2 relationships</title></path>
+<path d="M-19.1,233.2 Q-49.6,110.8 -161.1,169.6" class="edge" stroke-width="2.21"><title>Background Jobs → Database: 2 relationships</title></path>
+<path d="M210.6,-101.9 Q119.8,-10.3 224.9,64.6" class="edge" stroke-width="1.80"><title>Authentication → Services: 1 relationships</title></path>
+<path d="M-19.1,233.2 Q31.1,117.2 132.3,193.0" class="edge" stroke-width="1.80"><title>Background Jobs → Backend: 1 relationships</title></path>
+<path d="M-77.8,-220.7 Q40.4,-42.9 224.9,64.6" class="edge" stroke-width="1.80"><title>Testing → Services: 1 relationships</title></path>
+<circle cx="0" cy="0" r="110.39999999999999" fill="url(#corona)"/>
+<circle cx="0" cy="0" r="46" fill="url(#sun)"><title>ledger-api</title></circle>
+<text x="0" y="66" class="label">ledger-api</text>
+<g class="moon"><circle cx="103.3" cy="-267.8" r="9.1" fill="#22d3ee" fill-opacity="0.55" stroke="#22d3ee"/><title>app/routers — 3 files</title><text x="103.3" y="-248.6" class="small">app/routers</text></g>
+<g class="moon"><circle cx="65.1" cy="-168.9" r="7.8" fill="#22d3ee" fill-opacity="0.55" stroke="#22d3ee"/><title>app — 1 files</title><text x="65.1" y="-151.1" class="small">app</text></g>
+<g class="planet"><circle cx="84.2" cy="-218.3" r="45.2" fill="url(#halo)" opacity="0.5"/><circle cx="84.2" cy="-218.3" r="22.6" fill="#22d3ee" stroke="#ffffff" stroke-opacity="0.35"/><title>API: 4 files, 54 LOC</title><text x="84.2" y="-179.7" class="label">API</text><text x="84.2" y="-166.7" class="small">4 files · 54 LOC</text></g>
+<g class="moon"><circle cx="259.8" cy="-125.7" r="7.8" fill="#fb7185" fill-opacity="0.55" stroke="#fb7185"/><title>app/routers — 1 files</title><text x="259.8" y="-107.9" class="small">app/routers</text></g>
+<g class="moon"><circle cx="206.6" cy="-47.5" r="7.8" fill="#fb7185" fill-opacity="0.55" stroke="#fb7185"/><title>app — 1 files</title><text x="206.6" y="-29.7" class="small">app</text></g>
+<g class="moon"><circle cx="165.5" cy="-132.6" r="7.8" fill="#fb7185" fill-opacity="0.55" stroke="#fb7185"/><title>app/services — 1 files</title><text x="165.5" y="-114.8" class="small">app/services</text></g>
+<g class="planet"><circle cx="210.6" cy="-101.9" r="44.0" fill="url(#halo)" opacity="0.5"/><circle cx="210.6" cy="-101.9" r="22.0" fill="#fb7185" stroke="#ffffff" stroke-opacity="0.35"/><title>Authentication: 3 files, 39 LOC</title><text x="210.6" y="-63.9" class="label">Authentication</text><text x="210.6" y="-50.9" class="small">3 files · 39 LOC</text></g>
+<g class="moon"><circle cx="273.1" cy="78.5" r="9.1" fill="#34d399" fill-opacity="0.55" stroke="#34d399"/><title>app/services — 3 files</title><text x="273.1" y="97.6" class="small">app/services</text></g>
+<g class="planet"><circle cx="224.9" cy="64.6" r="44.0" fill="url(#halo)" opacity="0.5"/><circle cx="224.9" cy="64.6" r="22.0" fill="#34d399" stroke="#ffffff" stroke-opacity="0.35"/><title>Services: 3 files, 34 LOC</title><text x="224.9" y="102.6" class="label">Services</text><text x="224.9" y="115.6" class="small">3 files · 34 LOC</text></g>
+<g class="moon"><circle cx="160.2" cy="233.8" r="8.5" fill="#60a5fa" fill-opacity="0.55" stroke="#60a5fa"/><title>app — 2 files</title><text x="160.2" y="252.4" class="small">app</text></g>
+<g class="planet"><circle cx="132.3" cy="193.0" r="42.5" fill="url(#halo)" opacity="0.5"/><circle cx="132.3" cy="193.0" r="21.3" fill="#60a5fa" stroke="#ffffff" stroke-opacity="0.35"/><title>Backend: 2 files, 19 LOC</title><text x="132.3" y="230.3" class="label">Backend</text><text x="132.3" y="243.3" class="small">2 files · 19 LOC</text></g>
+<g class="moon"><circle cx="-23.1" cy="281.5" r="7.8" fill="#fbbf24" fill-opacity="0.55" stroke="#fbbf24"/><title>app — 1 files</title><text x="-23.1" y="299.3" class="small">app</text></g>
+<g class="planet"><circle cx="-19.1" cy="233.2" r="40.6" fill="url(#halo)" opacity="0.5"/><circle cx="-19.1" cy="233.2" r="20.3" fill="#fbbf24" stroke="#ffffff" stroke-opacity="0.35"/><title>Background Jobs: 1 files, 15 LOC</title><text x="-19.1" y="269.5" class="label">Background Jobs</text><text x="-19.1" y="282.5" class="small">1 files · 15 LOC</text></g>
+<g class="moon"><circle cx="-194.6" cy="204.8" r="7.8" fill="#10b981" fill-opacity="0.55" stroke="#10b981"/><title>app — 1 files</title><text x="-194.6" y="222.6" class="small">app</text></g>
+<g class="planet"><circle cx="-161.1" cy="169.6" r="40.6" fill="url(#halo)" opacity="0.5"/><circle cx="-161.1" cy="169.6" r="20.3" fill="#10b981" stroke="#ffffff" stroke-opacity="0.35"/><title>Database: 1 files, 28 LOC</title><text x="-161.1" y="205.9" class="label">Database</text><text x="-161.1" y="218.9" class="small">1 files · 28 LOC</text></g>
+<g class="moon"><circle cx="-281.1" cy="36.4" r="8.5" fill="#c084fc" fill-opacity="0.55" stroke="#c084fc"/><title>(root) — 2 files</title><text x="-281.1" y="54.9" class="small">(root)</text></g>
+<g class="planet"><circle cx="-232.1" cy="30.0" r="42.5" fill="url(#halo)" opacity="0.5"/><circle cx="-232.1" cy="30.0" r="21.3" fill="#c084fc" stroke="#ffffff" stroke-opacity="0.35"/><title>Configuration: 2 files, 16 LOC</title><text x="-232.1" y="67.3" class="label">Configuration</text><text x="-232.1" y="80.3" class="small">2 files · 16 LOC</text></g>
+<g class="moon"><circle cx="-240.3" cy="-148.6" r="7.8" fill="#94a3b8" fill-opacity="0.55" stroke="#94a3b8"/><title>app — 1 files</title><text x="-240.3" y="-130.8" class="small">app</text></g>
+<g class="planet"><circle cx="-199.0" cy="-123.1" r="40.6" fill="url(#halo)" opacity="0.5"/><circle cx="-199.0" cy="-123.1" r="20.3" fill="#94a3b8" stroke="#ffffff" stroke-opacity="0.35"/><title>Utilities: 1 files, 11 LOC</title><text x="-199.0" y="-86.8" class="label">Utilities</text><text x="-199.0" y="-73.8" class="small">1 files · 11 LOC</text></g>
+<g class="moon"><circle cx="-93.9" cy="-266.4" r="7.8" fill="#4ade80" fill-opacity="0.55" stroke="#4ade80"/><title>tests — 1 files</title><text x="-93.9" y="-248.6" class="small">tests</text></g>
+<g class="planet"><circle cx="-77.8" cy="-220.7" r="40.6" fill="url(#halo)" opacity="0.5"/><circle cx="-77.8" cy="-220.7" r="20.3" fill="#4ade80" stroke="#ffffff" stroke-opacity="0.35"/><title>Testing: 1 files, 6 LOC</title><text x="-77.8" y="-184.4" class="label">Testing</text><text x="-77.8" y="-171.4" class="small">1 files · 6 LOC</text></g>
+</svg>

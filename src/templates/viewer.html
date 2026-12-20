@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; font-src data:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="generator" content="RepoTopology">
+<title>__UNIVERSE_TITLE__</title>
+<style>/*__UNIVERSE_CSS__*/</style>
+</head>
+<body>
+<div id="app" class="booting">
+  <canvas id="stars" aria-hidden="true"></canvas>
+
+  <svg id="stage" role="application" aria-label="Architecture chart. Arrow keys turn it, Control K searches." tabindex="0">
+    <defs id="defs"></defs>
+    <g id="world">
+      <g id="layer-orbits"></g>
+      <g id="layer-lanes"></g>
+      <g id="layer-edges"></g>
+      <g id="layer-packets"></g>
+      <g id="layer-nodes"></g>
+    </g>
+  </svg>
+
+  <nav id="view-tabs" role="tablist" aria-label="View"></nav>
+
+  <header id="title-plate">
+    <h1 id="project-name"></h1>
+    <label class="field hidden" id="project-field"><span class="sr">Project</span><select id="project-select"></select></label>
+    <label class="field hidden" id="workspace-field"><span class="sr">Workspace</span><select id="workspace-select"></select></label>
+    <div id="scan-status" class="status" aria-live="polite"></div>
+    <section id="brief" aria-label="Where to look first"></section>
+  </header>
+
+  <div id="tools">
+    <button id="search-btn" class="search-trigger" type="button"><svg data-icon="search"></svg><span>Search</span><kbd>Ctrl K</kbd></button>
+    <button class="tool-btn" id="guide-btn" type="button" title="What this project is and what to read first (G)"><svg data-icon="guide"></svg><span>Start here</span></button>
+    <button class="tool-btn" id="plan-btn" type="button" title="See what a change would lead to, before you write it (P)"><svg data-icon="plan"></svg><span>Plan a change</span></button>
+    <button class="icon-btn" id="filters-btn" type="button" title="Filters" aria-label="Filters"><svg data-icon="filters"></svg></button>
+    <button class="icon-btn" id="activity-btn" type="button" title="Simulated activity: illustrative dots along real links" aria-label="Simulated activity" aria-pressed="false"><svg data-icon="activity"></svg></button>
+    <button class="icon-btn" id="export-btn" type="button" title="Export" aria-label="Export"><svg data-icon="export"></svg></button>
+    <button class="icon-btn" id="settings-btn" type="button" title="Settings" aria-label="Settings"><svg data-icon="settings"></svg></button>
+  </div>
+
+  <div id="dock">
+    <div class="density" role="radiogroup" aria-label="Level of detail"></div>
+    <div id="view-controls"></div>
+    <div id="zoom-controls">
+      <button class="icon-btn" id="zoom-out" type="button" title="Zoom out (−)" aria-label="Zoom out"><svg data-icon="minus"></svg></button>
+      <button class="icon-btn" id="zoom-in" type="button" title="Zoom in (+)" aria-label="Zoom in"><svg data-icon="plus"></svg></button>
+      <button class="icon-btn" id="zoom-fit" type="button" title="Fit to screen (F)" aria-label="Fit to screen"><svg data-icon="fit"></svg></button>
+      <button class="icon-btn" id="zoom-reset" type="button" title="Reset view (R)" aria-label="Reset view"><svg data-icon="reset"></svg></button>
+    </div>
+  </div>
+  <div id="chips"></div>
+  <nav id="crumbs" class="hidden" aria-label="Where you are in the project"></nav>
+
+  <aside id="side-panel" class="hidden" aria-label="Panel"></aside>
+  <aside id="inspector" aria-label="Inspector" aria-hidden="true">
+    <div class="insp-head">
+      <div class="insp-title"><div id="insp-back"></div><h2 id="insp-name"></h2><span id="insp-kind" class="kind"></span></div>
+      <button class="icon-btn" id="insp-close" type="button" aria-label="Close inspector"><svg data-icon="close"></svg></button>
+    </div>
+    <div id="insp-path" class="insp-path"></div>
+    <div id="insp-actions" class="insp-actions"></div>
+    <nav id="insp-tabs" class="insp-tabs" role="tablist" aria-label="Details"></nav>
+    <div id="insp-body" class="insp-body"></div>
+  </aside>
+
+  <div id="minimap"><canvas id="minimap-canvas" width="200" height="140" aria-label="Minimap"></canvas></div>
+  <div id="legend" aria-label="Key"></div>
+  <div id="tooltip" role="tooltip"></div>
+  <div id="toast" aria-live="polite"></div>
+
+  <div id="palette" class="overlay hidden" role="dialog" aria-modal="true" aria-label="Search">
+    <div class="palette">
+      <div class="palette-input"><svg data-icon="search"></svg><input id="palette-input" type="text" autocomplete="off" spellcheck="false" aria-label="Search" placeholder="Find a name, or ask: type:function complexity&gt;15"><kbd>Esc</kbd></div>
+      <div id="palette-narrow" class="palette-narrow hidden" aria-label="Narrow the results"></div>
+      <div id="palette-results" class="palette-results" role="listbox"></div>
+      <div class="palette-foot"><span><kbd>↑</kbd> <kbd>↓</kbd> move</span><span><kbd>Enter</kbd> go there</span><span><kbd>Shift Enter</kbd> add to selection</span></div>
+    </div>
+  </div>
+  <div id="popover" class="hidden" role="dialog"></div>
+  <input id="file-input" type="file" accept=".json,application/json" hidden>
+</div>
+<script id="universe-data" type="application/json">__UNIVERSE_DATA__</script>
+<script>/*__UNIVERSE_JS__*/</script>
+</body>
+</html>

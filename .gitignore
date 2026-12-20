@@ -1,0 +1,7 @@
+node_modules/
+dist/
+universe-output/
+*.log
+.tmp-tests/
+.claude/
+.freebuff/

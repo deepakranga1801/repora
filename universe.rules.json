@@ -1,0 +1,34 @@
+{
+  "rules": [
+    {
+      "name": "viewer-modules-stand-alone",
+      "reason": "These files are inlined into the offline viewer, so they may only import each other and types.",
+      "from": "path:src/graph/impact.ts,src/graph/query-language.ts,src/graph/rules.ts,src/graph/explain.ts,src/graph/guide.ts,src/graph/plan.ts",
+      "mustNotUse": "kind:file -path:src/graph/types.ts,src/graph/impact.ts,src/graph/query-language.ts,src/graph/rules.ts,src/graph/explain.ts,src/graph/guide.ts,src/graph/plan.ts"
+    },
+    {
+      "name": "parsers-know-no-graph",
+      "reason": "Parsers describe single files. What files have to do with each other is worked out later.",
+      "from": "path:src/scanner/parsers/",
+      "mustNotUse": "path:src/graph/,src/renderer/,src/cli/,src/mcp/"
+    },
+    {
+      "name": "core-without-interfaces",
+      "reason": "The CLI, MCP server and SDK are built on the core, never the other way round.",
+      "from": "path:src/scanner/,src/graph/,src/history/,src/utils/,src/renderer/",
+      "mustNotUse": "path:src/cli/,src/mcp/,src/sdk/",
+      "indirect": true
+    },
+    {
+      "name": "no-network",
+      "reason": "Scanned code must never leave the machine.",
+      "forbid": "path:src/ imports:node:http*,node:net,node:tls,node:dgram,http,https,http2,net,tls,axios,node-fetch,undici"
+    },
+    { "name": "no-cycles", "noCycles": true },
+    {
+      "name": "no-monster-functions",
+      "severity": "warning",
+      "forbid": "kind:symbol complexity>35 path:src/ -is:test"
+    }
+  ]
+}

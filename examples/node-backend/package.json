@@ -1,0 +1,9 @@
+{
+  "name": "orbit-api",
+  "version": "3.1.0",
+  "description": "Orbit REST API (Express + Mongoose)",
+  "main": "src/server.js",
+  "scripts": { "start": "node src/server.js", "test": "jest" },
+  "dependencies": { "express": "^4.19.0", "mongoose": "^8.5.0", "jsonwebtoken": "^9.0.0", "node-cron": "^3.0.3", "stripe": "^16.0.0", "cors": "^2.8.5" },
+  "devDependencies": { "jest": "^29.7.0", "supertest": "^7.0.0" }
+}

@@ -1,0 +1,7 @@
+services:
+  api:
+    build: .
+  mongo:
+    image: mongo:7
+  redis:
+    image: redis:7

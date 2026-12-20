@@ -1,0 +1,1 @@
+{ "name": "@acme/api", "version": "1.0.0", "main": "src/index.ts", "dependencies": { "express": "^4.19.0", "pg": "^8.12.0", "@acme/shared": "*" } }

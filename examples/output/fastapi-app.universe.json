@@ -1,0 +1,5853 @@
+{
+ "schemaVersion": "1.0",
+ "generatedAt": "2026-12-20T12:55:18.784Z",
+ "tool": {
+  "name": "repotopology",
+  "version": "1.0.0"
+ },
+ "project": {
+  "name": "ledger-api",
+  "description": "Ledger accounting API built with FastAPI",
+  "version": "1.4.0",
+  "stack": [
+   "python",
+   "FastAPI",
+   "Pydantic",
+   "SQLAlchemy",
+   "PostgreSQL"
+  ],
+  "languages": [
+   {
+    "name": "python",
+    "files": 16,
+    "loc": 206
+   }
+  ],
+  "frameworks": [
+   {
+    "name": "FastAPI",
+    "category": "api",
+    "evidence": "requirements.txt → fastapi",
+    "version": "==0.111.0"
+   },
+   {
+    "name": "uvicorn",
+    "category": "runtime",
+    "evidence": "requirements.txt → uvicorn",
+    "version": "==0.30.0"
+   },
+   {
+    "name": "SQLAlchemy",
+    "category": "orm",
+    "evidence": "requirements.txt → sqlalchemy",
+    "version": "==2.0.31"
+   },
+   {
+    "name": "Pydantic",
+    "category": "backend",
+    "evidence": "requirements.txt → pydantic",
+    "version": "==2.8.0"
+   },
+   {
+    "name": "python-jose",
+    "category": "auth",
+    "evidence": "requirements.txt → python-jose",
+    "version": "==3.3.0"
+   },
+   {
+    "name": "passlib",
+    "category": "auth",
+    "evidence": "requirements.txt → passlib",
+    "version": "==1.7.4"
+   },
+   {
+    "name": "Celery",
+    "category": "queue",
+    "evidence": "requirements.txt → celery",
+    "version": "==5.4.0"
+   },
+   {
+    "name": "httpx",
+    "category": "http",
+    "evidence": "requirements.txt → httpx",
+    "version": "==0.27.0"
+   },
+   {
+    "name": "pytest",
+    "category": "testing",
+    "evidence": "requirements.txt → pytest",
+    "version": "==8.2.0"
+   },
+   {
+    "name": "PostgreSQL",
+    "category": "database",
+    "evidence": "requirements.txt → psycopg2-binary",
+    "version": "==2.9.9"
+   }
+  ],
+  "packageManagers": [
+   "pip"
+  ],
+  "entryPoints": [
+   {
+    "path": "app/main.py",
+    "evidence": "conventional entry-point filename"
+   }
+  ],
+  "buildConfig": [],
+  "envFiles": [],
+  "databases": [
+   {
+    "name": "SQLAlchemy",
+    "category": "orm",
+    "evidence": "requirements.txt → sqlalchemy",
+    "version": "==2.0.31"
+   },
+   {
+    "name": "PostgreSQL",
+    "category": "database",
+    "evidence": "requirements.txt → psycopg2-binary",
+    "version": "==2.9.9"
+   }
+  ],
+  "apiFrameworks": [
+   "FastAPI"
+  ],
+  "testFrameworks": [
+   "pytest"
+  ],
+  "infrastructure": [],
+  "workspaces": [
+   {
+    "name": "ledger-api",
+    "path": "",
+    "manifest": "pyproject.toml",
+    "ecosystem": "pypi"
+   },
+   {
+    "name": "ledger-api",
+    "path": "",
+    "manifest": "requirements.txt",
+    "ecosystem": "pypi"
+   }
+  ],
+  "isMonorepo": false,
+  "boundaries": {
+   "client": 0,
+   "server": 16,
+   "shared": 0,
+   "infra": 2
+  },
+  "totals": {
+   "files": 18,
+   "loc": 222,
+   "sloc": 155,
+   "domains": 9,
+   "modules": 12,
+   "functions": 22,
+   "classes": 7,
+   "routes": 6,
+   "models": 5,
+   "externalDependencies": 7,
+   "declaredDependencies": 10,
+   "internalEdges": 66
+  },
+  "externals": [
+   {
+    "name": "sqlalchemy",
+    "ecosystem": "pypi",
+    "files": 5
+   },
+   {
+    "name": "fastapi",
+    "ecosystem": "pypi",
+    "files": 5
+   },
+   {
+    "name": "pydantic",
+    "ecosystem": "pypi",
+    "files": 1
+   },
+   {
+    "name": "jose",
+    "ecosystem": "pypi",
+    "files": 1
+   },
+   {
+    "name": "passlib",
+    "ecosystem": "pypi",
+    "files": 1
+   },
+   {
+    "name": "celery",
+    "ecosystem": "pypi",
+    "files": 1
+   },
+   {
+    "name": "httpx",
+    "ecosystem": "pypi",
+    "files": 1
+   }
+  ]
+ },
+ "nodes": [
+  {
+   "id": "project",
+   "kind": "project",
+   "name": "ledger-api",
+   "type": "project",
+   "description": "Ledger accounting API built with FastAPI",
+   "metrics": {
+    "loc": 222,
+    "sloc": 155,
+    "size": 5773,
+    "files": 18,
+    "functions": 16,
+    "classes": 7,
+    "complexity": 3,
+    "totalComplexity": 22,
+    "cognitive": 2,
+    "fanIn": 0,
+    "fanOut": 7,
+    "transitive": 0,
+    "children": 9
+   },
+   "meta": {
+    "version": "1.4.0",
+    "stack": [
+     "python",
+     "FastAPI",
+     "Pydantic",
+     "SQLAlchemy",
+     "PostgreSQL"
+    ],
+    "healthScore": 89
+   },
+   "health": {
+    "score": 89,
+    "complexityScore": 100,
+    "couplingScore": 100,
+    "level": "good",
+    "issues": []
+   }
+  },
+  {
+   "id": "domain:Backend",
+   "kind": "domain",
+   "name": "Backend",
+   "type": "Backend",
+   "parent": "project",
+   "description": "Server bootstrap and backend modules",
+   "metrics": {
+    "loc": 19,
+    "sloc": 12,
+    "size": 330,
+    "files": 2,
+    "functions": 1,
+    "classes": 1,
+    "complexity": 1,
+    "totalComplexity": 1,
+    "cognitive": 0,
+    "fanIn": 4,
+    "fanOut": 0,
+    "transitive": 0,
+    "children": 1
+   },
+   "meta": {
+    "color": "#60a5fa",
+    "layer": 3,
+    "icon": "⚙"
+   },
+   "health": {
+    "score": 100,
+    "complexityScore": 100,
+    "couplingScore": 100,
+    "level": "good",
+    "issues": []
+   }
+  },
+  {
+   "id": "module:Backend:app",
+   "kind": "module",
+   "name": "app",
+   "type": "module",
+   "parent": "domain:Backend",
+   "path": "app",
+   "domain": "Backend",
+   "workspace": "",
+   "metrics": {
+    "loc": 19,
+    "sloc": 12,
+    "size": 330,
+    "files": 2,
+    "functions": 1,
+    "classes": 1,
+    "complexity": 1,
+    "totalComplexity": 1,
+    "cognitive": 0,
+    "fanIn": 4,
+    "fanOut": 0,
+    "transitive": 0,
+    "children": 2
+   },
+   "description": "1 module, 1 util",
+   "health": {
+    "score": 100,
+    "complexityScore": 100,
+    "couplingScore": 100,
+    "level": "good",
+    "issues": []
+   }
+  },
+  {
+   "id": "file:app/__init__.py",
+   "kind": "file",
+   "name": "__init__.py",
+   "type": "module",
+   "parent": "module:Backend:app",
+   "path": "app/__init__.py",
+   "domain": "Backend",
+   "workspace": "",
+   "language": "python",
+   "description": "",
+   "metrics": {
+    "loc": 1,
+    "sloc": 0,
+    "size": 0,
+    "files": 1,
+    "functions": 0,
+    "classes": 0,
+    "complexity": 0,
+    "totalComplexity": 0,
+    "cognitive": 0,
+    "fanIn": 0,
+    "fanOut": 0,
+    "transitive": 0,
+    "children": 0,
+    "exports": 0,
+    "imports": 0
+   },
+   "meta": {
+    "side": "server",
+    "roleConfidence": 4,
+    "hash": "da39a3ee5e6b",
+    "mtime": "2026-12-18T14:57:52.002Z"
+   },
+   "health": {
+    "score": 99,
+    "complexityScore": 100,
+    "couplingScore": 100,
+    "level": "good",
+    "issues": [
+     "orphan-file:file:app/__init__.py:0"
+    ]
+   }
+  },
+  {
+   "id": "file:app/db.py",
+   "kind": "file",
+   "name": "db.py",
+   "type": "util",
+   "parent": "module:Backend:app",
+   "path": "app/db.py",
+   "domain": "Backend",
+   "workspace": "",
+   "language": "python",
+   "description": "",
+   "metrics": {
+    "loc": 18,
+    "sloc": 12,
+    "size": 330,
+    "files": 1,
+    "functions": 1,
+    "classes": 1,
+    "complexity": 1,
+    "totalComplexity": 1,
+    "cognitive": 0,
+    "fanIn": 5,
+    "fanOut": 0,
+    "transitive": 0,
+    "children": 2,
+    "exports": 0,
+    "imports": 2
+   },
+   "meta": {
+    "side": "server",
+    "roleConfidence": 1,
+    "imports": [
+     "sqlalchemy {create_engine}",
+     "sqlalchemy.orm {sessionmaker, DeclarativeBase}"
+    ],
+    "hash": "5037381eb471",
+    "mtime": "2026-12-18T14:57:52.002Z"
+   },
+   "health": {
+    "score": 100,
+    "complexityScore": 100,
+    "couplingScore": 100,
+    "level": "good",
+    "issues": []
+   }
+  },
+  {
+   "id": "domain:API",
+   "kind": "domain",
+   "name": "API",
+   "type": "API",
+   "parent": "project",
+   "description": "HTTP routes, controllers and endpoint handlers",
+   "metrics": {
+    "loc": 54,
+    "sloc": 37,
+    "size": 1590,
+    "files": 4,
+    "functions": 5,
+    "classes": 0,
+    "complexity": 1,
+    "totalComplexity": 5,
+    "cognitive": 0,
+    "fanIn": 0,
+    "fanOut": 5,
+    "transitive": 0,
+    "children": 2
+   },
+   "meta": {
+    "color": "#22d3ee",
+    "layer": 2,
+    "icon": "⇄"
+   },
+   "health": {
+    "score": 99,
+    "complexityScore": 100,
+    "couplingScore": 100,
+    "level": "good",
+    "issues": []
+   }
+  },
+  {
+   "id": "module:API:app",
+   "kind": "module",
+   "name": "app",
+   "type": "api-route",
+   "parent": "domain:API",
+   "path": "app",
+   "domain": "API",
+   "workspace": "",
+   "metrics": {
+    "loc": 13,
+    "sloc": 9,
+    "size": 333,
+    "files": 1,
+    "functions": 1,
+    "classes": 0,
+    "complexity": 1,
+    "totalComplexity": 1,
+    "cognitive": 0,
+    "fanIn": 0,
+    "fanOut": 2,
+    "transitive": 0,
+    "children": 1
+   },
+   "description": "1 api-route",
+   "health": {
+    "score": 99,
+    "complexityScore": 100,
+    "couplingScore": 100,
+    "level": "good",
+    "issues": []
+   }
+  },
+  {
+   "id": "file:app/main.py",
+   "kind": "file",
+   "name": "main.py",
+   "type": "api-route",
+   "parent": "module:API:app",
+   "path": "app/main.py",
+   "domain": "API",
+   "workspace": "",
+   "language": "python",
+   "description": "api-route: 1 route declaration(s); entry: declared entry point",
+   "metrics": {
+    "loc": 13,
+    "sloc": 9,
+    "size": 333,
+    "files": 1,
+    "functions": 1,
+    "classes": 0,
+    "complexity": 1,
+    "totalComplexity": 1,
+    "cognitive": 0,
+    "fanIn": 0,
+    "fanOut": 4,
+    "transitive": 13,
+    "children": 2,
+    "exports": 0,
+    "imports": 2
+   },
+   "meta": {
+    "side": "server",
+    "roleConfidence": 0.6,
+    "isEntry": true,
+    "flags": [
+     "app-root"
+    ],
+    "imports": [
+     "fastapi {FastAPI}",
+     "app.routers {accounts, transactions, auth}"
+    ],
+    "hash": "72fd6520add2",
+    "mtime": "2026-12-18T14:57:52.002Z"
+   },
+   "health": {
+    "score": 99,
+    "complexityScore": 100,
+    "couplingScore": 100,
+    "level": "good",
+    "issues": [
+     "missing-tests:file:app/main.py:0"
+    ]
+   }
+  },
+  {
+   "id": "domain:Database",
+   "kind": "domain",
+   "name": "Database",
+   "type": "Database",
+   "parent": "project",
+   "description": "Models, repositories, schemas and migrations",
+   "metrics": {
+    "loc": 28,
+    "sloc": 21,
+    "size": 842,
+    "files": 1,
+    "functions": 0,
+    "classes": 3,
+    "complexity": 0,
+    "totalComplexity": 0,
+    "cognitive": 0,
+    "fanIn": 3,
+    "fanOut": 1,
+    "transitive": 0,
+    "children": 1
+   },
+   "meta": {
+    "color": "#10b981",
+    "layer": 4,
+    "icon": "⛁"
+   },
+   "health": {
+    "score": 100,
+    "complexityScore": 100,
+    "couplingScore": 100,
+    "level": "good",
+    "issues": []
+   }
+  },
+  {
+   "id": "module:Database:app",
+   "kind": "module",
+   "name": "app",
+   "type": "model",
+   "parent": "domain:Database",
+   "path": "app",
+   "domain": "Database",
+   "workspace": "",
+   "metrics": {
+    "loc": 28,
+    "sloc": 21,
+    "size": 842,
+    "files": 1,
+    "functions": 0,
+    "classes": 3,
+    "complexity": 0,
+    "totalComplexity": 0,
+    "cognitive": 0,
+    "fanIn": 3,
+    "fanOut": 1,
+    "transitive": 0,
+    "children": 1
+   },
+   "description": "1 model",
+   "health": {
+    "score": 100,
+    "complexityScore": 100,
+    "couplingScore": 100,
+    "level": "good",
+    "issues": []
+   }
+  },
+  {
+   "id": "file:app/models.py",
+   "kind": "file",
+   "name": "models.py",
+   "type": "model",
+   "parent": "module:Database:app",
+   "path": "app/models.py",
+   "domain": "Database",
+   "workspace": "",
+   "language": "python",
+   "description": "model: file convention (^|\\/)models\\.py$; model: 3 data model(s)",
+   "metrics": {
+    "loc": 28,
+    "sloc": 21,
+    "size": 842,
+    "files": 1,
+    "functions": 0,
+    "classes": 3,
+    "complexity": 0,
+    "totalComplexity": 0,
+    "cognitive": 0,
+    "fanIn": 4,
+    "fanOut": 1,
+    "transitive": 1,
+    "children": 3,
+    "exports": 0,
+    "imports": 3
+   },
+   "meta": {
+    "side": "server",
+    "roleConfidence": 1,
+    "imports": [
+     "sqlalchemy {Column, Integer, String, ForeignKey, Numeric}",
+     "sqlalchemy.orm {relationship}",
+     "app.db {Base}"
+    ],
+    "hash": "64d7aee8eafc",
+    "mtime": "2026-12-18T14:57:52.002Z"
+   },
+   "health": {
+    "score": 100,
+    "complexityScore": 100,
+    "couplingScore": 100,
+    "level": "good",
+    "issues": []
+   }
+  },
+  {
+   "id": "module:API:app/routers",
+   "kind": "module",
+   "name": "app/routers",
+   "type": "api-route",
+   "parent": "domain:API",
+   "path": "app/routers",
+   "domain": "API",
+   "workspace": "",
+   "metrics": {
+    "loc": 41,
+    "sloc": 28,
+    "size": 1257,
+    "files": 3,
+    "functions": 4,
+    "classes": 0,
+    "complexity": 1,
+    "totalComplexity": 4,
+    "cognitive": 0,
+    "fanIn": 1,
+    "fanOut": 5,
+    "transitive": 0,
+    "children": 3
+   },
+   "description": "3 api-route",
+   "health": {
+    "score": 99,
+    "complexityScore": 100,
+    "couplingScore": 100,
+    "level": "good",
+    "issues": []
+   }
+  },
+  {
+   "id": "file:app/routers/__init__.py",
+   "kind": "file",
+   "name": "__init__.py",
+   "type": "api-route",
+   "parent": "module:API:app/routers",
+   "path": "app/routers/__init__.py",
+   "domain": "API",
+   "workspace": "",
+   "language": "python",
+   "description": "",
+   "metrics": {
+    "loc": 1,
+    "sloc": 0,
+    "size": 0,
+    "files": 1,
+    "functions": 0,
+    "classes": 0,
+    "complexity": 0,
+    "totalComplexity": 0,
+    "cognitive": 0,
+    "fanIn": 1,
+    "fanOut": 0,
+    "transitive": 0,
+    "children": 0,
+    "exports": 0,
+    "imports": 0
+   },
+   "meta": {
+    "side": "server",
+    "roleConfidence": 1,
+    "hash": "da39a3ee5e6b",
+    "mtime": "2026-12-18T14:57:52.006Z"
+   },
+   "health": {
+    "score": 99,
+    "complexityScore": 100,
+    "couplingScore": 100,
+    "level": "good",
+    "issues": [
+     "missing-tests:file:app/routers/__init__.py:0"
+    ]
+   }
+  },
+  {
+   "id": "file:app/routers/accounts.py",
+   "kind": "file",
+   "name": "accounts.py",
+   "type": "api-route",
+   "parent": "module:API:app/routers",
+   "path": "app/routers/accounts.py",
+   "domain": "API",
+   "workspace": "",
+   "language": "python",
+   "description": "api-route: 3 route declaration(s)",
+   "metrics": {
+    "loc": 24,
+    "sloc": 16,
+    "size": 759,
+    "files": 1,
+    "functions": 3,
+    "classes": 0,
+    "complexity": 1,
+    "totalComplexity": 3,
+    "cognitive": 0,
+    "fanIn": 1,
+    "fanOut": 4,
+    "transitive": 5,
+    "children": 6,
+    "exports": 0,
+    "imports": 6
+   },
+   "meta": {
+    "side": "server",
+    "roleConfidence": 1,
+    "imports": [
+     "fastapi {APIRouter, Depends}",
+     "sqlalchemy.orm {Session}",
+     "app.db {get_db}",
+     "app.schemas {AccountIn}",
+     "app.security {get_current_user}",
+     "app.services.account_service {AccountService}"
+    ],
+    "hash": "2346e66645f4",
+    "mtime": "2026-12-18T14:57:52.007Z"
+   },
+   "health": {
+    "score": 99,
+    "complexityScore": 100,
+    "couplingScore": 100,
+    "level": "good",
+    "issues": [
+     "missing-tests:file:app/routers/accounts.py:0"
+    ]
+   }
+  },
+  {
+   "id": "domain:Authentication",
+   "kind": "domain",
+   "name": "Authentication",
+   "type": "Authentication",
+   "parent": "project",
+   "description": "Login, sessions, tokens and access control",
+   "metrics": {
+    "loc": 39,
+    "sloc": 27,
+    "size": 1141,
+    "files": 3,
+    "functions": 3,
+    "classes": 0,
+    "complexity": 3,
+    "totalComplexity": 6,
+    "cognitive": 2,
+    "fanIn": 1,
+    "fanOut": 3,
+    "transitive": 0,
+    "children": 3
+   },
+   "meta": {
+    "color": "#fb7185",
+    "layer": 2,
+    "icon": "⚿"
+   },
+   "health": {
+    "score": 96,
+    "complexityScore": 100,
+    "couplingScore": 100,
+    "level": "good",
+    "issues": []
+   }
+  },
+  {
+   "id": "module:Authentication:app/routers",
+   "kind": "module",
+   "name": "app/routers",
+   "type": "api-route",
+   "parent": "domain:Authentication",
+   "path": "app/routers",
+   "domain": "Authentication",
+   "workspace": "",
+   "metrics": {
+    "loc": 12,
+    "sloc": 8,
+    "size": 341,
+    "files": 1,
+    "functions": 1,
+    "classes": 0,
+    "complexity": 1,
+    "totalComplexity": 1,
+    "cognitive": 0,
+    "fanIn": 1,
+    "fanOut": 3,
+    "transitive": 0,
+    "children": 1
+   },
+   "description": "1 api-route",
+   "health": {
+    "score": 99,
+    "complexityScore": 100,
+    "couplingScore": 100,
+    "level": "good",
+    "issues": []
+   }
+  },
+  {
+   "id": "file:app/routers/auth.py",
+   "kind": "file",
+   "name": "auth.py",
+   "type": "api-route",
+   "parent": "module:Authentication:app/routers",
+   "path": "app/routers/auth.py",
+   "domain": "Authentication",
+   "workspace": "",
+   "language": "python",
+   "description": "api-route: 1 route declaration(s)",
+   "metrics": {
+    "loc": 12,
+    "sloc": 8,
+    "size": 341,
+    "files": 1,
+    "functions": 1,
+    "classes": 0,
+    "complexity": 1,
+    "totalComplexity": 1,
+    "cognitive": 0,
+    "fanIn": 1,
+    "fanOut": 3,
+    "transitive": 4,
+    "children": 2,
+    "exports": 0,
+    "imports": 4
+   },
+   "tags": [
+    "auth"
+   ],
+   "meta": {
+    "side": "server",
+    "roleConfidence": 1,
+    "imports": [
+     "fastapi {APIRouter, Depends}",
+     "sqlalchemy.orm {Session}",
+     "app.db {get_db}",
+     "app.services {user_service}"
+    ],
+    "hash": "2c59c9347bc8",
+    "mtime": "2026-12-18T14:57:52.007Z"
+   },
+   "health": {
+    "score": 99,
+    "complexityScore": 100,
+    "couplingScore": 100,
+    "level": "good",
+    "issues": [
+     "missing-tests:file:app/routers/auth.py:0"
+    ]
+   }
+  },
+  {
+   "id": "file:app/routers/transactions.py",
+   "kind": "file",
+   "name": "transactions.py",
+   "type": "api-route",
+   "parent": "module:API:app/routers",
+   "path": "app/routers/transactions.py",
+   "domain": "API",
+   "workspace": "",
+   "language": "python",
+   "description": "api-route: 1 route declaration(s)",
+   "metrics": {
+    "loc": 16,
+    "sloc": 12,
+    "size": 498,
+    "files": 1,
+    "functions": 1,
+    "classes": 0,
+    "complexity": 1,
+    "totalComplexity": 1,
+    "cognitive": 0,
+    "fanIn": 1,
+    "fanOut": 4,
+    "transitive": 5,
+    "children": 2,
+    "exports": 0,
+    "imports": 6
+   },
+   "meta": {
+    "side": "server",
+    "roleConfidence": 1,
+    "imports": [
+     "fastapi {APIRouter, Depends}",
+     "sqlalchemy.orm {Session}",
+     "app.db {get_db}",
+     "app.schemas {TransactionIn}",
+     "app.services.ledger {post_transaction}",
+     "app.tasks {reconcile_account}"
+    ],
+    "hash": "a809b660bc58",
+    "mtime": "2026-12-18T14:57:52.007Z"
+   },
+   "health": {
+    "score": 99,
+    "complexityScore": 100,
+    "couplingScore": 100,
+    "level": "good",
+    "issues": [
+     "missing-tests:file:app/routers/transactions.py:0"
+    ]
+   }
+  },
+  {
+   "id": "domain:Utilities",
+   "kind": "domain",
+   "name": "Utilities",
+   "type": "Utilities",
+   "parent": "project",
+   "description": "Shared helpers, types and libraries",
+   "metrics": {
+    "loc": 11,
+    "sloc": 6,
+    "size": 147,
+    "files": 1,
+    "functions": 0,
+    "classes": 2,
+    "complexity": 0,
+    "totalComplexity": 0,
+    "cognitive": 0,
+    "fanIn": 1,
+    "fanOut": 0,
+    "transitive": 0,
+    "children": 1
+   },
+   "meta": {
+    "color": "#94a3b8",
+    "layer": 5,
+    "icon": "✦"
+   },
+   "health": {
+    "score": 100,
+    "complexityScore": 100,
+    "couplingScore": 100,
+    "level": "good",
+    "issues": []
+   }
+  },
+  {
+   "id": "module:Utilities:app",
+   "kind": "module",
+   "name": "app",
+   "type": "types",
+   "parent": "domain:Utilities",
+   "path": "app",
+   "domain": "Utilities",
+   "workspace": "",
+   "metrics": {
+    "loc": 11,
+    "sloc": 6,
+    "size": 147,
+    "files": 1,
+    "functions": 0,
+    "classes": 2,
+    "complexity": 0,
+    "totalComplexity": 0,
+    "cognitive": 0,
+    "fanIn": 1,
+    "fanOut": 0,
+    "transitive": 0,
+    "children": 1
+   },
+   "description": "1 types",
+   "health": {
+    "score": 100,
+    "complexityScore": 100,
+    "couplingScore": 100,
+    "level": "good",
+    "issues": []
+   }
+  },
+  {
+   "id": "file:app/schemas.py",
+   "kind": "file",
+   "name": "schemas.py",
+   "type": "types",
+   "parent": "module:Utilities:app",
+   "path": "app/schemas.py",
+   "domain": "Utilities",
+   "workspace": "",
+   "language": "python",
+   "description": "types: file convention (^|\\/)(schemas?)\\.py$",
+   "metrics": {
+    "loc": 11,
+    "sloc": 6,
+    "size": 147,
+    "files": 1,
+    "functions": 0,
+    "classes": 2,
+    "complexity": 0,
+    "totalComplexity": 0,
+    "cognitive": 0,
+    "fanIn": 2,
+    "fanOut": 0,
+    "transitive": 0,
+    "children": 2,
+    "exports": 0,
+    "imports": 1
+   },
+   "meta": {
+    "side": "server",
+    "roleConfidence": 1,
+    "imports": [
+     "pydantic {BaseModel}"
+    ],
+    "hash": "8a94c13027df",
+    "mtime": "2026-12-18T14:57:52.006Z"
+   },
+   "health": {
+    "score": 100,
+    "complexityScore": 100,
+    "couplingScore": 100,
+    "level": "good",
+    "issues": []
+   }
+  },
+  {
+   "id": "module:Authentication:app",
+   "kind": "module",
+   "name": "app",
+   "type": "middleware",
+   "parent": "domain:Authentication",
+   "path": "app",
+   "domain": "Authentication",
+   "workspace": "",
+   "metrics": {
+    "loc": 15,
+    "sloc": 11,
+    "size": 459,
+    "files": 1,
+    "functions": 1,
+    "classes": 0,
+    "complexity": 2,
+    "totalComplexity": 2,
+    "cognitive": 2,
+    "fanIn": 1,
+    "fanOut": 0,
+    "transitive": 0,
+    "children": 1
+   },
+   "description": "1 middleware",
+   "health": {
+    "score": 93,
+    "complexityScore": 100,
+    "couplingScore": 100,
+    "level": "good",
+    "issues": []
+   }
+  },
+  {
+   "id": "file:app/security.py",
+   "kind": "file",
+   "name": "security.py",
+   "type": "middleware",
+   "parent": "module:Authentication:app",
+   "path": "app/security.py",
+   "domain": "Authentication",
+   "workspace": "",
+   "language": "python",
+   "description": "middleware: middleware / guard",
+   "metrics": {
+    "loc": 15,
+    "sloc": 11,
+    "size": 459,
+    "files": 1,
+    "functions": 1,
+    "classes": 0,
+    "complexity": 2,
+    "totalComplexity": 2,
+    "cognitive": 2,
+    "fanIn": 1,
+    "fanOut": 0,
+    "transitive": 0,
+    "children": 1,
+    "exports": 0,
+    "imports": 3
+   },
+   "tags": [
+    "auth",
+    "security-sensitive"
+   ],
+   "meta": {
+    "side": "server",
+    "roleConfidence": 1,
+    "flags": [
+     "auth"
+    ],
+    "imports": [
+     "fastapi {Depends, HTTPException}",
+     "fastapi.security {OAuth2PasswordBearer}",
+     "jose {jwt}"
+    ],
+    "hash": "35674dbc36cc",
+    "mtime": "2026-12-18T14:57:52.006Z"
+   },
+   "health": {
+    "score": 93,
+    "complexityScore": 100,
+    "couplingScore": 100,
+    "level": "good",
+    "issues": [
+     "missing-tests:file:app/security.py:0",
+     "auth-sensitive-area:file:app/security.py:1",
+     "hardcoded-secret:file:app/security.py:6"
+    ]
+   }
+  },
+  {
+   "id": "domain:Services",
+   "kind": "domain",
+   "name": "Services",
+   "type": "Services",
+   "parent": "project",
+   "description": "Business logic services",
+   "metrics": {
+    "loc": 34,
+    "sloc": 24,
+    "size": 840,
+    "files": 3,
+    "functions": 5,
+    "classes": 1,
+    "complexity": 3,
+    "totalComplexity": 7,
+    "cognitive": 2,
+    "fanIn": 3,
+    "fanOut": 1,
+    "transitive": 0,
+    "children": 1
+   },
+   "meta": {
+    "color": "#34d399",
+    "layer": 3,
+    "icon": "◆"
+   },
+   "health": {
+    "score": 99,
+    "complexityScore": 100,
+    "couplingScore": 100,
+    "level": "good",
+    "issues": []
+   }
+  },
+  {
+   "id": "module:Services:app/services",
+   "kind": "module",
+   "name": "app/services",
+   "type": "service",
+   "parent": "domain:Services",
+   "path": "app/services",
+   "domain": "Services",
+   "workspace": "",
+   "metrics": {
+    "loc": 34,
+    "sloc": 24,
+    "size": 840,
+    "files": 3,
+    "functions": 5,
+    "classes": 1,
+    "complexity": 3,
+    "totalComplexity": 7,
+    "cognitive": 2,
+    "fanIn": 3,
+    "fanOut": 1,
+    "transitive": 0,
+    "children": 3
+   },
+   "description": "3 service",
+   "health": {
+    "score": 99,
+    "complexityScore": 100,
+    "couplingScore": 100,
+    "level": "good",
+    "issues": []
+   }
+  },
+  {
+   "id": "file:app/services/__init__.py",
+   "kind": "file",
+   "name": "__init__.py",
+   "type": "service",
+   "parent": "module:Services:app/services",
+   "path": "app/services/__init__.py",
+   "domain": "Services",
+   "workspace": "",
+   "language": "python",
+   "description": "",
+   "metrics": {
+    "loc": 1,
+    "sloc": 0,
+    "size": 0,
+    "files": 1,
+    "functions": 0,
+    "classes": 0,
+    "complexity": 0,
+    "totalComplexity": 0,
+    "cognitive": 0,
+    "fanIn": 1,
+    "fanOut": 0,
+    "transitive": 0,
+    "children": 0,
+    "exports": 0,
+    "imports": 0
+   },
+   "meta": {
+    "side": "server",
+    "roleConfidence": 1,
+    "hash": "da39a3ee5e6b",
+    "mtime": "2026-12-18T14:57:52.007Z"
+   },
+   "health": {
+    "score": 99,
+    "complexityScore": 100,
+    "couplingScore": 100,
+    "level": "good",
+    "issues": [
+     "missing-tests:file:app/services/__init__.py:0"
+    ]
+   }
+  },
+  {
+   "id": "file:app/services/account_service.py",
+   "kind": "file",
+   "name": "account_service.py",
+   "type": "service",
+   "parent": "module:Services:app/services",
+   "path": "app/services/account_service.py",
+   "domain": "Services",
+   "workspace": "",
+   "language": "python",
+   "description": "service: service",
+   "metrics": {
+    "loc": 19,
+    "sloc": 13,
+    "size": 462,
+    "files": 1,
+    "functions": 4,
+    "classes": 1,
+    "complexity": 1,
+    "totalComplexity": 4,
+    "cognitive": 0,
+    "fanIn": 1,
+    "fanOut": 1,
+    "transitive": 2,
+    "children": 1,
+    "exports": 0,
+    "imports": 1
+   },
+   "meta": {
+    "side": "server",
+    "roleConfidence": 1,
+    "imports": [
+     "app.models {Account}"
+    ],
+    "hash": "2f10788b82c5",
+    "mtime": "2026-12-18T14:57:52.009Z"
+   },
+   "health": {
+    "score": 99,
+    "complexityScore": 100,
+    "couplingScore": 100,
+    "level": "good",
+    "issues": [
+     "missing-tests:file:app/services/account_service.py:0"
+    ]
+   }
+  },
+  {
+   "id": "file:app/services/ledger.py",
+   "kind": "file",
+   "name": "ledger.py",
+   "type": "service",
+   "parent": "module:Services:app/services",
+   "path": "app/services/ledger.py",
+   "domain": "Services",
+   "workspace": "",
+   "language": "python",
+   "description": "",
+   "metrics": {
+    "loc": 14,
+    "sloc": 11,
+    "size": 378,
+    "files": 1,
+    "functions": 1,
+    "classes": 0,
+    "complexity": 3,
+    "totalComplexity": 3,
+    "cognitive": 2,
+    "fanIn": 2,
+    "fanOut": 1,
+    "transitive": 2,
+    "children": 1,
+    "exports": 0,
+    "imports": 1
+   },
+   "meta": {
+    "side": "server",
+    "roleConfidence": 0.56,
+    "imports": [
+     "app.models {Transaction, Account}"
+    ],
+    "hash": "63041458d49c",
+    "mtime": "2026-12-18T14:57:52.009Z"
+   },
+   "health": {
+    "score": 100,
+    "complexityScore": 100,
+    "couplingScore": 100,
+    "level": "good",
+    "issues": []
+   }
+  },
+  {
+   "id": "module:Authentication:app/services",
+   "kind": "module",
+   "name": "app/services",
+   "type": "service",
+   "parent": "domain:Authentication",
+   "path": "app/services",
+   "domain": "Authentication",
+   "workspace": "",
+   "metrics": {
+    "loc": 12,
+    "sloc": 8,
+    "size": 341,
+    "files": 1,
+    "functions": 1,
+    "classes": 0,
+    "complexity": 3,
+    "totalComplexity": 3,
+    "cognitive": 2,
+    "fanIn": 1,
+    "fanOut": 1,
+    "transitive": 0,
+    "children": 1
+   },
+   "description": "1 service",
+   "health": {
+    "score": 99,
+    "complexityScore": 100,
+    "couplingScore": 100,
+    "level": "good",
+    "issues": []
+   }
+  },
+  {
+   "id": "file:app/services/user_service.py",
+   "kind": "file",
+   "name": "user_service.py",
+   "type": "service",
+   "parent": "module:Authentication:app/services",
+   "path": "app/services/user_service.py",
+   "domain": "Authentication",
+   "workspace": "",
+   "language": "python",
+   "description": "",
+   "metrics": {
+    "loc": 12,
+    "sloc": 8,
+    "size": 341,
+    "files": 1,
+    "functions": 1,
+    "classes": 0,
+    "complexity": 3,
+    "totalComplexity": 3,
+    "cognitive": 2,
+    "fanIn": 1,
+    "fanOut": 1,
+    "transitive": 2,
+    "children": 1,
+    "exports": 0,
+    "imports": 2
+   },
+   "tags": [
+    "auth"
+   ],
+   "meta": {
+    "side": "server",
+    "roleConfidence": 0.56,
+    "flags": [
+     "auth"
+    ],
+    "imports": [
+     "passlib.context {CryptContext}",
+     "app.models {User}"
+    ],
+    "hash": "aee88b3e088c",
+    "mtime": "2026-12-18T14:57:52.009Z"
+   },
+   "health": {
+    "score": 99,
+    "complexityScore": 100,
+    "couplingScore": 100,
+    "level": "good",
+    "issues": [
+     "missing-tests:file:app/services/user_service.py:0",
+     "auth-sensitive-area:file:app/services/user_service.py:1"
+    ]
+   }
+  },
+  {
+   "id": "domain:Background Jobs",
+   "kind": "domain",
+   "name": "Background Jobs",
+   "type": "Background Jobs",
+   "parent": "project",
+   "description": "Workers, queues, scheduled jobs and listeners",
+   "metrics": {
+    "loc": 15,
+    "sloc": 11,
+    "size": 486,
+    "files": 1,
+    "functions": 1,
+    "classes": 0,
+    "complexity": 2,
+    "totalComplexity": 2,
+    "cognitive": 1,
+    "fanIn": 1,
+    "fanOut": 2,
+    "transitive": 0,
+    "children": 1
+   },
+   "meta": {
+    "color": "#fbbf24",
+    "layer": 3,
+    "icon": "⏱"
+   },
+   "health": {
+    "score": 100,
+    "complexityScore": 100,
+    "couplingScore": 100,
+    "level": "good",
+    "issues": []
+   }
+  },
+  {
+   "id": "module:Background Jobs:app",
+   "kind": "module",
+   "name": "app",
+   "type": "job",
+   "parent": "domain:Background Jobs",
+   "path": "app",
+   "domain": "Background Jobs",
+   "workspace": "",
+   "metrics": {
+    "loc": 15,
+    "sloc": 11,
+    "size": 486,
+    "files": 1,
+    "functions": 1,
+    "classes": 0,
+    "complexity": 2,
+    "totalComplexity": 2,
+    "cognitive": 1,
+    "fanIn": 1,
+    "fanOut": 2,
+    "transitive": 0,
+    "children": 1
+   },
+   "description": "1 job",
+   "health": {
+    "score": 100,
+    "complexityScore": 100,
+    "couplingScore": 100,
+    "level": "good",
+    "issues": []
+   }
+  },
+  {
+   "id": "file:app/tasks.py",
+   "kind": "file",
+   "name": "tasks.py",
+   "type": "job",
+   "parent": "module:Background Jobs:app",
+   "path": "app/tasks.py",
+   "domain": "Background Jobs",
+   "workspace": "",
+   "language": "python",
+   "description": "job: file convention (^|\\/)tasks\\.py$; job: job / worker / scheduled task",
+   "metrics": {
+    "loc": 15,
+    "sloc": 11,
+    "size": 486,
+    "files": 1,
+    "functions": 1,
+    "classes": 0,
+    "complexity": 2,
+    "totalComplexity": 2,
+    "cognitive": 1,
+    "fanIn": 1,
+    "fanOut": 2,
+    "transitive": 2,
+    "children": 1,
+    "exports": 0,
+    "imports": 4
+   },
+   "tags": [
+    "integration"
+   ],
+   "meta": {
+    "side": "server",
+    "roleConfidence": 1,
+    "imports": [
+     "celery {Celery}",
+     "httpx {* as httpx}",
+     "app.db {SessionLocal}",
+     "app.models {Transaction}"
+    ],
+    "hash": "d01c466b34cb",
+    "mtime": "2026-12-18T14:57:52.010Z"
+   },
+   "health": {
+    "score": 100,
+    "complexityScore": 100,
+    "couplingScore": 100,
+    "level": "good",
+    "issues": []
+   }
+  },
+  {
+   "id": "domain:Configuration",
+   "kind": "domain",
+   "name": "Configuration",
+   "type": "Configuration",
+   "parent": "project",
+   "description": "Build, runtime and environment configuration",
+   "metrics": {
+    "loc": 16,
+    "sloc": 14,
+    "size": 272,
+    "files": 2,
+    "functions": 0,
+    "classes": 0,
+    "complexity": 0,
+    "totalComplexity": 0,
+    "cognitive": 0,
+    "fanIn": 0,
+    "fanOut": 0,
+    "transitive": 0,
+    "children": 1
+   },
+   "meta": {
+    "color": "#c084fc",
+    "layer": 5,
+    "icon": "⚙"
+   },
+   "health": {
+    "score": 100,
+    "complexityScore": 100,
+    "couplingScore": 100,
+    "level": "good",
+    "issues": []
+   }
+  },
+  {
+   "id": "module:Configuration:",
+   "kind": "module",
+   "name": "(root)",
+   "type": "config",
+   "parent": "domain:Configuration",
+   "path": ".",
+   "domain": "Configuration",
+   "workspace": "",
+   "metrics": {
+    "loc": 16,
+    "sloc": 14,
+    "size": 272,
+    "files": 2,
+    "functions": 0,
+    "classes": 0,
+    "complexity": 0,
+    "totalComplexity": 0,
+    "cognitive": 0,
+    "fanIn": 0,
+    "fanOut": 0,
+    "transitive": 0,
+    "children": 2
+   },
+   "description": "2 config",
+   "health": {
+    "score": 100,
+    "complexityScore": 100,
+    "couplingScore": 100,
+    "level": "good",
+    "issues": []
+   }
+  },
+  {
+   "id": "file:pyproject.toml",
+   "kind": "file",
+   "name": "pyproject.toml",
+   "type": "config",
+   "parent": "module:Configuration:",
+   "path": "pyproject.toml",
+   "domain": "Configuration",
+   "workspace": "",
+   "language": "toml",
+   "description": "config: configuration format",
+   "metrics": {
+    "loc": 5,
+    "sloc": 4,
+    "size": 105,
+    "files": 1,
+    "functions": 0,
+    "classes": 0,
+    "complexity": 0,
+    "totalComplexity": 0,
+    "cognitive": 0,
+    "fanIn": 0,
+    "fanOut": 0,
+    "transitive": 0,
+    "children": 0,
+    "exports": 0,
+    "imports": 0
+   },
+   "meta": {
+    "side": "infra",
+    "roleConfidence": 1,
+    "hash": "26f4969178fe",
+    "mtime": "2026-12-18T14:57:52.002Z"
+   },
+   "health": {
+    "score": 100,
+    "complexityScore": 100,
+    "couplingScore": 100,
+    "level": "good",
+    "issues": []
+   }
+  },
+  {
+   "id": "file:requirements.txt",
+   "kind": "file",
+   "name": "requirements.txt",
+   "type": "config",
+   "parent": "module:Configuration:",
+   "path": "requirements.txt",
+   "domain": "Configuration",
+   "workspace": "",
+   "language": "other",
+   "description": "config: configuration format",
+   "metrics": {
+    "loc": 11,
+    "sloc": 10,
+    "size": 167,
+    "files": 1,
+    "functions": 0,
+    "classes": 0,
+    "complexity": 0,
+    "totalComplexity": 0,
+    "cognitive": 0,
+    "fanIn": 0,
+    "fanOut": 0,
+    "transitive": 0,
+    "children": 0,
+    "exports": 0,
+    "imports": 0
+   },
+   "meta": {
+    "side": "infra",
+    "roleConfidence": 1,
+    "hash": "6e798a9bdd66",
+    "mtime": "2026-12-18T14:57:52.002Z"
+   },
+   "health": {
+    "score": 100,
+    "complexityScore": 100,
+    "couplingScore": 100,
+    "level": "good",
+    "issues": []
+   }
+  },
+  {
+   "id": "domain:Testing",
+   "kind": "domain",
+   "name": "Testing",
+   "type": "Testing",
+   "parent": "project",
+   "description": "Unit, integration and end-to-end tests",
+   "metrics": {
+    "loc": 6,
+    "sloc": 3,
+    "size": 125,
+    "files": 1,
+    "functions": 1,
+    "classes": 0,
+    "complexity": 1,
+    "totalComplexity": 1,
+    "cognitive": 0,
+    "fanIn": 0,
+    "fanOut": 1,
+    "transitive": 0,
+    "children": 1
+   },
+   "meta": {
+    "color": "#4ade80",
+    "layer": 5,
+    "icon": "✓"
+   },
+   "health": {
+    "score": 100,
+    "complexityScore": 100,
+    "couplingScore": 100,
+    "level": "good",
+    "issues": []
+   }
+  },
+  {
+   "id": "module:Testing:tests",
+   "kind": "module",
+   "name": "tests",
+   "type": "test",
+   "parent": "domain:Testing",
+   "path": "tests",
+   "domain": "Testing",
+   "workspace": "",
+   "metrics": {
+    "loc": 6,
+    "sloc": 3,
+    "size": 125,
+    "files": 1,
+    "functions": 1,
+    "classes": 0,
+    "complexity": 1,
+    "totalComplexity": 1,
+    "cognitive": 0,
+    "fanIn": 0,
+    "fanOut": 1,
+    "transitive": 0,
+    "children": 1
+   },
+   "description": "1 test",
+   "health": {
+    "score": 100,
+    "complexityScore": 100,
+    "couplingScore": 100,
+    "level": "good",
+    "issues": []
+   }
+  },
+  {
+   "id": "file:tests/test_ledger.py",
+   "kind": "file",
+   "name": "test_ledger.py",
+   "type": "test",
+   "parent": "module:Testing:tests",
+   "path": "tests/test_ledger.py",
+   "domain": "Testing",
+   "workspace": "",
+   "language": "python",
+   "description": "test: test file naming/location",
+   "metrics": {
+    "loc": 6,
+    "sloc": 3,
+    "size": 125,
+    "files": 1,
+    "functions": 1,
+    "classes": 0,
+    "complexity": 1,
+    "totalComplexity": 1,
+    "cognitive": 0,
+    "fanIn": 0,
+    "fanOut": 1,
+    "transitive": 3,
+    "children": 1,
+    "exports": 0,
+    "imports": 1
+   },
+   "meta": {
+    "side": "server",
+    "roleConfidence": 0.94,
+    "isTest": true,
+    "imports": [
+     "app.services.ledger {post_transaction}"
+    ],
+    "hash": "094cecdd6266",
+    "mtime": "2026-12-18T14:57:52.010Z"
+   },
+   "health": {
+    "score": 100,
+    "complexityScore": 100,
+    "couplingScore": 100,
+    "level": "good",
+    "issues": []
+   }
+  },
+  {
+   "id": "sym:app/db.py#Base",
+   "kind": "symbol",
+   "name": "Base",
+   "type": "class",
+   "parent": "file:app/db.py",
+   "path": "app/db.py",
+   "line": 8,
+   "endLine": 9,
+   "domain": "Backend",
+   "workspace": "",
+   "language": "python",
+   "signature": "class Base(DeclarativeBase)",
+   "metrics": {
+    "loc": 2,
+    "sloc": 2,
+    "size": 0,
+    "files": 0,
+    "functions": 0,
+    "classes": 1,
+    "complexity": 0,
+    "totalComplexity": 0,
+    "cognitive": 0,
+    "fanIn": 3,
+    "fanOut": 0,
+    "transitive": 0,
+    "children": 0
+   },
+   "meta": {
+    "exported": true,
+    "extends": [
+     "DeclarativeBase"
+    ]
+   },
+   "health": {
+    "score": 100,
+    "complexityScore": 100,
+    "couplingScore": 100,
+    "level": "good",
+    "issues": []
+   }
+  },
+  {
+   "id": "sym:app/db.py#get_db",
+   "kind": "symbol",
+   "name": "get_db",
+   "type": "function",
+   "parent": "file:app/db.py",
+   "path": "app/db.py",
+   "line": 12,
+   "endLine": 17,
+   "domain": "Backend",
+   "workspace": "",
+   "language": "python",
+   "signature": "def get_db()",
+   "metrics": {
+    "loc": 6,
+    "sloc": 6,
+    "size": 0,
+    "files": 0,
+    "functions": 1,
+    "classes": 0,
+    "complexity": 1,
+    "totalComplexity": 1,
+    "cognitive": 0,
+    "fanIn": 5,
+    "fanOut": 0,
+    "transitive": 0,
+    "children": 0
+   },
+   "meta": {
+    "exported": true
+   },
+   "health": {
+    "score": 100,
+    "complexityScore": 100,
+    "couplingScore": 100,
+    "level": "good",
+    "issues": []
+   }
+  },
+  {
+   "id": "sym:app/main.py#health",
+   "kind": "symbol",
+   "name": "health",
+   "type": "route",
+   "parent": "file:app/main.py",
+   "path": "app/main.py",
+   "line": 10,
+   "endLine": 12,
+   "domain": "API",
+   "workspace": "",
+   "language": "python",
+   "signature": "def health()",
+   "metrics": {
+    "loc": 3,
+    "sloc": 3,
+    "size": 0,
+    "files": 0,
+    "functions": 1,
+    "classes": 0,
+    "complexity": 1,
+    "totalComplexity": 1,
+    "cognitive": 0,
+    "fanIn": 1,
+    "fanOut": 0,
+    "transitive": 0,
+    "children": 0
+   },
+   "meta": {
+    "exported": true,
+    "decorators": [
+     "@app.get"
+    ]
+   },
+   "health": {
+    "score": 100,
+    "complexityScore": 100,
+    "couplingScore": 100,
+    "level": "good",
+    "issues": []
+   }
+  },
+  {
+   "id": "sym:app/models.py#User",
+   "kind": "symbol",
+   "name": "User",
+   "type": "model",
+   "parent": "file:app/models.py",
+   "path": "app/models.py",
+   "line": 6,
+   "endLine": 11,
+   "domain": "Database",
+   "workspace": "",
+   "language": "python",
+   "signature": "class User(Base)",
+   "metrics": {
+    "loc": 6,
+    "sloc": 6,
+    "size": 0,
+    "files": 0,
+    "functions": 0,
+    "classes": 1,
+    "complexity": 0,
+    "totalComplexity": 0,
+    "cognitive": 0,
+    "fanIn": 2,
+    "fanOut": 2,
+    "transitive": 0,
+    "children": 0
+   },
+   "meta": {
+    "exported": true,
+    "extends": [
+     "Base"
+    ],
+    "orm": "sqlalchemy",
+    "table": "users",
+    "fields": [
+     "id",
+     "email",
+     "hashed_password"
+    ]
+   },
+   "health": {
+    "score": 100,
+    "complexityScore": 100,
+    "couplingScore": 100,
+    "level": "good",
+    "issues": []
+   }
+  },
+  {
+   "id": "sym:app/models.py#Account",
+   "kind": "symbol",
+   "name": "Account",
+   "type": "model",
+   "parent": "file:app/models.py",
+   "path": "app/models.py",
+   "line": 14,
+   "endLine": 20,
+   "domain": "Database",
+   "workspace": "",
+   "language": "python",
+   "signature": "class Account(Base)",
+   "metrics": {
+    "loc": 7,
+    "sloc": 7,
+    "size": 0,
+    "files": 0,
+    "functions": 0,
+    "classes": 1,
+    "complexity": 0,
+    "totalComplexity": 0,
+    "cognitive": 0,
+    "fanIn": 6,
+    "fanOut": 3,
+    "transitive": 0,
+    "children": 0
+   },
+   "meta": {
+    "exported": true,
+    "extends": [
+     "Base"
+    ],
+    "orm": "sqlalchemy",
+    "table": "accounts",
+    "fields": [
+     "id",
+     "name",
+     "owner_id"
+    ]
+   },
+   "health": {
+    "score": 100,
+    "complexityScore": 100,
+    "couplingScore": 100,
+    "level": "good",
+    "issues": []
+   }
+  },
+  {
+   "id": "sym:app/models.py#Transaction",
+   "kind": "symbol",
+   "name": "Transaction",
+   "type": "model",
+   "parent": "file:app/models.py",
+   "path": "app/models.py",
+   "line": 23,
+   "endLine": 27,
+   "domain": "Database",
+   "workspace": "",
+   "language": "python",
+   "signature": "class Transaction(Base)",
+   "metrics": {
+    "loc": 5,
+    "sloc": 5,
+    "size": 0,
+    "files": 0,
+    "functions": 0,
+    "classes": 1,
+    "complexity": 0,
+    "totalComplexity": 0,
+    "cognitive": 0,
+    "fanIn": 3,
+    "fanOut": 2,
+    "transitive": 0,
+    "children": 0
+   },
+   "meta": {
+    "exported": true,
+    "extends": [
+     "Base"
+    ],
+    "orm": "sqlalchemy",
+    "table": "transactions",
+    "fields": [
+     "id",
+     "account_id",
+     "amount"
+    ]
+   },
+   "health": {
+    "score": 100,
+    "complexityScore": 100,
+    "couplingScore": 100,
+    "level": "good",
+    "issues": []
+   }
+  },
+  {
+   "id": "sym:app/routers/accounts.py#list_accounts",
+   "kind": "symbol",
+   "name": "list_accounts",
+   "type": "route",
+   "parent": "file:app/routers/accounts.py",
+   "path": "app/routers/accounts.py",
+   "line": 11,
+   "endLine": 13,
+   "domain": "API",
+   "workspace": "",
+   "language": "python",
+   "signature": "def list_accounts(db: Session = Depends(get_db), user=Depends(get_current_user))",
+   "metrics": {
+    "loc": 3,
+    "sloc": 3,
+    "size": 0,
+    "files": 0,
+    "functions": 1,
+    "classes": 0,
+    "complexity": 1,
+    "totalComplexity": 1,
+    "cognitive": 0,
+    "fanIn": 1,
+    "fanOut": 2,
+    "transitive": 0,
+    "children": 0
+   },
+   "meta": {
+    "exported": true,
+    "params": 2,
+    "decorators": [
+     "@router.get"
+    ]
+   },
+   "health": {
+    "score": 100,
+    "complexityScore": 100,
+    "couplingScore": 100,
+    "level": "good",
+    "issues": []
+   }
+  },
+  {
+   "id": "sym:app/routers/accounts.py#create_account",
+   "kind": "symbol",
+   "name": "create_account",
+   "type": "route",
+   "parent": "file:app/routers/accounts.py",
+   "path": "app/routers/accounts.py",
+   "line": 16,
+   "endLine": 18,
+   "domain": "API",
+   "workspace": "",
+   "language": "python",
+   "signature": "def create_account(payload: AccountIn, db: Session = Depends(get_db), user=Depends(get_current_user))",
+   "metrics": {
+    "loc": 3,
+    "sloc": 3,
+    "size": 0,
+    "files": 0,
+    "functions": 1,
+    "classes": 0,
+    "complexity": 1,
+    "totalComplexity": 1,
+    "cognitive": 0,
+    "fanIn": 1,
+    "fanOut": 2,
+    "transitive": 0,
+    "children": 0
+   },
+   "meta": {
+    "exported": true,
+    "params": 3,
+    "decorators": [
+     "@router.post"
+    ]
+   },
+   "health": {
+    "score": 100,
+    "complexityScore": 100,
+    "couplingScore": 100,
+    "level": "good",
+    "issues": []
+   }
+  },
+  {
+   "id": "sym:app/routers/accounts.py#get_account",
+   "kind": "symbol",
+   "name": "get_account",
+   "type": "route",
+   "parent": "file:app/routers/accounts.py",
+   "path": "app/routers/accounts.py",
+   "line": 21,
+   "endLine": 23,
+   "domain": "API",
+   "workspace": "",
+   "language": "python",
+   "signature": "def get_account(account_id: int, db: Session = Depends(get_db))",
+   "metrics": {
+    "loc": 3,
+    "sloc": 3,
+    "size": 0,
+    "files": 0,
+    "functions": 1,
+    "classes": 0,
+    "complexity": 1,
+    "totalComplexity": 1,
+    "cognitive": 0,
+    "fanIn": 1,
+    "fanOut": 2,
+    "transitive": 0,
+    "children": 0
+   },
+   "meta": {
+    "exported": true,
+    "params": 2,
+    "decorators": [
+     "@router.get"
+    ]
+   },
+   "health": {
+    "score": 100,
+    "complexityScore": 100,
+    "couplingScore": 100,
+    "level": "good",
+    "issues": []
+   }
+  },
+  {
+   "id": "sym:app/routers/auth.py#login",
+   "kind": "symbol",
+   "name": "login",
+   "type": "route",
+   "parent": "file:app/routers/auth.py",
+   "path": "app/routers/auth.py",
+   "line": 9,
+   "endLine": 11,
+   "domain": "Authentication",
+   "workspace": "",
+   "language": "python",
+   "signature": "def login(email: str, password: str, db: Session = Depends(get_db))",
+   "metrics": {
+    "loc": 3,
+    "sloc": 3,
+    "size": 0,
+    "files": 0,
+    "functions": 1,
+    "classes": 0,
+    "complexity": 1,
+    "totalComplexity": 1,
+    "cognitive": 0,
+    "fanIn": 1,
+    "fanOut": 1,
+    "transitive": 0,
+    "children": 0
+   },
+   "meta": {
+    "exported": true,
+    "params": 3,
+    "decorators": [
+     "@router.post"
+    ]
+   },
+   "health": {
+    "score": 100,
+    "complexityScore": 100,
+    "couplingScore": 100,
+    "level": "good",
+    "issues": []
+   }
+  },
+  {
+   "id": "sym:app/routers/transactions.py#create_transaction",
+   "kind": "symbol",
+   "name": "create_transaction",
+   "type": "route",
+   "parent": "file:app/routers/transactions.py",
+   "path": "app/routers/transactions.py",
+   "line": 11,
+   "endLine": 15,
+   "domain": "API",
+   "workspace": "",
+   "language": "python",
+   "signature": "def create_transaction(payload: TransactionIn, db: Session = Depends(get_db))",
+   "metrics": {
+    "loc": 5,
+    "sloc": 5,
+    "size": 0,
+    "files": 0,
+    "functions": 1,
+    "classes": 0,
+    "complexity": 1,
+    "totalComplexity": 1,
+    "cognitive": 0,
+    "fanIn": 1,
+    "fanOut": 2,
+    "transitive": 0,
+    "children": 0
+   },
+   "meta": {
+    "exported": true,
+    "params": 2,
+    "decorators": [
+     "@router.post"
+    ]
+   },
+   "health": {
+    "score": 100,
+    "complexityScore": 100,
+    "couplingScore": 100,
+    "level": "good",
+    "issues": []
+   }
+  },
+  {
+   "id": "sym:app/schemas.py#AccountIn",
+   "kind": "symbol",
+   "name": "AccountIn",
+   "type": "class",
+   "parent": "file:app/schemas.py",
+   "path": "app/schemas.py",
+   "line": 4,
+   "endLine": 5,
+   "domain": "Utilities",
+   "workspace": "",
+   "language": "python",
+   "signature": "class AccountIn(BaseModel)",
+   "metrics": {
+    "loc": 2,
+    "sloc": 2,
+    "size": 0,
+    "files": 0,
+    "functions": 0,
+    "classes": 1,
+    "complexity": 0,
+    "totalComplexity": 0,
+    "cognitive": 0,
+    "fanIn": 0,
+    "fanOut": 0,
+    "transitive": 0,
+    "children": 0
+   },
+   "meta": {
+    "exported": true,
+    "decorators": [
+     "pydantic-schema"
+    ],
+    "extends": [
+     "BaseModel"
+    ]
+   },
+   "health": {
+    "score": 100,
+    "complexityScore": 100,
+    "couplingScore": 100,
+    "level": "good",
+    "issues": []
+   }
+  },
+  {
+   "id": "sym:app/schemas.py#TransactionIn",
+   "kind": "symbol",
+   "name": "TransactionIn",
+   "type": "class",
+   "parent": "file:app/schemas.py",
+   "path": "app/schemas.py",
+   "line": 8,
+   "endLine": 10,
+   "domain": "Utilities",
+   "workspace": "",
+   "language": "python",
+   "signature": "class TransactionIn(BaseModel)",
+   "metrics": {
+    "loc": 3,
+    "sloc": 3,
+    "size": 0,
+    "files": 0,
+    "functions": 0,
+    "classes": 1,
+    "complexity": 0,
+    "totalComplexity": 0,
+    "cognitive": 0,
+    "fanIn": 0,
+    "fanOut": 0,
+    "transitive": 0,
+    "children": 0
+   },
+   "meta": {
+    "exported": true,
+    "decorators": [
+     "pydantic-schema"
+    ],
+    "extends": [
+     "BaseModel"
+    ]
+   },
+   "health": {
+    "score": 100,
+    "complexityScore": 100,
+    "couplingScore": 100,
+    "level": "good",
+    "issues": []
+   }
+  },
+  {
+   "id": "sym:app/security.py#get_current_user",
+   "kind": "symbol",
+   "name": "get_current_user",
+   "type": "middleware",
+   "parent": "file:app/security.py",
+   "path": "app/security.py",
+   "line": 9,
+   "endLine": 14,
+   "domain": "Authentication",
+   "workspace": "",
+   "language": "python",
+   "signature": "def get_current_user(token: str = Depends(oauth2))",
+   "metrics": {
+    "loc": 6,
+    "sloc": 6,
+    "size": 0,
+    "files": 0,
+    "functions": 1,
+    "classes": 0,
+    "complexity": 2,
+    "totalComplexity": 2,
+    "cognitive": 2,
+    "fanIn": 2,
+    "fanOut": 0,
+    "transitive": 0,
+    "children": 0
+   },
+   "meta": {
+    "exported": true,
+    "params": 1
+   },
+   "health": {
+    "score": 100,
+    "complexityScore": 100,
+    "couplingScore": 100,
+    "level": "good",
+    "issues": []
+   }
+  },
+  {
+   "id": "sym:app/services/account_service.py#AccountService",
+   "kind": "symbol",
+   "name": "AccountService",
+   "type": "service",
+   "parent": "file:app/services/account_service.py",
+   "path": "app/services/account_service.py",
+   "line": 4,
+   "endLine": 18,
+   "domain": "Services",
+   "workspace": "",
+   "language": "python",
+   "signature": "class AccountService",
+   "metrics": {
+    "loc": 15,
+    "sloc": 15,
+    "size": 0,
+    "files": 0,
+    "functions": 0,
+    "classes": 1,
+    "complexity": 4,
+    "totalComplexity": 4,
+    "cognitive": 0,
+    "fanIn": 3,
+    "fanOut": 0,
+    "transitive": 0,
+    "children": 4
+   },
+   "meta": {
+    "exported": true
+   },
+   "health": {
+    "score": 100,
+    "complexityScore": 100,
+    "couplingScore": 100,
+    "level": "good",
+    "issues": []
+   }
+  },
+  {
+   "id": "sym:app/services/account_service.py#AccountService.__init__",
+   "kind": "symbol",
+   "name": "__init__",
+   "type": "method",
+   "parent": "sym:app/services/account_service.py#AccountService",
+   "path": "app/services/account_service.py",
+   "line": 5,
+   "endLine": 6,
+   "domain": "Services",
+   "workspace": "",
+   "language": "python",
+   "signature": "def __init__(self, db)",
+   "metrics": {
+    "loc": 2,
+    "sloc": 2,
+    "size": 0,
+    "files": 0,
+    "functions": 1,
+    "classes": 0,
+    "complexity": 1,
+    "totalComplexity": 1,
+    "cognitive": 0,
+    "fanIn": 0,
+    "fanOut": 0,
+    "transitive": 0,
+    "children": 0
+   },
+   "meta": {
+    "exported": true,
+    "params": 1
+   },
+   "health": {
+    "score": 100,
+    "complexityScore": 100,
+    "couplingScore": 100,
+    "level": "good",
+    "issues": []
+   }
+  },
+  {
+   "id": "sym:app/services/account_service.py#AccountService.list_for",
+   "kind": "symbol",
+   "name": "list_for",
+   "type": "method",
+   "parent": "sym:app/services/account_service.py#AccountService",
+   "path": "app/services/account_service.py",
+   "line": 8,
+   "endLine": 9,
+   "domain": "Services",
+   "workspace": "",
+   "language": "python",
+   "signature": "def list_for(self, user)",
+   "metrics": {
+    "loc": 2,
+    "sloc": 2,
+    "size": 0,
+    "files": 0,
+    "functions": 1,
+    "classes": 0,
+    "complexity": 1,
+    "totalComplexity": 1,
+    "cognitive": 0,
+    "fanIn": 1,
+    "fanOut": 1,
+    "transitive": 0,
+    "children": 0
+   },
+   "meta": {
+    "exported": true,
+    "params": 1
+   },
+   "health": {
+    "score": 100,
+    "complexityScore": 100,
+    "couplingScore": 100,
+    "level": "good",
+    "issues": []
+   }
+  },
+  {
+   "id": "sym:app/services/account_service.py#AccountService.create",
+   "kind": "symbol",
+   "name": "create",
+   "type": "method",
+   "parent": "sym:app/services/account_service.py#AccountService",
+   "path": "app/services/account_service.py",
+   "line": 11,
+   "endLine": 15,
+   "domain": "Services",
+   "workspace": "",
+   "language": "python",
+   "signature": "def create(self, user, name)",
+   "metrics": {
+    "loc": 5,
+    "sloc": 5,
+    "size": 0,
+    "files": 0,
+    "functions": 1,
+    "classes": 0,
+    "complexity": 1,
+    "totalComplexity": 1,
+    "cognitive": 0,
+    "fanIn": 1,
+    "fanOut": 1,
+    "transitive": 0,
+    "children": 0
+   },
+   "meta": {
+    "exported": true,
+    "params": 2
+   },
+   "health": {
+    "score": 100,
+    "complexityScore": 100,
+    "couplingScore": 100,
+    "level": "good",
+    "issues": []
+   }
+  },
+  {
+   "id": "sym:app/services/account_service.py#AccountService.get",
+   "kind": "symbol",
+   "name": "get",
+   "type": "method",
+   "parent": "sym:app/services/account_service.py#AccountService",
+   "path": "app/services/account_service.py",
+   "line": 17,
+   "endLine": 18,
+   "domain": "Services",
+   "workspace": "",
+   "language": "python",
+   "signature": "def get(self, account_id)",
+   "metrics": {
+    "loc": 2,
+    "sloc": 2,
+    "size": 0,
+    "files": 0,
+    "functions": 1,
+    "classes": 0,
+    "complexity": 1,
+    "totalComplexity": 1,
+    "cognitive": 0,
+    "fanIn": 1,
+    "fanOut": 1,
+    "transitive": 0,
+    "children": 0
+   },
+   "meta": {
+    "exported": true,
+    "params": 1
+   },
+   "health": {
+    "score": 100,
+    "complexityScore": 100,
+    "couplingScore": 100,
+    "level": "good",
+    "issues": []
+   }
+  },
+  {
+   "id": "sym:app/services/ledger.py#post_transaction",
+   "kind": "symbol",
+   "name": "post_transaction",
+   "type": "function",
+   "parent": "file:app/services/ledger.py",
+   "path": "app/services/ledger.py",
+   "line": 4,
+   "endLine": 13,
+   "domain": "Services",
+   "workspace": "",
+   "language": "python",
+   "signature": "def post_transaction(db, account_id, amount)",
+   "metrics": {
+    "loc": 10,
+    "sloc": 10,
+    "size": 0,
+    "files": 0,
+    "functions": 1,
+    "classes": 0,
+    "complexity": 3,
+    "totalComplexity": 3,
+    "cognitive": 2,
+    "fanIn": 1,
+    "fanOut": 2,
+    "transitive": 0,
+    "children": 0
+   },
+   "meta": {
+    "exported": true,
+    "params": 3
+   },
+   "health": {
+    "score": 100,
+    "complexityScore": 100,
+    "couplingScore": 100,
+    "level": "good",
+    "issues": []
+   }
+  },
+  {
+   "id": "sym:app/services/user_service.py#authenticate",
+   "kind": "symbol",
+   "name": "authenticate",
+   "type": "function",
+   "parent": "file:app/services/user_service.py",
+   "path": "app/services/user_service.py",
+   "line": 7,
+   "endLine": 11,
+   "domain": "Authentication",
+   "workspace": "",
+   "language": "python",
+   "signature": "def authenticate(db, email, password)",
+   "metrics": {
+    "loc": 5,
+    "sloc": 5,
+    "size": 0,
+    "files": 0,
+    "functions": 1,
+    "classes": 0,
+    "complexity": 3,
+    "totalComplexity": 3,
+    "cognitive": 2,
+    "fanIn": 1,
+    "fanOut": 1,
+    "transitive": 0,
+    "children": 0
+   },
+   "meta": {
+    "exported": true,
+    "params": 3
+   },
+   "health": {
+    "score": 100,
+    "complexityScore": 100,
+    "couplingScore": 100,
+    "level": "good",
+    "issues": []
+   }
+  },
+  {
+   "id": "sym:app/tasks.py#reconcile_account",
+   "kind": "symbol",
+   "name": "reconcile_account",
+   "type": "job",
+   "parent": "file:app/tasks.py",
+   "path": "app/tasks.py",
+   "line": 9,
+   "endLine": 14,
+   "domain": "Background Jobs",
+   "workspace": "",
+   "language": "python",
+   "signature": "def reconcile_account(account_id)",
+   "metrics": {
+    "loc": 6,
+    "sloc": 6,
+    "size": 0,
+    "files": 0,
+    "functions": 1,
+    "classes": 0,
+    "complexity": 2,
+    "totalComplexity": 2,
+    "cognitive": 1,
+    "fanIn": 1,
+    "fanOut": 2,
+    "transitive": 0,
+    "children": 0
+   },
+   "meta": {
+    "exported": true,
+    "params": 1,
+    "decorators": [
+     "@celery_app.task"
+    ]
+   },
+   "health": {
+    "score": 100,
+    "complexityScore": 100,
+    "couplingScore": 100,
+    "level": "good",
+    "issues": []
+   }
+  },
+  {
+   "id": "sym:tests/test_ledger.py#test_post_transaction_exists",
+   "kind": "symbol",
+   "name": "test_post_transaction_exists",
+   "type": "function",
+   "parent": "file:tests/test_ledger.py",
+   "path": "tests/test_ledger.py",
+   "line": 4,
+   "endLine": 5,
+   "domain": "Testing",
+   "workspace": "",
+   "language": "python",
+   "signature": "def test_post_transaction_exists()",
+   "metrics": {
+    "loc": 2,
+    "sloc": 2,
+    "size": 0,
+    "files": 0,
+    "functions": 1,
+    "classes": 0,
+    "complexity": 1,
+    "totalComplexity": 1,
+    "cognitive": 0,
+    "fanIn": 0,
+    "fanOut": 0,
+    "transitive": 0,
+    "children": 0
+   },
+   "meta": {
+    "exported": true
+   },
+   "health": {
+    "score": 100,
+    "complexityScore": 100,
+    "couplingScore": 100,
+    "level": "good",
+    "issues": []
+   }
+  },
+  {
+   "id": "route:app/main.py#GET /health@10",
+   "kind": "symbol",
+   "name": "GET /health",
+   "type": "route",
+   "parent": "file:app/main.py",
+   "path": "app/main.py",
+   "line": 10,
+   "endLine": 10,
+   "domain": "API",
+   "workspace": "",
+   "language": "python",
+   "signature": "GET /health",
+   "metrics": {
+    "loc": 0,
+    "sloc": 0,
+    "size": 0,
+    "files": 0,
+    "functions": 0,
+    "classes": 0,
+    "complexity": 0,
+    "totalComplexity": 0,
+    "cognitive": 0,
+    "fanIn": 0,
+    "fanOut": 1,
+    "transitive": 0,
+    "children": 0
+   },
+   "meta": {
+    "method": "GET",
+    "path": "/health",
+    "framework": "fastapi",
+    "handler": "health",
+    "evidence": "@app.get(\"/health\")",
+    "confidence": 0.95
+   },
+   "health": {
+    "score": 100,
+    "complexityScore": 100,
+    "couplingScore": 100,
+    "level": "good",
+    "issues": []
+   }
+  },
+  {
+   "id": "route:app/routers/accounts.py#GET /api/accounts@11",
+   "kind": "symbol",
+   "name": "GET /api/accounts",
+   "type": "route",
+   "parent": "file:app/routers/accounts.py",
+   "path": "app/routers/accounts.py",
+   "line": 11,
+   "endLine": 11,
+   "domain": "API",
+   "workspace": "",
+   "language": "python",
+   "signature": "GET /api/accounts",
+   "metrics": {
+    "loc": 0,
+    "sloc": 0,
+    "size": 0,
+    "files": 0,
+    "functions": 0,
+    "classes": 0,
+    "complexity": 0,
+    "totalComplexity": 0,
+    "cognitive": 0,
+    "fanIn": 0,
+    "fanOut": 3,
+    "transitive": 0,
+    "children": 0
+   },
+   "meta": {
+    "method": "GET",
+    "path": "/api/accounts",
+    "framework": "fastapi",
+    "handler": "list_accounts",
+    "middleware": [
+     "get_db",
+     "get_current_user"
+    ],
+    "evidence": "@router.get(\"/\") + mount prefix \"/api\" (app.use('/api', accounts.router))",
+    "confidence": 0.95
+   },
+   "health": {
+    "score": 100,
+    "complexityScore": 100,
+    "couplingScore": 100,
+    "level": "good",
+    "issues": []
+   }
+  },
+  {
+   "id": "route:app/routers/accounts.py#POST /api/accounts@16",
+   "kind": "symbol",
+   "name": "POST /api/accounts",
+   "type": "route",
+   "parent": "file:app/routers/accounts.py",
+   "path": "app/routers/accounts.py",
+   "line": 16,
+   "endLine": 16,
+   "domain": "API",
+   "workspace": "",
+   "language": "python",
+   "signature": "POST /api/accounts",
+   "metrics": {
+    "loc": 0,
+    "sloc": 0,
+    "size": 0,
+    "files": 0,
+    "functions": 0,
+    "classes": 0,
+    "complexity": 0,
+    "totalComplexity": 0,
+    "cognitive": 0,
+    "fanIn": 0,
+    "fanOut": 3,
+    "transitive": 0,
+    "children": 0
+   },
+   "meta": {
+    "method": "POST",
+    "path": "/api/accounts",
+    "framework": "fastapi",
+    "handler": "create_account",
+    "middleware": [
+     "get_db",
+     "get_current_user"
+    ],
+    "evidence": "@router.post(\"/\") + mount prefix \"/api\" (app.use('/api', accounts.router))",
+    "confidence": 0.95
+   },
+   "health": {
+    "score": 100,
+    "complexityScore": 100,
+    "couplingScore": 100,
+    "level": "good",
+    "issues": []
+   }
+  },
+  {
+   "id": "route:app/routers/accounts.py#GET /api/accounts/:account_id@21",
+   "kind": "symbol",
+   "name": "GET /api/accounts/:account_id",
+   "type": "route",
+   "parent": "file:app/routers/accounts.py",
+   "path": "app/routers/accounts.py",
+   "line": 21,
+   "endLine": 21,
+   "domain": "API",
+   "workspace": "",
+   "language": "python",
+   "signature": "GET /api/accounts/:account_id",
+   "metrics": {
+    "loc": 0,
+    "sloc": 0,
+    "size": 0,
+    "files": 0,
+    "functions": 0,
+    "classes": 0,
+    "complexity": 0,
+    "totalComplexity": 0,
+    "cognitive": 0,
+    "fanIn": 0,
+    "fanOut": 2,
+    "transitive": 0,
+    "children": 0
+   },
+   "meta": {
+    "method": "GET",
+    "path": "/api/accounts/:account_id",
+    "framework": "fastapi",
+    "handler": "get_account",
+    "middleware": [
+     "get_db"
+    ],
+    "evidence": "@router.get(\"/{account_id}\") + mount prefix \"/api\" (app.use('/api', accounts.router))",
+    "confidence": 0.95
+   },
+   "health": {
+    "score": 100,
+    "complexityScore": 100,
+    "couplingScore": 100,
+    "level": "good",
+    "issues": []
+   }
+  },
+  {
+   "id": "route:app/routers/auth.py#POST /api/auth/token@9",
+   "kind": "symbol",
+   "name": "POST /api/auth/token",
+   "type": "route",
+   "parent": "file:app/routers/auth.py",
+   "path": "app/routers/auth.py",
+   "line": 9,
+   "endLine": 9,
+   "domain": "Authentication",
+   "workspace": "",
+   "language": "python",
+   "signature": "POST /api/auth/token",
+   "metrics": {
+    "loc": 0,
+    "sloc": 0,
+    "size": 0,
+    "files": 0,
+    "functions": 0,
+    "classes": 0,
+    "complexity": 0,
+    "totalComplexity": 0,
+    "cognitive": 0,
+    "fanIn": 0,
+    "fanOut": 2,
+    "transitive": 0,
+    "children": 0
+   },
+   "meta": {
+    "method": "POST",
+    "path": "/api/auth/token",
+    "framework": "fastapi",
+    "handler": "login",
+    "middleware": [
+     "get_db"
+    ],
+    "evidence": "@router.post(\"/token\") + mount prefix \"/api\" (app.use('/api', auth.router))",
+    "confidence": 0.95
+   },
+   "health": {
+    "score": 100,
+    "complexityScore": 100,
+    "couplingScore": 100,
+    "level": "good",
+    "issues": []
+   }
+  },
+  {
+   "id": "route:app/routers/transactions.py#POST /api/transactions@11",
+   "kind": "symbol",
+   "name": "POST /api/transactions",
+   "type": "route",
+   "parent": "file:app/routers/transactions.py",
+   "path": "app/routers/transactions.py",
+   "line": 11,
+   "endLine": 11,
+   "domain": "API",
+   "workspace": "",
+   "language": "python",
+   "signature": "POST /api/transactions",
+   "metrics": {
+    "loc": 0,
+    "sloc": 0,
+    "size": 0,
+    "files": 0,
+    "functions": 0,
+    "classes": 0,
+    "complexity": 0,
+    "totalComplexity": 0,
+    "cognitive": 0,
+    "fanIn": 0,
+    "fanOut": 2,
+    "transitive": 0,
+    "children": 0
+   },
+   "meta": {
+    "method": "POST",
+    "path": "/api/transactions",
+    "framework": "fastapi",
+    "handler": "create_transaction",
+    "middleware": [
+     "get_db"
+    ],
+    "evidence": "@router.post(\"/\") + mount prefix \"/api\" (app.use('/api', transactions.router))",
+    "confidence": 0.95
+   },
+   "health": {
+    "score": 100,
+    "complexityScore": 100,
+    "couplingScore": 100,
+    "level": "good",
+    "issues": []
+   }
+  },
+  {
+   "id": "ext:sqlalchemy",
+   "kind": "external",
+   "name": "sqlalchemy",
+   "type": "package",
+   "metrics": {
+    "loc": 0,
+    "sloc": 0,
+    "size": 0,
+    "files": 0,
+    "functions": 0,
+    "classes": 0,
+    "complexity": 0,
+    "totalComplexity": 0,
+    "cognitive": 0,
+    "fanIn": 5,
+    "fanOut": 0,
+    "transitive": 0,
+    "children": 0
+   },
+   "meta": {
+    "ecosystem": "pypi",
+    "files": 5
+   }
+  },
+  {
+   "id": "ext:fastapi",
+   "kind": "external",
+   "name": "fastapi",
+   "type": "package",
+   "metrics": {
+    "loc": 0,
+    "sloc": 0,
+    "size": 0,
+    "files": 0,
+    "functions": 0,
+    "classes": 0,
+    "complexity": 0,
+    "totalComplexity": 0,
+    "cognitive": 0,
+    "fanIn": 5,
+    "fanOut": 0,
+    "transitive": 0,
+    "children": 0
+   },
+   "meta": {
+    "ecosystem": "pypi",
+    "files": 5
+   }
+  },
+  {
+   "id": "ext:pydantic",
+   "kind": "external",
+   "name": "pydantic",
+   "type": "package",
+   "metrics": {
+    "loc": 0,
+    "sloc": 0,
+    "size": 0,
+    "files": 0,
+    "functions": 0,
+    "classes": 0,
+    "complexity": 0,
+    "totalComplexity": 0,
+    "cognitive": 0,
+    "fanIn": 1,
+    "fanOut": 0,
+    "transitive": 0,
+    "children": 0
+   },
+   "meta": {
+    "ecosystem": "pypi",
+    "files": 1
+   }
+  },
+  {
+   "id": "ext:jose",
+   "kind": "external",
+   "name": "jose",
+   "type": "package",
+   "metrics": {
+    "loc": 0,
+    "sloc": 0,
+    "size": 0,
+    "files": 0,
+    "functions": 0,
+    "classes": 0,
+    "complexity": 0,
+    "totalComplexity": 0,
+    "cognitive": 0,
+    "fanIn": 1,
+    "fanOut": 0,
+    "transitive": 0,
+    "children": 0
+   },
+   "meta": {
+    "ecosystem": "pypi",
+    "files": 1
+   }
+  },
+  {
+   "id": "ext:passlib",
+   "kind": "external",
+   "name": "passlib",
+   "type": "package",
+   "metrics": {
+    "loc": 0,
+    "sloc": 0,
+    "size": 0,
+    "files": 0,
+    "functions": 0,
+    "classes": 0,
+    "complexity": 0,
+    "totalComplexity": 0,
+    "cognitive": 0,
+    "fanIn": 1,
+    "fanOut": 0,
+    "transitive": 0,
+    "children": 0
+   },
+   "meta": {
+    "ecosystem": "pypi",
+    "files": 1
+   }
+  },
+  {
+   "id": "ext:celery",
+   "kind": "external",
+   "name": "celery",
+   "type": "package",
+   "metrics": {
+    "loc": 0,
+    "sloc": 0,
+    "size": 0,
+    "files": 0,
+    "functions": 0,
+    "classes": 0,
+    "complexity": 0,
+    "totalComplexity": 0,
+    "cognitive": 0,
+    "fanIn": 1,
+    "fanOut": 0,
+    "transitive": 0,
+    "children": 0
+   },
+   "meta": {
+    "ecosystem": "pypi",
+    "files": 1
+   }
+  },
+  {
+   "id": "ext:httpx",
+   "kind": "external",
+   "name": "httpx",
+   "type": "package",
+   "metrics": {
+    "loc": 0,
+    "sloc": 0,
+    "size": 0,
+    "files": 0,
+    "functions": 0,
+    "classes": 0,
+    "complexity": 0,
+    "totalComplexity": 0,
+    "cognitive": 0,
+    "fanIn": 1,
+    "fanOut": 0,
+    "transitive": 0,
+    "children": 0
+   },
+   "meta": {
+    "ecosystem": "pypi",
+    "files": 1
+   }
+  },
+  {
+   "id": "db:PostgreSQL",
+   "kind": "external",
+   "name": "PostgreSQL",
+   "type": "database",
+   "description": "requirements.txt → psycopg2-binary",
+   "metrics": {
+    "loc": 0,
+    "sloc": 0,
+    "size": 0,
+    "files": 0,
+    "functions": 0,
+    "classes": 0,
+    "complexity": 0,
+    "totalComplexity": 0,
+    "cognitive": 0,
+    "fanIn": 0,
+    "fanOut": 0,
+    "transitive": 0,
+    "children": 0
+   },
+   "meta": {
+    "evidence": "requirements.txt → psycopg2-binary"
+   }
+  },
+  {
+   "id": "api:audit.example.com",
+   "kind": "external",
+   "name": "audit.example.com",
+   "type": "external-api",
+   "metrics": {
+    "loc": 0,
+    "sloc": 0,
+    "size": 0,
+    "files": 0,
+    "functions": 0,
+    "classes": 0,
+    "complexity": 0,
+    "totalComplexity": 0,
+    "cognitive": 0,
+    "fanIn": 0,
+    "fanOut": 0,
+    "transitive": 0,
+    "children": 0
+   },
+   "meta": {
+    "endpoints": [
+     "POST /api/reconciliations"
+    ]
+   }
+  }
+ ],
+ "edges": [
+  {
+   "id": "imports:file:app/main.py->file:app/routers/__init__.py",
+   "source": "file:app/main.py",
+   "target": "file:app/routers/__init__.py",
+   "type": "imports",
+   "certainty": "confirmed",
+   "confidence": 1,
+   "evidence": "static \"app.routers\" (line 2)",
+   "count": 1,
+   "line": 2
+  },
+  {
+   "id": "imports:file:app/main.py->file:app/routers/accounts.py",
+   "source": "file:app/main.py",
+   "target": "file:app/routers/accounts.py",
+   "type": "imports",
+   "certainty": "confirmed",
+   "confidence": 1,
+   "evidence": "from app.routers import accounts",
+   "count": 1,
+   "line": 2
+  },
+  {
+   "id": "imports:file:app/main.py->file:app/routers/transactions.py",
+   "source": "file:app/main.py",
+   "target": "file:app/routers/transactions.py",
+   "type": "imports",
+   "certainty": "confirmed",
+   "confidence": 1,
+   "evidence": "from app.routers import transactions",
+   "count": 1,
+   "line": 2
+  },
+  {
+   "id": "imports:file:app/main.py->file:app/routers/auth.py",
+   "source": "file:app/main.py",
+   "target": "file:app/routers/auth.py",
+   "type": "imports",
+   "certainty": "confirmed",
+   "confidence": 1,
+   "evidence": "from app.routers import auth",
+   "count": 1,
+   "line": 2
+  },
+  {
+   "id": "imports:file:app/models.py->file:app/db.py",
+   "source": "file:app/models.py",
+   "target": "file:app/db.py",
+   "type": "imports",
+   "certainty": "confirmed",
+   "confidence": 1,
+   "evidence": "static \"app.db\" (line 3)",
+   "count": 1,
+   "line": 3
+  },
+  {
+   "id": "imports:file:app/routers/accounts.py->file:app/db.py",
+   "source": "file:app/routers/accounts.py",
+   "target": "file:app/db.py",
+   "type": "imports",
+   "certainty": "confirmed",
+   "confidence": 1,
+   "evidence": "static \"app.db\" (line 3)",
+   "count": 1,
+   "line": 3
+  },
+  {
+   "id": "imports:file:app/routers/accounts.py->file:app/schemas.py",
+   "source": "file:app/routers/accounts.py",
+   "target": "file:app/schemas.py",
+   "type": "imports",
+   "certainty": "confirmed",
+   "confidence": 1,
+   "evidence": "static \"app.schemas\" (line 4)",
+   "count": 1,
+   "line": 4
+  },
+  {
+   "id": "imports:file:app/routers/accounts.py->file:app/security.py",
+   "source": "file:app/routers/accounts.py",
+   "target": "file:app/security.py",
+   "type": "imports",
+   "certainty": "confirmed",
+   "confidence": 1,
+   "evidence": "static \"app.security\" (line 5)",
+   "count": 1,
+   "line": 5
+  },
+  {
+   "id": "imports:file:app/routers/accounts.py->file:app/services/account_service.py",
+   "source": "file:app/routers/accounts.py",
+   "target": "file:app/services/account_service.py",
+   "type": "imports",
+   "certainty": "confirmed",
+   "confidence": 1,
+   "evidence": "static \"app.services.account_service\" (line 6)",
+   "count": 1,
+   "line": 6
+  },
+  {
+   "id": "imports:file:app/routers/auth.py->file:app/db.py",
+   "source": "file:app/routers/auth.py",
+   "target": "file:app/db.py",
+   "type": "imports",
+   "certainty": "confirmed",
+   "confidence": 1,
+   "evidence": "static \"app.db\" (line 3)",
+   "count": 1,
+   "line": 3
+  },
+  {
+   "id": "imports:file:app/routers/auth.py->file:app/services/__init__.py",
+   "source": "file:app/routers/auth.py",
+   "target": "file:app/services/__init__.py",
+   "type": "imports",
+   "certainty": "confirmed",
+   "confidence": 1,
+   "evidence": "static \"app.services\" (line 4)",
+   "count": 1,
+   "line": 4
+  },
+  {
+   "id": "imports:file:app/routers/auth.py->file:app/services/user_service.py",
+   "source": "file:app/routers/auth.py",
+   "target": "file:app/services/user_service.py",
+   "type": "imports",
+   "certainty": "confirmed",
+   "confidence": 1,
+   "evidence": "from app.services import user_service",
+   "count": 1,
+   "line": 4
+  },
+  {
+   "id": "imports:file:app/routers/transactions.py->file:app/db.py",
+   "source": "file:app/routers/transactions.py",
+   "target": "file:app/db.py",
+   "type": "imports",
+   "certainty": "confirmed",
+   "confidence": 1,
+   "evidence": "static \"app.db\" (line 3)",
+   "count": 1,
+   "line": 3
+  },
+  {
+   "id": "imports:file:app/routers/transactions.py->file:app/schemas.py",
+   "source": "file:app/routers/transactions.py",
+   "target": "file:app/schemas.py",
+   "type": "imports",
+   "certainty": "confirmed",
+   "confidence": 1,
+   "evidence": "static \"app.schemas\" (line 4)",
+   "count": 1,
+   "line": 4
+  },
+  {
+   "id": "imports:file:app/routers/transactions.py->file:app/services/ledger.py",
+   "source": "file:app/routers/transactions.py",
+   "target": "file:app/services/ledger.py",
+   "type": "imports",
+   "certainty": "confirmed",
+   "confidence": 1,
+   "evidence": "static \"app.services.ledger\" (line 5)",
+   "count": 1,
+   "line": 5
+  },
+  {
+   "id": "imports:file:app/routers/transactions.py->file:app/tasks.py",
+   "source": "file:app/routers/transactions.py",
+   "target": "file:app/tasks.py",
+   "type": "imports",
+   "certainty": "confirmed",
+   "confidence": 1,
+   "evidence": "static \"app.tasks\" (line 6)",
+   "count": 1,
+   "line": 6
+  },
+  {
+   "id": "imports:file:app/services/account_service.py->file:app/models.py",
+   "source": "file:app/services/account_service.py",
+   "target": "file:app/models.py",
+   "type": "imports",
+   "certainty": "confirmed",
+   "confidence": 1,
+   "evidence": "static \"app.models\" (line 1)",
+   "count": 1,
+   "line": 1
+  },
+  {
+   "id": "imports:file:app/services/ledger.py->file:app/models.py",
+   "source": "file:app/services/ledger.py",
+   "target": "file:app/models.py",
+   "type": "imports",
+   "certainty": "confirmed",
+   "confidence": 1,
+   "evidence": "static \"app.models\" (line 1)",
+   "count": 1,
+   "line": 1
+  },
+  {
+   "id": "imports:file:app/services/user_service.py->file:app/models.py",
+   "source": "file:app/services/user_service.py",
+   "target": "file:app/models.py",
+   "type": "imports",
+   "certainty": "confirmed",
+   "confidence": 1,
+   "evidence": "static \"app.models\" (line 2)",
+   "count": 1,
+   "line": 2
+  },
+  {
+   "id": "imports:file:app/tasks.py->file:app/db.py",
+   "source": "file:app/tasks.py",
+   "target": "file:app/db.py",
+   "type": "imports",
+   "certainty": "confirmed",
+   "confidence": 1,
+   "evidence": "static \"app.db\" (line 3)",
+   "count": 1,
+   "line": 3
+  },
+  {
+   "id": "imports:file:app/tasks.py->file:app/models.py",
+   "source": "file:app/tasks.py",
+   "target": "file:app/models.py",
+   "type": "imports",
+   "certainty": "confirmed",
+   "confidence": 1,
+   "evidence": "static \"app.models\" (line 4)",
+   "count": 1,
+   "line": 4
+  },
+  {
+   "id": "imports:file:tests/test_ledger.py->file:app/services/ledger.py",
+   "source": "file:tests/test_ledger.py",
+   "target": "file:app/services/ledger.py",
+   "type": "imports",
+   "certainty": "confirmed",
+   "confidence": 1,
+   "evidence": "static \"app.services.ledger\" (line 1)",
+   "count": 1,
+   "line": 1
+  },
+  {
+   "id": "mounts:file:app/main.py->file:app/routers/auth.py",
+   "source": "file:app/main.py",
+   "target": "file:app/routers/auth.py",
+   "type": "mounts",
+   "certainty": "confirmed",
+   "confidence": 1,
+   "evidence": "mounted at \"/api\" (fastapi, line 5)",
+   "count": 1
+  },
+  {
+   "id": "mounts:file:app/main.py->file:app/routers/accounts.py",
+   "source": "file:app/main.py",
+   "target": "file:app/routers/accounts.py",
+   "type": "mounts",
+   "certainty": "confirmed",
+   "confidence": 1,
+   "evidence": "mounted at \"/api\" (fastapi, line 6)",
+   "count": 1
+  },
+  {
+   "id": "mounts:file:app/main.py->file:app/routers/transactions.py",
+   "source": "file:app/main.py",
+   "target": "file:app/routers/transactions.py",
+   "type": "mounts",
+   "certainty": "confirmed",
+   "confidence": 1,
+   "evidence": "mounted at \"/api\" (fastapi, line 7)",
+   "count": 1
+  },
+  {
+   "id": "imports:file:app/db.py->ext:sqlalchemy",
+   "source": "file:app/db.py",
+   "target": "ext:sqlalchemy",
+   "type": "imports",
+   "certainty": "confirmed",
+   "confidence": 1,
+   "evidence": "imports package sqlalchemy",
+   "count": 1
+  },
+  {
+   "id": "imports:file:app/models.py->ext:sqlalchemy",
+   "source": "file:app/models.py",
+   "target": "ext:sqlalchemy",
+   "type": "imports",
+   "certainty": "confirmed",
+   "confidence": 1,
+   "evidence": "imports package sqlalchemy",
+   "count": 1
+  },
+  {
+   "id": "imports:file:app/routers/accounts.py->ext:sqlalchemy",
+   "source": "file:app/routers/accounts.py",
+   "target": "ext:sqlalchemy",
+   "type": "imports",
+   "certainty": "confirmed",
+   "confidence": 1,
+   "evidence": "imports package sqlalchemy",
+   "count": 1
+  },
+  {
+   "id": "imports:file:app/routers/auth.py->ext:sqlalchemy",
+   "source": "file:app/routers/auth.py",
+   "target": "ext:sqlalchemy",
+   "type": "imports",
+   "certainty": "confirmed",
+   "confidence": 1,
+   "evidence": "imports package sqlalchemy",
+   "count": 1
+  },
+  {
+   "id": "imports:file:app/routers/transactions.py->ext:sqlalchemy",
+   "source": "file:app/routers/transactions.py",
+   "target": "ext:sqlalchemy",
+   "type": "imports",
+   "certainty": "confirmed",
+   "confidence": 1,
+   "evidence": "imports package sqlalchemy",
+   "count": 1
+  },
+  {
+   "id": "imports:file:app/main.py->ext:fastapi",
+   "source": "file:app/main.py",
+   "target": "ext:fastapi",
+   "type": "imports",
+   "certainty": "confirmed",
+   "confidence": 1,
+   "evidence": "imports package fastapi",
+   "count": 1
+  },
+  {
+   "id": "imports:file:app/routers/accounts.py->ext:fastapi",
+   "source": "file:app/routers/accounts.py",
+   "target": "ext:fastapi",
+   "type": "imports",
+   "certainty": "confirmed",
+   "confidence": 1,
+   "evidence": "imports package fastapi",
+   "count": 1
+  },
+  {
+   "id": "imports:file:app/routers/auth.py->ext:fastapi",
+   "source": "file:app/routers/auth.py",
+   "target": "ext:fastapi",
+   "type": "imports",
+   "certainty": "confirmed",
+   "confidence": 1,
+   "evidence": "imports package fastapi",
+   "count": 1
+  },
+  {
+   "id": "imports:file:app/routers/transactions.py->ext:fastapi",
+   "source": "file:app/routers/transactions.py",
+   "target": "ext:fastapi",
+   "type": "imports",
+   "certainty": "confirmed",
+   "confidence": 1,
+   "evidence": "imports package fastapi",
+   "count": 1
+  },
+  {
+   "id": "imports:file:app/security.py->ext:fastapi",
+   "source": "file:app/security.py",
+   "target": "ext:fastapi",
+   "type": "imports",
+   "certainty": "confirmed",
+   "confidence": 1,
+   "evidence": "imports package fastapi",
+   "count": 1
+  },
+  {
+   "id": "imports:file:app/schemas.py->ext:pydantic",
+   "source": "file:app/schemas.py",
+   "target": "ext:pydantic",
+   "type": "imports",
+   "certainty": "confirmed",
+   "confidence": 1,
+   "evidence": "imports package pydantic",
+   "count": 1
+  },
+  {
+   "id": "imports:file:app/security.py->ext:jose",
+   "source": "file:app/security.py",
+   "target": "ext:jose",
+   "type": "imports",
+   "certainty": "confirmed",
+   "confidence": 1,
+   "evidence": "imports package jose",
+   "count": 1
+  },
+  {
+   "id": "imports:file:app/services/user_service.py->ext:passlib",
+   "source": "file:app/services/user_service.py",
+   "target": "ext:passlib",
+   "type": "imports",
+   "certainty": "confirmed",
+   "confidence": 1,
+   "evidence": "imports package passlib",
+   "count": 1
+  },
+  {
+   "id": "imports:file:app/tasks.py->ext:celery",
+   "source": "file:app/tasks.py",
+   "target": "ext:celery",
+   "type": "imports",
+   "certainty": "confirmed",
+   "confidence": 1,
+   "evidence": "imports package celery",
+   "count": 1
+  },
+  {
+   "id": "imports:file:app/tasks.py->ext:httpx",
+   "source": "file:app/tasks.py",
+   "target": "ext:httpx",
+   "type": "imports",
+   "certainty": "confirmed",
+   "confidence": 1,
+   "evidence": "imports package httpx",
+   "count": 1
+  },
+  {
+   "id": "extends:sym:app/models.py#User->sym:app/db.py#Base",
+   "source": "sym:app/models.py#User",
+   "target": "sym:app/db.py#Base",
+   "type": "extends",
+   "certainty": "confirmed",
+   "confidence": 0.95,
+   "evidence": "extends Base",
+   "count": 1
+  },
+  {
+   "id": "extends:sym:app/models.py#Account->sym:app/db.py#Base",
+   "source": "sym:app/models.py#Account",
+   "target": "sym:app/db.py#Base",
+   "type": "extends",
+   "certainty": "confirmed",
+   "confidence": 0.95,
+   "evidence": "extends Base",
+   "count": 1
+  },
+  {
+   "id": "extends:sym:app/models.py#Transaction->sym:app/db.py#Base",
+   "source": "sym:app/models.py#Transaction",
+   "target": "sym:app/db.py#Base",
+   "type": "extends",
+   "certainty": "confirmed",
+   "confidence": 0.95,
+   "evidence": "extends Base",
+   "count": 1
+  },
+  {
+   "id": "relation:sym:app/models.py#User->sym:app/models.py#Account",
+   "source": "sym:app/models.py#User",
+   "target": "sym:app/models.py#Account",
+   "type": "relation",
+   "certainty": "confirmed",
+   "confidence": 0.9,
+   "evidence": "User relationship Account",
+   "count": 1
+  },
+  {
+   "id": "references:sym:app/models.py#User->db:PostgreSQL",
+   "source": "sym:app/models.py#User",
+   "target": "db:PostgreSQL",
+   "type": "references",
+   "certainty": "inferred",
+   "confidence": 0.7,
+   "evidence": "sqlalchemy model persisted in PostgreSQL",
+   "count": 1
+  },
+  {
+   "id": "relation:sym:app/models.py#Account->sym:app/models.py#User",
+   "source": "sym:app/models.py#Account",
+   "target": "sym:app/models.py#User",
+   "type": "relation",
+   "certainty": "confirmed",
+   "confidence": 0.9,
+   "evidence": "Account relationship User",
+   "count": 2
+  },
+  {
+   "id": "relation:sym:app/models.py#Account->sym:app/models.py#Transaction",
+   "source": "sym:app/models.py#Account",
+   "target": "sym:app/models.py#Transaction",
+   "type": "relation",
+   "certainty": "confirmed",
+   "confidence": 0.9,
+   "evidence": "Account relationship Transaction",
+   "count": 1
+  },
+  {
+   "id": "references:sym:app/models.py#Account->db:PostgreSQL",
+   "source": "sym:app/models.py#Account",
+   "target": "db:PostgreSQL",
+   "type": "references",
+   "certainty": "inferred",
+   "confidence": 0.7,
+   "evidence": "sqlalchemy model persisted in PostgreSQL",
+   "count": 1
+  },
+  {
+   "id": "relation:sym:app/models.py#Transaction->sym:app/models.py#Account",
+   "source": "sym:app/models.py#Transaction",
+   "target": "sym:app/models.py#Account",
+   "type": "relation",
+   "certainty": "inferred",
+   "confidence": 0.9,
+   "evidence": "Transaction foreign-key accounts",
+   "count": 1
+  },
+  {
+   "id": "references:sym:app/models.py#Transaction->db:PostgreSQL",
+   "source": "sym:app/models.py#Transaction",
+   "target": "db:PostgreSQL",
+   "type": "references",
+   "certainty": "inferred",
+   "confidence": 0.7,
+   "evidence": "sqlalchemy model persisted in PostgreSQL",
+   "count": 1
+  },
+  {
+   "id": "calls:sym:app/routers/accounts.py#list_accounts->sym:app/services/account_service.py#AccountService.list_for",
+   "source": "sym:app/routers/accounts.py#list_accounts",
+   "target": "sym:app/services/account_service.py#AccountService.list_for",
+   "type": "calls",
+   "certainty": "confirmed",
+   "confidence": 0.95,
+   "evidence": "AccountService().list_for (AccountService() is of type AccountService)",
+   "count": 1
+  },
+  {
+   "id": "calls:sym:app/routers/accounts.py#list_accounts->sym:app/services/account_service.py#AccountService",
+   "source": "sym:app/routers/accounts.py#list_accounts",
+   "target": "sym:app/services/account_service.py#AccountService",
+   "type": "calls",
+   "certainty": "confirmed",
+   "confidence": 0.95,
+   "evidence": "AccountService (declared in app/services/account_service.py)",
+   "count": 1
+  },
+  {
+   "id": "calls:sym:app/routers/accounts.py#create_account->sym:app/services/account_service.py#AccountService.create",
+   "source": "sym:app/routers/accounts.py#create_account",
+   "target": "sym:app/services/account_service.py#AccountService.create",
+   "type": "calls",
+   "certainty": "confirmed",
+   "confidence": 0.95,
+   "evidence": "AccountService().create (AccountService() is of type AccountService)",
+   "count": 1
+  },
+  {
+   "id": "calls:sym:app/routers/accounts.py#create_account->sym:app/services/account_service.py#AccountService",
+   "source": "sym:app/routers/accounts.py#create_account",
+   "target": "sym:app/services/account_service.py#AccountService",
+   "type": "calls",
+   "certainty": "confirmed",
+   "confidence": 0.95,
+   "evidence": "AccountService (declared in app/services/account_service.py)",
+   "count": 1
+  },
+  {
+   "id": "calls:sym:app/routers/accounts.py#get_account->sym:app/services/account_service.py#AccountService.get",
+   "source": "sym:app/routers/accounts.py#get_account",
+   "target": "sym:app/services/account_service.py#AccountService.get",
+   "type": "calls",
+   "certainty": "confirmed",
+   "confidence": 0.95,
+   "evidence": "AccountService().get (AccountService() is of type AccountService)",
+   "count": 1
+  },
+  {
+   "id": "calls:sym:app/routers/accounts.py#get_account->sym:app/services/account_service.py#AccountService",
+   "source": "sym:app/routers/accounts.py#get_account",
+   "target": "sym:app/services/account_service.py#AccountService",
+   "type": "calls",
+   "certainty": "confirmed",
+   "confidence": 0.95,
+   "evidence": "AccountService (declared in app/services/account_service.py)",
+   "count": 1
+  },
+  {
+   "id": "calls:sym:app/routers/auth.py#login->sym:app/services/user_service.py#authenticate",
+   "source": "sym:app/routers/auth.py#login",
+   "target": "sym:app/services/user_service.py#authenticate",
+   "type": "calls",
+   "certainty": "confirmed",
+   "confidence": 0.95,
+   "evidence": "user_service.authenticate (declared in app/services/user_service.py)",
+   "count": 1
+  },
+  {
+   "id": "calls:sym:app/routers/transactions.py#create_transaction->sym:app/services/ledger.py#post_transaction",
+   "source": "sym:app/routers/transactions.py#create_transaction",
+   "target": "sym:app/services/ledger.py#post_transaction",
+   "type": "calls",
+   "certainty": "confirmed",
+   "confidence": 0.95,
+   "evidence": "post_transaction (declared in app/services/ledger.py)",
+   "count": 1
+  },
+  {
+   "id": "calls:sym:app/services/account_service.py#AccountService.create->sym:app/models.py#Account",
+   "source": "sym:app/services/account_service.py#AccountService.create",
+   "target": "sym:app/models.py#Account",
+   "type": "calls",
+   "certainty": "confirmed",
+   "confidence": 0.95,
+   "evidence": "Account (declared in app/models.py)",
+   "count": 1
+  },
+  {
+   "id": "uses-model:sym:app/services/account_service.py#AccountService.list_for->sym:app/models.py#Account",
+   "source": "sym:app/services/account_service.py#AccountService.list_for",
+   "target": "sym:app/models.py#Account",
+   "type": "uses-model",
+   "certainty": "confirmed",
+   "confidence": 0.95,
+   "evidence": "Account.query (line 9)",
+   "count": 1,
+   "line": 9
+  },
+  {
+   "id": "uses-model:sym:app/services/account_service.py#AccountService.get->sym:app/models.py#Account",
+   "source": "sym:app/services/account_service.py#AccountService.get",
+   "target": "sym:app/models.py#Account",
+   "type": "uses-model",
+   "certainty": "confirmed",
+   "confidence": 0.95,
+   "evidence": "Account.query (line 18)",
+   "count": 1,
+   "line": 18
+  },
+  {
+   "id": "calls:sym:app/services/ledger.py#post_transaction->sym:app/models.py#Transaction",
+   "source": "sym:app/services/ledger.py#post_transaction",
+   "target": "sym:app/models.py#Transaction",
+   "type": "calls",
+   "certainty": "confirmed",
+   "confidence": 0.95,
+   "evidence": "Transaction (declared in app/models.py)",
+   "count": 1
+  },
+  {
+   "id": "uses-model:sym:app/services/ledger.py#post_transaction->sym:app/models.py#Account",
+   "source": "sym:app/services/ledger.py#post_transaction",
+   "target": "sym:app/models.py#Account",
+   "type": "uses-model",
+   "certainty": "confirmed",
+   "confidence": 0.95,
+   "evidence": "Account.query (line 5)",
+   "count": 1,
+   "line": 5
+  },
+  {
+   "id": "uses-model:sym:app/services/user_service.py#authenticate->sym:app/models.py#User",
+   "source": "sym:app/services/user_service.py#authenticate",
+   "target": "sym:app/models.py#User",
+   "type": "uses-model",
+   "certainty": "confirmed",
+   "confidence": 0.95,
+   "evidence": "User.query (line 8)",
+   "count": 1,
+   "line": 8
+  },
+  {
+   "id": "uses-model:sym:app/tasks.py#reconcile_account->sym:app/models.py#Transaction",
+   "source": "sym:app/tasks.py#reconcile_account",
+   "target": "sym:app/models.py#Transaction",
+   "type": "uses-model",
+   "certainty": "confirmed",
+   "confidence": 0.95,
+   "evidence": "Transaction.query (line 12)",
+   "count": 1,
+   "line": 12
+  },
+  {
+   "id": "routes-to:route:app/main.py#GET /health@10->sym:app/main.py#health",
+   "source": "route:app/main.py#GET /health@10",
+   "target": "sym:app/main.py#health",
+   "type": "routes-to",
+   "certainty": "confirmed",
+   "confidence": 0.95,
+   "evidence": "GET /health → health",
+   "count": 1
+  },
+  {
+   "id": "routes-to:route:app/routers/accounts.py#GET /api/accounts@11->sym:app/routers/accounts.py#list_accounts",
+   "source": "route:app/routers/accounts.py#GET /api/accounts@11",
+   "target": "sym:app/routers/accounts.py#list_accounts",
+   "type": "routes-to",
+   "certainty": "confirmed",
+   "confidence": 0.95,
+   "evidence": "GET /api/accounts → list_accounts",
+   "count": 1
+  },
+  {
+   "id": "uses-middleware:route:app/routers/accounts.py#GET /api/accounts@11->sym:app/db.py#get_db",
+   "source": "route:app/routers/accounts.py#GET /api/accounts@11",
+   "target": "sym:app/db.py#get_db",
+   "type": "uses-middleware",
+   "certainty": "confirmed",
+   "confidence": 0.95,
+   "evidence": "route middleware get_db (declared in app/db.py)",
+   "count": 1
+  },
+  {
+   "id": "uses-middleware:route:app/routers/accounts.py#GET /api/accounts@11->sym:app/security.py#get_current_user",
+   "source": "route:app/routers/accounts.py#GET /api/accounts@11",
+   "target": "sym:app/security.py#get_current_user",
+   "type": "uses-middleware",
+   "certainty": "confirmed",
+   "confidence": 0.95,
+   "evidence": "route middleware get_current_user (declared in app/security.py)",
+   "count": 1
+  },
+  {
+   "id": "routes-to:route:app/routers/accounts.py#POST /api/accounts@16->sym:app/routers/accounts.py#create_account",
+   "source": "route:app/routers/accounts.py#POST /api/accounts@16",
+   "target": "sym:app/routers/accounts.py#create_account",
+   "type": "routes-to",
+   "certainty": "confirmed",
+   "confidence": 0.95,
+   "evidence": "POST /api/accounts → create_account",
+   "count": 1
+  },
+  {
+   "id": "uses-middleware:route:app/routers/accounts.py#POST /api/accounts@16->sym:app/db.py#get_db",
+   "source": "route:app/routers/accounts.py#POST /api/accounts@16",
+   "target": "sym:app/db.py#get_db",
+   "type": "uses-middleware",
+   "certainty": "confirmed",
+   "confidence": 0.95,
+   "evidence": "route middleware get_db (declared in app/db.py)",
+   "count": 1
+  },
+  {
+   "id": "uses-middleware:route:app/routers/accounts.py#POST /api/accounts@16->sym:app/security.py#get_current_user",
+   "source": "route:app/routers/accounts.py#POST /api/accounts@16",
+   "target": "sym:app/security.py#get_current_user",
+   "type": "uses-middleware",
+   "certainty": "confirmed",
+   "confidence": 0.95,
+   "evidence": "route middleware get_current_user (declared in app/security.py)",
+   "count": 1
+  },
+  {
+   "id": "routes-to:route:app/routers/accounts.py#GET /api/accounts/:account_id@21->sym:app/routers/accounts.py#get_account",
+   "source": "route:app/routers/accounts.py#GET /api/accounts/:account_id@21",
+   "target": "sym:app/routers/accounts.py#get_account",
+   "type": "routes-to",
+   "certainty": "confirmed",
+   "confidence": 0.95,
+   "evidence": "GET /api/accounts/:account_id → get_account",
+   "count": 1
+  },
+  {
+   "id": "uses-middleware:route:app/routers/accounts.py#GET /api/accounts/:account_id@21->sym:app/db.py#get_db",
+   "source": "route:app/routers/accounts.py#GET /api/accounts/:account_id@21",
+   "target": "sym:app/db.py#get_db",
+   "type": "uses-middleware",
+   "certainty": "confirmed",
+   "confidence": 0.95,
+   "evidence": "route middleware get_db (declared in app/db.py)",
+   "count": 1
+  },
+  {
+   "id": "routes-to:route:app/routers/auth.py#POST /api/auth/token@9->sym:app/routers/auth.py#login",
+   "source": "route:app/routers/auth.py#POST /api/auth/token@9",
+   "target": "sym:app/routers/auth.py#login",
+   "type": "routes-to",
+   "certainty": "confirmed",
+   "confidence": 0.95,
+   "evidence": "POST /api/auth/token → login",
+   "count": 1
+  },
+  {
+   "id": "uses-middleware:route:app/routers/auth.py#POST /api/auth/token@9->sym:app/db.py#get_db",
+   "source": "route:app/routers/auth.py#POST /api/auth/token@9",
+   "target": "sym:app/db.py#get_db",
+   "type": "uses-middleware",
+   "certainty": "confirmed",
+   "confidence": 0.95,
+   "evidence": "route middleware get_db (declared in app/db.py)",
+   "count": 1
+  },
+  {
+   "id": "routes-to:route:app/routers/transactions.py#POST /api/transactions@11->sym:app/routers/transactions.py#create_transaction",
+   "source": "route:app/routers/transactions.py#POST /api/transactions@11",
+   "target": "sym:app/routers/transactions.py#create_transaction",
+   "type": "routes-to",
+   "certainty": "confirmed",
+   "confidence": 0.95,
+   "evidence": "POST /api/transactions → create_transaction",
+   "count": 1
+  },
+  {
+   "id": "uses-middleware:route:app/routers/transactions.py#POST /api/transactions@11->sym:app/db.py#get_db",
+   "source": "route:app/routers/transactions.py#POST /api/transactions@11",
+   "target": "sym:app/db.py#get_db",
+   "type": "uses-middleware",
+   "certainty": "confirmed",
+   "confidence": 0.95,
+   "evidence": "route middleware get_db (declared in app/db.py)",
+   "count": 1
+  },
+  {
+   "id": "http-call:sym:app/tasks.py#reconcile_account->api:audit.example.com",
+   "source": "sym:app/tasks.py#reconcile_account",
+   "target": "api:audit.example.com",
+   "type": "http-call",
+   "certainty": "confirmed",
+   "confidence": 0.95,
+   "evidence": "httpx POST https://audit.example.com/api/reconciliations",
+   "count": 1,
+   "line": 13
+  },
+  {
+   "id": "queue:sym:app/routers/transactions.py#create_transaction->sym:app/tasks.py#reconcile_account",
+   "source": "sym:app/routers/transactions.py#create_transaction",
+   "target": "sym:app/tasks.py#reconcile_account",
+   "type": "queue",
+   "certainty": "inferred",
+   "confidence": 0.8,
+   "evidence": "queue \"reconcile_account\" emitted → consumed",
+   "count": 1
+  },
+  {
+   "id": "tests:file:tests/test_ledger.py->file:app/services/ledger.py",
+   "source": "file:tests/test_ledger.py",
+   "target": "file:app/services/ledger.py",
+   "type": "tests",
+   "certainty": "confirmed",
+   "confidence": 0.9,
+   "evidence": "test imports app/services/ledger.py",
+   "count": 2
+  }
+ ],
+ "flows": {
+  "routes": [
+   {
+    "id": "route:app/main.py#GET /health@10",
+    "method": "GET",
+    "path": "/health",
+    "nodeId": "route:app/main.py#GET /health@10",
+    "file": "app/main.py",
+    "handler": "health",
+    "framework": "fastapi",
+    "middleware": [],
+    "confidence": 0.95
+   },
+   {
+    "id": "route:app/routers/accounts.py#GET /api/accounts@11",
+    "method": "GET",
+    "path": "/api/accounts",
+    "nodeId": "route:app/routers/accounts.py#GET /api/accounts@11",
+    "file": "app/routers/accounts.py",
+    "handler": "list_accounts",
+    "framework": "fastapi",
+    "middleware": [
+     "get_db",
+     "get_current_user"
+    ],
+    "confidence": 0.95
+   },
+   {
+    "id": "route:app/routers/accounts.py#POST /api/accounts@16",
+    "method": "POST",
+    "path": "/api/accounts",
+    "nodeId": "route:app/routers/accounts.py#POST /api/accounts@16",
+    "file": "app/routers/accounts.py",
+    "handler": "create_account",
+    "framework": "fastapi",
+    "middleware": [
+     "get_db",
+     "get_current_user"
+    ],
+    "confidence": 0.95
+   },
+   {
+    "id": "route:app/routers/accounts.py#GET /api/accounts/:account_id@21",
+    "method": "GET",
+    "path": "/api/accounts/:account_id",
+    "nodeId": "route:app/routers/accounts.py#GET /api/accounts/:account_id@21",
+    "file": "app/routers/accounts.py",
+    "handler": "get_account",
+    "framework": "fastapi",
+    "middleware": [
+     "get_db"
+    ],
+    "confidence": 0.95
+   },
+   {
+    "id": "route:app/routers/auth.py#POST /api/auth/token@9",
+    "method": "POST",
+    "path": "/api/auth/token",
+    "nodeId": "route:app/routers/auth.py#POST /api/auth/token@9",
+    "file": "app/routers/auth.py",
+    "handler": "login",
+    "framework": "fastapi",
+    "middleware": [
+     "get_db"
+    ],
+    "confidence": 0.95
+   },
+   {
+    "id": "route:app/routers/transactions.py#POST /api/transactions@11",
+    "method": "POST",
+    "path": "/api/transactions",
+    "nodeId": "route:app/routers/transactions.py#POST /api/transactions@11",
+    "file": "app/routers/transactions.py",
+    "handler": "create_transaction",
+    "framework": "fastapi",
+    "middleware": [
+     "get_db"
+    ],
+    "confidence": 0.95
+   }
+  ],
+  "backend": [
+   {
+    "id": "flow:route:app/main.py#GET /health@10",
+    "kind": "backend",
+    "title": "GET /health",
+    "subtitle": "fastapi · app/main.py:10",
+    "nodes": [
+     {
+      "id": "route:app/main.py#GET /health@10",
+      "label": "GET /health",
+      "layer": "route",
+      "nodeId": "route:app/main.py#GET /health@10",
+      "detail": "app/main.py:10"
+     },
+     {
+      "id": "sym:app/main.py#health",
+      "label": "health",
+      "layer": "route",
+      "nodeId": "sym:app/main.py#health",
+      "detail": "app/main.py:10"
+     }
+    ],
+    "edges": [
+     {
+      "from": "route:app/main.py#GET /health@10",
+      "to": "sym:app/main.py#health",
+      "type": "routes-to",
+      "certainty": "confirmed",
+      "evidence": "GET /health → health"
+     }
+    ],
+    "certainty": "confirmed"
+   },
+   {
+    "id": "flow:route:app/routers/accounts.py#GET /api/accounts@11",
+    "kind": "backend",
+    "title": "GET /api/accounts",
+    "subtitle": "fastapi · app/routers/accounts.py:11",
+    "nodes": [
+     {
+      "id": "route:app/routers/accounts.py#GET /api/accounts@11",
+      "label": "GET /api/accounts",
+      "layer": "route",
+      "nodeId": "route:app/routers/accounts.py#GET /api/accounts@11",
+      "detail": "app/routers/accounts.py:11"
+     },
+     {
+      "id": "sym:app/db.py#get_db",
+      "label": "db.get_db",
+      "layer": "middleware",
+      "nodeId": "sym:app/db.py#get_db",
+      "detail": "app/db.py:12"
+     },
+     {
+      "id": "sym:app/security.py#get_current_user",
+      "label": "security.get_current_user",
+      "layer": "middleware",
+      "nodeId": "sym:app/security.py#get_current_user",
+      "detail": "app/security.py:9"
+     },
+     {
+      "id": "sym:app/routers/accounts.py#list_accounts",
+      "label": "list_accounts",
+      "layer": "route",
+      "nodeId": "sym:app/routers/accounts.py#list_accounts",
+      "detail": "app/routers/accounts.py:11"
+     },
+     {
+      "id": "sym:app/services/account_service.py#AccountService.list_for",
+      "label": "AccountService.list_for",
+      "layer": "service",
+      "nodeId": "sym:app/services/account_service.py#AccountService.list_for",
+      "detail": "app/services/account_service.py:8"
+     },
+     {
+      "id": "sym:app/services/account_service.py#AccountService",
+      "label": "account_service.AccountService",
+      "layer": "service",
+      "nodeId": "sym:app/services/account_service.py#AccountService",
+      "detail": "app/services/account_service.py:4"
+     },
+     {
+      "id": "sym:app/models.py#Account",
+      "label": "Account",
+      "layer": "model",
+      "nodeId": "sym:app/models.py#Account",
+      "detail": "app/models.py:14"
+     },
+     {
+      "id": "db:PostgreSQL",
+      "label": "PostgreSQL",
+      "layer": "database",
+      "nodeId": "db:PostgreSQL",
+      "detail": "requirements.txt → psycopg2-binary"
+     }
+    ],
+    "edges": [
+     {
+      "from": "route:app/routers/accounts.py#GET /api/accounts@11",
+      "to": "sym:app/db.py#get_db",
+      "type": "uses-middleware",
+      "certainty": "confirmed",
+      "evidence": "route middleware get_db (declared in app/db.py)"
+     },
+     {
+      "from": "sym:app/db.py#get_db",
+      "to": "sym:app/security.py#get_current_user",
+      "type": "uses-middleware",
+      "certainty": "confirmed",
+      "evidence": "route middleware get_current_user (declared in app/security.py)"
+     },
+     {
+      "from": "sym:app/security.py#get_current_user",
+      "to": "sym:app/routers/accounts.py#list_accounts",
+      "type": "routes-to",
+      "certainty": "confirmed",
+      "evidence": "GET /api/accounts → list_accounts"
+     },
+     {
+      "from": "sym:app/routers/accounts.py#list_accounts",
+      "to": "sym:app/services/account_service.py#AccountService.list_for",
+      "type": "calls",
+      "certainty": "confirmed",
+      "evidence": "AccountService().list_for (AccountService() is of type AccountService)"
+     },
+     {
+      "from": "sym:app/routers/accounts.py#list_accounts",
+      "to": "sym:app/services/account_service.py#AccountService",
+      "type": "calls",
+      "certainty": "confirmed",
+      "evidence": "AccountService (declared in app/services/account_service.py)"
+     },
+     {
+      "from": "sym:app/services/account_service.py#AccountService.list_for",
+      "to": "sym:app/models.py#Account",
+      "type": "uses-model",
+      "certainty": "confirmed",
+      "evidence": "Account.query (line 9)"
+     },
+     {
+      "from": "sym:app/models.py#Account",
+      "to": "db:PostgreSQL",
+      "type": "references",
+      "certainty": "inferred",
+      "evidence": "sqlalchemy model persisted in PostgreSQL"
+     }
+    ],
+    "certainty": "inferred"
+   },
+   {
+    "id": "flow:route:app/routers/accounts.py#POST /api/accounts@16",
+    "kind": "backend",
+    "title": "POST /api/accounts",
+    "subtitle": "fastapi · app/routers/accounts.py:16",
+    "nodes": [
+     {
+      "id": "route:app/routers/accounts.py#POST /api/accounts@16",
+      "label": "POST /api/accounts",
+      "layer": "route",
+      "nodeId": "route:app/routers/accounts.py#POST /api/accounts@16",
+      "detail": "app/routers/accounts.py:16"
+     },
+     {
+      "id": "sym:app/db.py#get_db",
+      "label": "db.get_db",
+      "layer": "middleware",
+      "nodeId": "sym:app/db.py#get_db",
+      "detail": "app/db.py:12"
+     },
+     {
+      "id": "sym:app/security.py#get_current_user",
+      "label": "security.get_current_user",
+      "layer": "middleware",
+      "nodeId": "sym:app/security.py#get_current_user",
+      "detail": "app/security.py:9"
+     },
+     {
+      "id": "sym:app/routers/accounts.py#create_account",
+      "label": "create_account",
+      "layer": "route",
+      "nodeId": "sym:app/routers/accounts.py#create_account",
+      "detail": "app/routers/accounts.py:16"
+     },
+     {
+      "id": "sym:app/services/account_service.py#AccountService.create",
+      "label": "AccountService.create",
+      "layer": "service",
+      "nodeId": "sym:app/services/account_service.py#AccountService.create",
+      "detail": "app/services/account_service.py:11"
+     },
+     {
+      "id": "sym:app/services/account_service.py#AccountService",
+      "label": "account_service.AccountService",
+      "layer": "service",
+      "nodeId": "sym:app/services/account_service.py#AccountService",
+      "detail": "app/services/account_service.py:4"
+     },
+     {
+      "id": "sym:app/models.py#Account",
+      "label": "Account",
+      "layer": "model",
+      "nodeId": "sym:app/models.py#Account",
+      "detail": "app/models.py:14"
+     },
+     {
+      "id": "db:PostgreSQL",
+      "label": "PostgreSQL",
+      "layer": "database",
+      "nodeId": "db:PostgreSQL",
+      "detail": "requirements.txt → psycopg2-binary"
+     }
+    ],
+    "edges": [
+     {
+      "from": "route:app/routers/accounts.py#POST /api/accounts@16",
+      "to": "sym:app/db.py#get_db",
+      "type": "uses-middleware",
+      "certainty": "confirmed",
+      "evidence": "route middleware get_db (declared in app/db.py)"
+     },
+     {
+      "from": "sym:app/db.py#get_db",
+      "to": "sym:app/security.py#get_current_user",
+      "type": "uses-middleware",
+      "certainty": "confirmed",
+      "evidence": "route middleware get_current_user (declared in app/security.py)"
+     },
+     {
+      "from": "sym:app/security.py#get_current_user",
+      "to": "sym:app/routers/accounts.py#create_account",
+      "type": "routes-to",
+      "certainty": "confirmed",
+      "evidence": "POST /api/accounts → create_account"
+     },
+     {
+      "from": "sym:app/routers/accounts.py#create_account",
+      "to": "sym:app/services/account_service.py#AccountService.create",
+      "type": "calls",
+      "certainty": "confirmed",
+      "evidence": "AccountService().create (AccountService() is of type AccountService)"
+     },
+     {
+      "from": "sym:app/routers/accounts.py#create_account",
+      "to": "sym:app/services/account_service.py#AccountService",
+      "type": "calls",
+      "certainty": "confirmed",
+      "evidence": "AccountService (declared in app/services/account_service.py)"
+     },
+     {
+      "from": "sym:app/services/account_service.py#AccountService.create",
+      "to": "sym:app/models.py#Account",
+      "type": "calls",
+      "certainty": "confirmed",
+      "evidence": "Account (declared in app/models.py)"
+     },
+     {
+      "from": "sym:app/models.py#Account",
+      "to": "db:PostgreSQL",
+      "type": "references",
+      "certainty": "inferred",
+      "evidence": "sqlalchemy model persisted in PostgreSQL"
+     }
+    ],
+    "certainty": "inferred"
+   },
+   {
+    "id": "flow:route:app/routers/accounts.py#GET /api/accounts/:account_id@21",
+    "kind": "backend",
+    "title": "GET /api/accounts/:account_id",
+    "subtitle": "fastapi · app/routers/accounts.py:21",
+    "nodes": [
+     {
+      "id": "route:app/routers/accounts.py#GET /api/accounts/:account_id@21",
+      "label": "GET /api/accounts/:account_id",
+      "layer": "route",
+      "nodeId": "route:app/routers/accounts.py#GET /api/accounts/:account_id@21",
+      "detail": "app/routers/accounts.py:21"
+     },
+     {
+      "id": "sym:app/db.py#get_db",
+      "label": "db.get_db",
+      "layer": "middleware",
+      "nodeId": "sym:app/db.py#get_db",
+      "detail": "app/db.py:12"
+     },
+     {
+      "id": "sym:app/routers/accounts.py#get_account",
+      "label": "get_account",
+      "layer": "route",
+      "nodeId": "sym:app/routers/accounts.py#get_account",
+      "detail": "app/routers/accounts.py:21"
+     },
+     {
+      "id": "sym:app/services/account_service.py#AccountService.get",
+      "label": "AccountService.get",
+      "layer": "service",
+      "nodeId": "sym:app/services/account_service.py#AccountService.get",
+      "detail": "app/services/account_service.py:17"
+     },
+     {
+      "id": "sym:app/services/account_service.py#AccountService",
+      "label": "account_service.AccountService",
+      "layer": "service",
+      "nodeId": "sym:app/services/account_service.py#AccountService",
+      "detail": "app/services/account_service.py:4"
+     },
+     {
+      "id": "sym:app/models.py#Account",
+      "label": "Account",
+      "layer": "model",
+      "nodeId": "sym:app/models.py#Account",
+      "detail": "app/models.py:14"
+     },
+     {
+      "id": "db:PostgreSQL",
+      "label": "PostgreSQL",
+      "layer": "database",
+      "nodeId": "db:PostgreSQL",
+      "detail": "requirements.txt → psycopg2-binary"
+     }
+    ],
+    "edges": [
+     {
+      "from": "route:app/routers/accounts.py#GET /api/accounts/:account_id@21",
+      "to": "sym:app/db.py#get_db",
+      "type": "uses-middleware",
+      "certainty": "confirmed",
+      "evidence": "route middleware get_db (declared in app/db.py)"
+     },
+     {
+      "from": "sym:app/db.py#get_db",
+      "to": "sym:app/routers/accounts.py#get_account",
+      "type": "routes-to",
+      "certainty": "confirmed",
+      "evidence": "GET /api/accounts/:account_id → get_account"
+     },
+     {
+      "from": "sym:app/routers/accounts.py#get_account",
+      "to": "sym:app/services/account_service.py#AccountService.get",
+      "type": "calls",
+      "certainty": "confirmed",
+      "evidence": "AccountService().get (AccountService() is of type AccountService)"
+     },
+     {
+      "from": "sym:app/routers/accounts.py#get_account",
+      "to": "sym:app/services/account_service.py#AccountService",
+      "type": "calls",
+      "certainty": "confirmed",
+      "evidence": "AccountService (declared in app/services/account_service.py)"
+     },
+     {
+      "from": "sym:app/services/account_service.py#AccountService.get",
+      "to": "sym:app/models.py#Account",
+      "type": "uses-model",
+      "certainty": "confirmed",
+      "evidence": "Account.query (line 18)"
+     },
+     {
+      "from": "sym:app/models.py#Account",
+      "to": "db:PostgreSQL",
+      "type": "references",
+      "certainty": "inferred",
+      "evidence": "sqlalchemy model persisted in PostgreSQL"
+     }
+    ],
+    "certainty": "inferred"
+   },
+   {
+    "id": "flow:route:app/routers/auth.py#POST /api/auth/token@9",
+    "kind": "backend",
+    "title": "POST /api/auth/token",
+    "subtitle": "fastapi · app/routers/auth.py:9",
+    "nodes": [
+     {
+      "id": "route:app/routers/auth.py#POST /api/auth/token@9",
+      "label": "POST /api/auth/token",
+      "layer": "route",
+      "nodeId": "route:app/routers/auth.py#POST /api/auth/token@9",
+      "detail": "app/routers/auth.py:9"
+     },
+     {
+      "id": "sym:app/db.py#get_db",
+      "label": "db.get_db",
+      "layer": "middleware",
+      "nodeId": "sym:app/db.py#get_db",
+      "detail": "app/db.py:12"
+     },
+     {
+      "id": "sym:app/routers/auth.py#login",
+      "label": "login",
+      "layer": "route",
+      "nodeId": "sym:app/routers/auth.py#login",
+      "detail": "app/routers/auth.py:9"
+     },
+     {
+      "id": "sym:app/services/user_service.py#authenticate",
+      "label": "user_service.authenticate",
+      "layer": "service",
+      "nodeId": "sym:app/services/user_service.py#authenticate",
+      "detail": "app/services/user_service.py:7"
+     },
+     {
+      "id": "sym:app/models.py#User",
+      "label": "User",
+      "layer": "model",
+      "nodeId": "sym:app/models.py#User",
+      "detail": "app/models.py:6"
+     },
+     {
+      "id": "db:PostgreSQL",
+      "label": "PostgreSQL",
+      "layer": "database",
+      "nodeId": "db:PostgreSQL",
+      "detail": "requirements.txt → psycopg2-binary"
+     }
+    ],
+    "edges": [
+     {
+      "from": "route:app/routers/auth.py#POST /api/auth/token@9",
+      "to": "sym:app/db.py#get_db",
+      "type": "uses-middleware",
+      "certainty": "confirmed",
+      "evidence": "route middleware get_db (declared in app/db.py)"
+     },
+     {
+      "from": "sym:app/db.py#get_db",
+      "to": "sym:app/routers/auth.py#login",
+      "type": "routes-to",
+      "certainty": "confirmed",
+      "evidence": "POST /api/auth/token → login"
+     },
+     {
+      "from": "sym:app/routers/auth.py#login",
+      "to": "sym:app/services/user_service.py#authenticate",
+      "type": "calls",
+      "certainty": "confirmed",
+      "evidence": "user_service.authenticate (declared in app/services/user_service.py)"
+     },
+     {
+      "from": "sym:app/services/user_service.py#authenticate",
+      "to": "sym:app/models.py#User",
+      "type": "uses-model",
+      "certainty": "confirmed",
+      "evidence": "User.query (line 8)"
+     },
+     {
+      "from": "sym:app/models.py#User",
+      "to": "db:PostgreSQL",
+      "type": "references",
+      "certainty": "inferred",
+      "evidence": "sqlalchemy model persisted in PostgreSQL"
+     }
+    ],
+    "certainty": "inferred"
+   },
+   {
+    "id": "flow:route:app/routers/transactions.py#POST /api/transactions@11",
+    "kind": "backend",
+    "title": "POST /api/transactions",
+    "subtitle": "fastapi · app/routers/transactions.py:11",
+    "nodes": [
+     {
+      "id": "route:app/routers/transactions.py#POST /api/transactions@11",
+      "label": "POST /api/transactions",
+      "layer": "route",
+      "nodeId": "route:app/routers/transactions.py#POST /api/transactions@11",
+      "detail": "app/routers/transactions.py:11"
+     },
+     {
+      "id": "sym:app/db.py#get_db",
+      "label": "db.get_db",
+      "layer": "middleware",
+      "nodeId": "sym:app/db.py#get_db",
+      "detail": "app/db.py:12"
+     },
+     {
+      "id": "sym:app/routers/transactions.py#create_transaction",
+      "label": "create_transaction",
+      "layer": "route",
+      "nodeId": "sym:app/routers/transactions.py#create_transaction",
+      "detail": "app/routers/transactions.py:11"
+     },
+     {
+      "id": "sym:app/services/ledger.py#post_transaction",
+      "label": "ledger.post_transaction",
+      "layer": "service",
+      "nodeId": "sym:app/services/ledger.py#post_transaction",
+      "detail": "app/services/ledger.py:4"
+     },
+     {
+      "id": "sym:app/tasks.py#reconcile_account",
+      "label": "tasks.reconcile_account",
+      "layer": "job",
+      "nodeId": "sym:app/tasks.py#reconcile_account",
+      "detail": "app/tasks.py:9"
+     },
+     {
+      "id": "sym:app/models.py#Transaction",
+      "label": "Transaction",
+      "layer": "model",
+      "nodeId": "sym:app/models.py#Transaction",
+      "detail": "app/models.py:23"
+     },
+     {
+      "id": "sym:app/models.py#Account",
+      "label": "Account",
+      "layer": "model",
+      "nodeId": "sym:app/models.py#Account",
+      "detail": "app/models.py:14"
+     },
+     {
+      "id": "api:audit.example.com",
+      "label": "audit.example.com",
+      "layer": "external",
+      "nodeId": "api:audit.example.com"
+     },
+     {
+      "id": "db:PostgreSQL",
+      "label": "PostgreSQL",
+      "layer": "database",
+      "nodeId": "db:PostgreSQL",
+      "detail": "requirements.txt → psycopg2-binary"
+     }
+    ],
+    "edges": [
+     {
+      "from": "route:app/routers/transactions.py#POST /api/transactions@11",
+      "to": "sym:app/db.py#get_db",
+      "type": "uses-middleware",
+      "certainty": "confirmed",
+      "evidence": "route middleware get_db (declared in app/db.py)"
+     },
+     {
+      "from": "sym:app/db.py#get_db",
+      "to": "sym:app/routers/transactions.py#create_transaction",
+      "type": "routes-to",
+      "certainty": "confirmed",
+      "evidence": "POST /api/transactions → create_transaction"
+     },
+     {
+      "from": "sym:app/routers/transactions.py#create_transaction",
+      "to": "sym:app/services/ledger.py#post_transaction",
+      "type": "calls",
+      "certainty": "confirmed",
+      "evidence": "post_transaction (declared in app/services/ledger.py)"
+     },
+     {
+      "from": "sym:app/routers/transactions.py#create_transaction",
+      "to": "sym:app/tasks.py#reconcile_account",
+      "type": "queue",
+      "certainty": "inferred",
+      "evidence": "queue \"reconcile_account\" emitted → consumed"
+     },
+     {
+      "from": "sym:app/services/ledger.py#post_transaction",
+      "to": "sym:app/models.py#Transaction",
+      "type": "calls",
+      "certainty": "confirmed",
+      "evidence": "Transaction (declared in app/models.py)"
+     },
+     {
+      "from": "sym:app/services/ledger.py#post_transaction",
+      "to": "sym:app/models.py#Account",
+      "type": "uses-model",
+      "certainty": "confirmed",
+      "evidence": "Account.query (line 5)"
+     },
+     {
+      "from": "sym:app/tasks.py#reconcile_account",
+      "to": "sym:app/models.py#Transaction",
+      "type": "uses-model",
+      "certainty": "confirmed",
+      "evidence": "Transaction.query (line 12)"
+     },
+     {
+      "from": "sym:app/tasks.py#reconcile_account",
+      "to": "api:audit.example.com",
+      "type": "http-call",
+      "certainty": "confirmed",
+      "evidence": "httpx POST https://audit.example.com/api/reconciliations"
+     },
+     {
+      "from": "sym:app/models.py#Transaction",
+      "to": "db:PostgreSQL",
+      "type": "references",
+      "certainty": "inferred",
+      "evidence": "sqlalchemy model persisted in PostgreSQL"
+     },
+     {
+      "from": "sym:app/models.py#Account",
+      "to": "db:PostgreSQL",
+      "type": "references",
+      "certainty": "inferred",
+      "evidence": "sqlalchemy model persisted in PostgreSQL"
+     }
+    ],
+    "certainty": "inferred"
+   }
+  ],
+  "crossSystem": [],
+  "website": {
+   "id": "website",
+   "label": "ledger-api",
+   "type": "website",
+   "children": []
+  },
+  "journeys": [],
+  "integrations": [
+   {
+    "name": "PostgreSQL",
+    "kind": "database",
+    "detail": "requirements.txt → psycopg2-binary",
+    "nodeIds": [
+     "sym:app/models.py#User",
+     "sym:app/models.py#Account",
+     "sym:app/models.py#Transaction"
+    ]
+   },
+   {
+    "name": "audit.example.com",
+    "kind": "external-api",
+    "detail": "POST /api/reconciliations",
+    "nodeIds": [
+     "sym:app/tasks.py#reconcile_account"
+    ]
+   },
+   {
+    "name": "reconcile_account",
+    "kind": "queue",
+    "detail": "task (app/tasks.py:9)",
+    "nodeIds": [
+     "sym:app/tasks.py#reconcile_account"
+    ]
+   }
+  ],
+  "jobs": [
+   {
+    "id": "jflow:job:app/tasks.py:9",
+    "kind": "job",
+    "title": "task: reconcile_account",
+    "subtitle": "app/tasks.py:9",
+    "nodes": [
+     {
+      "id": "job:app/tasks.py:9",
+      "label": "⚙ reconcile_account",
+      "layer": "job",
+      "detail": "task"
+     },
+     {
+      "id": "sym:app/tasks.py#reconcile_account",
+      "label": "tasks.reconcile_account",
+      "layer": "job",
+      "nodeId": "sym:app/tasks.py#reconcile_account",
+      "detail": "app/tasks.py:9"
+     },
+     {
+      "id": "sym:app/models.py#Transaction",
+      "label": "Transaction",
+      "layer": "model",
+      "nodeId": "sym:app/models.py#Transaction",
+      "detail": "app/models.py:23"
+     },
+     {
+      "id": "api:audit.example.com",
+      "label": "audit.example.com",
+      "layer": "external",
+      "nodeId": "api:audit.example.com"
+     },
+     {
+      "id": "db:PostgreSQL",
+      "label": "PostgreSQL",
+      "layer": "database",
+      "nodeId": "db:PostgreSQL",
+      "detail": "requirements.txt → psycopg2-binary"
+     }
+    ],
+    "edges": [
+     {
+      "from": "job:app/tasks.py:9",
+      "to": "sym:app/tasks.py#reconcile_account",
+      "type": "triggers",
+      "certainty": "confirmed",
+      "evidence": "task (app/tasks.py:9)"
+     },
+     {
+      "from": "sym:app/tasks.py#reconcile_account",
+      "to": "sym:app/models.py#Transaction",
+      "type": "uses-model",
+      "certainty": "confirmed",
+      "evidence": "Transaction.query (line 12)"
+     },
+     {
+      "from": "sym:app/tasks.py#reconcile_account",
+      "to": "api:audit.example.com",
+      "type": "http-call",
+      "certainty": "confirmed",
+      "evidence": "httpx POST https://audit.example.com/api/reconciliations"
+     },
+     {
+      "from": "sym:app/models.py#Transaction",
+      "to": "db:PostgreSQL",
+      "type": "references",
+      "certainty": "inferred",
+      "evidence": "sqlalchemy model persisted in PostgreSQL"
+     }
+    ],
+    "certainty": "confirmed"
+   }
+  ],
+  "events": [
+   {
+    "id": "eflow:queue:sym:app/routers/transactions.py#create_transaction->sym:app/tasks.py#reconcile_account",
+    "kind": "event",
+    "title": "create_transaction ⇢ reconcile_account ⇢ reconcile_account",
+    "subtitle": "queue \"reconcile_account\" emitted → consumed",
+    "nodes": [
+     {
+      "id": "sym:app/routers/transactions.py#create_transaction",
+      "label": "create_transaction",
+      "layer": "route",
+      "nodeId": "sym:app/routers/transactions.py#create_transaction",
+      "detail": "app/routers/transactions.py:11"
+     },
+     {
+      "id": "chan:queue:sym:app/routers/transactions.py#create_transaction->sym:app/tasks.py#reconcile_account",
+      "label": "queue reconcile_account",
+      "layer": "queue",
+      "detail": "queue \"reconcile_account\" emitted → consumed"
+     },
+     {
+      "id": "sym:app/tasks.py#reconcile_account",
+      "label": "tasks.reconcile_account",
+      "layer": "job",
+      "nodeId": "sym:app/tasks.py#reconcile_account",
+      "detail": "app/tasks.py:9"
+     },
+     {
+      "id": "sym:app/models.py#Transaction",
+      "label": "Transaction",
+      "layer": "model",
+      "nodeId": "sym:app/models.py#Transaction",
+      "detail": "app/models.py:23"
+     },
+     {
+      "id": "api:audit.example.com",
+      "label": "audit.example.com",
+      "layer": "external",
+      "nodeId": "api:audit.example.com"
+     },
+     {
+      "id": "db:PostgreSQL",
+      "label": "PostgreSQL",
+      "layer": "database",
+      "nodeId": "db:PostgreSQL",
+      "detail": "requirements.txt → psycopg2-binary"
+     }
+    ],
+    "edges": [
+     {
+      "from": "sym:app/routers/transactions.py#create_transaction",
+      "to": "chan:queue:sym:app/routers/transactions.py#create_transaction->sym:app/tasks.py#reconcile_account",
+      "type": "emits",
+      "certainty": "confirmed",
+      "evidence": "emit/dispatch call"
+     },
+     {
+      "from": "chan:queue:sym:app/routers/transactions.py#create_transaction->sym:app/tasks.py#reconcile_account",
+      "to": "sym:app/tasks.py#reconcile_account",
+      "type": "consumes",
+      "certainty": "inferred",
+      "evidence": "matched by channel name"
+     },
+     {
+      "from": "sym:app/tasks.py#reconcile_account",
+      "to": "sym:app/models.py#Transaction",
+      "type": "uses-model",
+      "certainty": "confirmed",
+      "evidence": "Transaction.query (line 12)"
+     },
+     {
+      "from": "sym:app/tasks.py#reconcile_account",
+      "to": "api:audit.example.com",
+      "type": "http-call",
+      "certainty": "confirmed",
+      "evidence": "httpx POST https://audit.example.com/api/reconciliations"
+     },
+     {
+      "from": "sym:app/models.py#Transaction",
+      "to": "db:PostgreSQL",
+      "type": "references",
+      "certainty": "inferred",
+      "evidence": "sqlalchemy model persisted in PostgreSQL"
+     }
+    ],
+    "certainty": "inferred"
+   }
+  ]
+ },
+ "health": {
+  "score": 89,
+  "grade": "B",
+  "methodology": "Weighted average of nine rule-based category scores (weights shown per category). Every issue lists its evidence, severity, confidence and a remediation. Scores reflect static structure only.",
+  "categories": [
+   {
+    "key": "complexity",
+    "name": "Complexity",
+    "score": 100,
+    "weight": 15,
+    "methodology": "Share of functions with cyclomatic complexity >10 (0/21) and >20 (0); cognitive complexity >15 (0). Score = 100 − (220·p10 + 400·p20 + 80·pCog). JS/TS uses the TypeScript AST; other languages use lexical decision-point counts.",
+    "evidence": [
+     "0 functions >10",
+     "0 functions >20",
+     "0 functions cognitive >15"
+    ],
+    "severity": "info",
+    "confidence": 0.65,
+    "remediation": "Refactor the highest-complexity functions first (see issues list)."
+   },
+   {
+    "key": "size",
+    "name": "Size",
+    "score": 100,
+    "weight": 10,
+    "methodology": "Files over 400 SLOC (0/14) and functions over 80 lines (0/21). Score = 100 − (250·pFiles + 300·pFns).",
+    "evidence": [
+     "0 large files",
+     "0 long functions"
+    ],
+    "severity": "info",
+    "confidence": 0.95,
+    "remediation": "Split large files and functions by responsibility."
+   },
+   {
+    "key": "cycles",
+    "name": "Circular dependencies",
+    "score": 100,
+    "weight": 15,
+    "methodology": "Tarjan SCC over the runtime import graph (type-only imports excluded): 0 cycle(s) covering 0 files. Score = 100 − (6·cycles + 150·shareOfFilesInCycles).",
+    "evidence": [],
+    "severity": "info",
+    "confidence": 0.9,
+    "remediation": "Break cycles by extracting shared abstractions or inverting dependencies."
+   },
+   {
+    "key": "coupling",
+    "name": "Coupling",
+    "score": 100,
+    "weight": 12,
+    "methodology": "Files with fan-out >15 or (fan-in ≥15 and fan-out ≥10): 0; average fan-out 1.5; top module receives 25% of inbound edges.",
+    "evidence": [
+     "0 highly coupled files",
+     "avg fan-out 1.5"
+    ],
+    "severity": "info",
+    "confidence": 0.85,
+    "remediation": "Reduce fan-out through facades and clearer module boundaries."
+   },
+   {
+    "key": "tests",
+    "name": "Test presence",
+    "score": 26,
+    "weight": 12,
+    "methodology": "Heuristic only — NOT coverage: 1/14 testable source files are imported by, or named after, a test file (1 test files). Score = 20 + 80·ratio (0 when no tests exist).",
+    "evidence": [
+     "1 test files",
+     "13 source files without associated tests"
+    ],
+    "severity": "high",
+    "confidence": 0.55,
+    "remediation": "Add tests for untested services, controllers and complex functions."
+   },
+   {
+    "key": "dead-code",
+    "name": "Dead code",
+    "score": 86,
+    "weight": 8,
+    "methodology": "Orphan files (fan-in 0, not framework-discovered): 1; JS/TS exports never imported: 0/0. Dynamic imports, reflection and external consumers are invisible to static analysis.",
+    "evidence": [
+     "1 orphan files",
+     "0 potentially unused exports"
+    ],
+    "severity": "info",
+    "confidence": 0.55,
+    "remediation": "Verify and remove dead modules/exports."
+   },
+   {
+    "key": "boundaries",
+    "name": "Architectural boundaries",
+    "score": 100,
+    "weight": 10,
+    "methodology": "Imports from a lower layer to a higher layer (ui > api > service > repository > model) and client→server-only imports: 0 of 22 dependency edges.",
+    "evidence": [
+     "0 violations"
+    ],
+    "severity": "info",
+    "confidence": 0.7,
+    "remediation": "Keep dependencies pointing downward; communicate upward via events/callbacks."
+   },
+   {
+    "key": "security",
+    "name": "Security hygiene",
+    "score": 90,
+    "weight": 13,
+    "methodology": "Pattern-based detection of risky APIs and hardcoded credentials (critical 0, high 1, medium 0, low 0). Score = 100 − (25·critical + 10·high + 3·medium + low). Static patterns do not prove exploitability or runtime security.",
+    "evidence": [
+     "1 critical/high findings",
+     "2 security-sensitive areas (auth/crypto)"
+    ],
+    "severity": "info",
+    "confidence": 0.6,
+    "remediation": "Review each finding; move secrets to a secret manager/env, parameterise queries, escape output."
+   },
+   {
+    "key": "duplication",
+    "name": "Duplication",
+    "score": 100,
+    "weight": 5,
+    "methodology": "Files sharing ≥2 identical normalized 6-line windows: 0/14.",
+    "evidence": [],
+    "severity": "info",
+    "confidence": 0.7,
+    "remediation": "Extract duplicated logic into shared helpers."
+   }
+  ],
+  "issues": [
+   {
+    "rule": "hardcoded-secret",
+    "title": "Security-sensitive code",
+    "category": "security",
+    "severity": "high",
+    "confidence": 0.7,
+    "nodeId": "file:app/security.py",
+    "path": "app/security.py",
+    "line": 6,
+    "message": "Possible hardcoded credential assigned to \"SECRET_KEY\" (value withheld)",
+    "evidence": "pattern rule \"hardcoded-secret\" at line 6 (secret)",
+    "remediation": "Remove the credential from source control, rotate it, and load it from environment variables or a secret manager.",
+    "id": "hardcoded-secret:file:app/security.py:6"
+   },
+   {
+    "rule": "missing-tests",
+    "title": "No associated tests found",
+    "category": "tests",
+    "severity": "low",
+    "confidence": 0.6,
+    "nodeId": "file:app/main.py",
+    "path": "app/main.py",
+    "message": "No test file imports or is named after app/main.py",
+    "evidence": "heuristic: no test→source import edge and no naming-convention match (max complexity 1)",
+    "remediation": "Add unit tests for this module, prioritising its most complex functions.",
+    "id": "missing-tests:file:app/main.py:0"
+   },
+   {
+    "rule": "missing-tests",
+    "title": "No associated tests found",
+    "category": "tests",
+    "severity": "low",
+    "confidence": 0.6,
+    "nodeId": "file:app/routers/__init__.py",
+    "path": "app/routers/__init__.py",
+    "message": "No test file imports or is named after app/routers/__init__.py",
+    "evidence": "heuristic: no test→source import edge and no naming-convention match (max complexity 0)",
+    "remediation": "Add unit tests for this module, prioritising its most complex functions.",
+    "id": "missing-tests:file:app/routers/__init__.py:0"
+   },
+   {
+    "rule": "missing-tests",
+    "title": "No associated tests found",
+    "category": "tests",
+    "severity": "low",
+    "confidence": 0.6,
+    "nodeId": "file:app/routers/accounts.py",
+    "path": "app/routers/accounts.py",
+    "message": "No test file imports or is named after app/routers/accounts.py",
+    "evidence": "heuristic: no test→source import edge and no naming-convention match (max complexity 1)",
+    "remediation": "Add unit tests for this module, prioritising its most complex functions.",
+    "id": "missing-tests:file:app/routers/accounts.py:0"
+   },
+   {
+    "rule": "missing-tests",
+    "title": "No associated tests found",
+    "category": "tests",
+    "severity": "low",
+    "confidence": 0.6,
+    "nodeId": "file:app/routers/auth.py",
+    "path": "app/routers/auth.py",
+    "message": "No test file imports or is named after app/routers/auth.py",
+    "evidence": "heuristic: no test→source import edge and no naming-convention match (max complexity 1)",
+    "remediation": "Add unit tests for this module, prioritising its most complex functions.",
+    "id": "missing-tests:file:app/routers/auth.py:0"
+   },
+   {
+    "rule": "missing-tests",
+    "title": "No associated tests found",
+    "category": "tests",
+    "severity": "low",
+    "confidence": 0.6,
+    "nodeId": "file:app/routers/transactions.py",
+    "path": "app/routers/transactions.py",
+    "message": "No test file imports or is named after app/routers/transactions.py",
+    "evidence": "heuristic: no test→source import edge and no naming-convention match (max complexity 1)",
+    "remediation": "Add unit tests for this module, prioritising its most complex functions.",
+    "id": "missing-tests:file:app/routers/transactions.py:0"
+   },
+   {
+    "rule": "missing-tests",
+    "title": "No associated tests found",
+    "category": "tests",
+    "severity": "low",
+    "confidence": 0.6,
+    "nodeId": "file:app/security.py",
+    "path": "app/security.py",
+    "message": "No test file imports or is named after app/security.py",
+    "evidence": "heuristic: no test→source import edge and no naming-convention match (max complexity 2)",
+    "remediation": "Add unit tests for this module, prioritising its most complex functions.",
+    "id": "missing-tests:file:app/security.py:0"
+   },
+   {
+    "rule": "missing-tests",
+    "title": "No associated tests found",
+    "category": "tests",
+    "severity": "low",
+    "confidence": 0.6,
+    "nodeId": "file:app/services/__init__.py",
+    "path": "app/services/__init__.py",
+    "message": "No test file imports or is named after app/services/__init__.py",
+    "evidence": "heuristic: no test→source import edge and no naming-convention match (max complexity 0)",
+    "remediation": "Add unit tests for this module, prioritising its most complex functions.",
+    "id": "missing-tests:file:app/services/__init__.py:0"
+   },
+   {
+    "rule": "missing-tests",
+    "title": "No associated tests found",
+    "category": "tests",
+    "severity": "low",
+    "confidence": 0.6,
+    "nodeId": "file:app/services/account_service.py",
+    "path": "app/services/account_service.py",
+    "message": "No test file imports or is named after app/services/account_service.py",
+    "evidence": "heuristic: no test→source import edge and no naming-convention match (max complexity 1)",
+    "remediation": "Add unit tests for this module, prioritising its most complex functions.",
+    "id": "missing-tests:file:app/services/account_service.py:0"
+   },
+   {
+    "rule": "missing-tests",
+    "title": "No associated tests found",
+    "category": "tests",
+    "severity": "low",
+    "confidence": 0.6,
+    "nodeId": "file:app/services/user_service.py",
+    "path": "app/services/user_service.py",
+    "message": "No test file imports or is named after app/services/user_service.py",
+    "evidence": "heuristic: no test→source import edge and no naming-convention match (max complexity 3)",
+    "remediation": "Add unit tests for this module, prioritising its most complex functions.",
+    "id": "missing-tests:file:app/services/user_service.py:0"
+   },
+   {
+    "rule": "orphan-file",
+    "title": "Orphan module (potential dead code)",
+    "category": "dead-code",
+    "severity": "low",
+    "confidence": 0.6,
+    "nodeId": "file:app/__init__.py",
+    "path": "app/__init__.py",
+    "message": "app/__init__.py is not imported by any scanned file",
+    "evidence": "fan-in 0; not an entry point, page, route or framework-discovered file",
+    "remediation": "Confirm it is loaded dynamically or by tooling; otherwise remove it.",
+    "id": "orphan-file:file:app/__init__.py:0"
+   },
+   {
+    "rule": "auth-sensitive-area",
+    "title": "Security-sensitive area",
+    "category": "security",
+    "severity": "info",
+    "confidence": 0.8,
+    "nodeId": "file:app/security.py",
+    "path": "app/security.py",
+    "line": 1,
+    "message": "Authentication / cryptography code",
+    "evidence": "pattern rule \"auth-sensitive-area\" at line 1 (auth)",
+    "remediation": "Authentication/crypto code: ensure it is covered by tests and security review.",
+    "id": "auth-sensitive-area:file:app/security.py:1"
+   },
+   {
+    "rule": "auth-sensitive-area",
+    "title": "Security-sensitive area",
+    "category": "security",
+    "severity": "info",
+    "confidence": 0.8,
+    "nodeId": "file:app/services/user_service.py",
+    "path": "app/services/user_service.py",
+    "line": 1,
+    "message": "Authentication / cryptography code",
+    "evidence": "pattern rule \"auth-sensitive-area\" at line 1 (auth)",
+    "remediation": "Authentication/crypto code: ensure it is covered by tests and security review.",
+    "id": "auth-sensitive-area:file:app/services/user_service.py:1"
+   }
+  ],
+  "cycles": [],
+  "duplicates": [],
+  "disclaimers": [
+   "Static analysis cannot prove runtime behaviour, actual performance, security or exploitability.",
+   "No coverage report was found: the test score measures test presence (imports/naming), not real coverage.",
+   "Relationships marked \"inferred\" were matched by naming, URL patterns or conventions rather than direct static references."
+  ]
+ },
+ "scan": {
+  "startedAt": "2026-12-20T12:55:18.669Z",
+  "durationMs": 123,
+  "filesScanned": 18,
+  "filesParsed": 18,
+  "filesFromCache": 0,
+  "parseErrors": [],
+  "skippedAssets": 0,
+  "skippedSymlinks": 0,
+  "oversized": 0,
+  "truncated": false,
+  "workers": false,
+  "unresolvedImports": 0,
+  "options": {
+   "maxFiles": 20000,
+   "maxFileSize": 1048576,
+   "maxDepth": 4,
+   "ignorePatterns": [],
+   "followSymlinks": false
+  }
+ },
+ "warnings": [],
+ "history": {
+  "snapshots": [
+   {
+    "id": "2026-12-17T12-55-18-784Z",
+    "createdAt": "2026-12-17T12:55:18.784Z",
+    "score": 89,
+    "files": {
+     "app/__init__.py": [
+      "da39a3ee5e6b",
+      1,
+      0
+     ],
+     "app/db.py": [
+      "5037381eb471",
+      18,
+      1
+     ],
+     "app/main.py": [
+      "72fd6520add2",
+      13,
+      1
+     ],
+     "app/models.py": [
+      "64d7aee8eafc",
+      28,
+      0
+     ],
+     "app/routers/__init__.py": [
+      "da39a3ee5e6b",
+      1,
+      0
+     ],
+     "app/routers/accounts.py": [
+      "2346e66645f4",
+      24,
+      1
+     ],
+     "app/routers/auth.py": [
+      "2c59c9347bc8",
+      12,
+      1
+     ],
+     "app/routers/transactions.py": [
+      "a15df0238255",
+      13,
+      1
+     ],
+     "app/schemas.py": [
+      "8a94c13027df",
+      11,
+      0
+     ],
+     "app/security.py": [
+      "35674dbc36cc",
+      15,
+      2
+     ],
+     "app/services/__init__.py": [
+      "da39a3ee5e6b",
+      1,
+      0
+     ],
+     "app/services/account_service.py": [
+      "2f10788b82c5",
+      19,
+      1
+     ],
+     "app/services/ledger.py": [
+      "63041458d49c",
+      14,
+      3
+     ],
+     "app/services/user_service.py": [
+      "aee88b3e088c",
+      12,
+      3
+     ],
+     "pyproject.toml": [
+      "26f4969178fe",
+      5,
+      0
+     ],
+     "requirements.txt": [
+      "6e798a9bdd66",
+      11,
+      0
+     ],
+     "tests/test_ledger.py": [
+      "094cecdd6266",
+      6,
+      1
+     ]
+    },
+    "modules": [
+     "Backend:app",
+     "API:app",
+     "Database:app",
+     "API:app/routers",
+     "Authentication:app/routers",
+     "Utilities:app",
+     "Authentication:app",
+     "Services:app/services",
+     "Authentication:app/services",
+     "Configuration:",
+     "Testing:tests"
+    ],
+    "deps": [
+     "app/main.py->app/routers/__init__.py",
+     "app/main.py->app/routers/accounts.py",
+     "app/main.py->app/routers/transactions.py",
+     "app/main.py->app/routers/auth.py",
+     "app/models.py->app/db.py",
+     "app/routers/accounts.py->app/db.py",
+     "app/routers/accounts.py->app/schemas.py",
+     "app/routers/accounts.py->app/security.py",
+     "app/routers/accounts.py->app/services/account_service.py",
+     "app/routers/auth.py->app/db.py",
+     "app/routers/auth.py->app/services/__init__.py",
+     "app/routers/auth.py->app/services/user_service.py",
+     "app/routers/transactions.py->app/db.py",
+     "app/routers/transactions.py->app/schemas.py",
+     "app/routers/transactions.py->app/services/ledger.py",
+     "app/services/account_service.py->app/models.py",
+     "app/services/ledger.py->app/models.py",
+     "app/services/user_service.py->app/models.py",
+     "tests/test_ledger.py->app/services/ledger.py"
+    ],
+    "symbols": {
+     "app/db.py#Base": [
+      "2487cdc7",
+      0
+     ],
+     "app/db.py#get_db": [
+      "60c4038a",
+      1
+     ],
+     "app/main.py#health": [
+      "84923969",
+      1
+     ],
+     "app/models.py#User": [
+      "7b9ed732",
+      0
+     ],
+     "app/models.py#Account": [
+      "a9462117",
+      0
+     ],
+     "app/models.py#Transaction": [
+      "8bdc2eb3",
+      0
+     ],
+     "app/routers/accounts.py#list_accounts": [
+      "d0cff3d5",
+      1
+     ],
+     "app/routers/accounts.py#create_account": [
+      "88466353",
+      1
+     ],
+     "app/routers/accounts.py#get_account": [
+      "2c52d79b",
+      1
+     ],
+     "app/routers/auth.py#login": [
+      "526ff654",
+      1
+     ],
+     "app/routers/transactions.py#create_transaction": [
+      "72210ab4",
+      1
+     ],
+     "app/schemas.py#AccountIn": [
+      "526da93a",
+      0
+     ],
+     "app/schemas.py#TransactionIn": [
+      "f9ac119c",
+      0
+     ],
+     "app/security.py#get_current_user": [
+      "cde92a31",
+      2
+     ],
+     "app/services/account_service.py#AccountService": [
+      "6babf049",
+      4
+     ],
+     "app/services/account_service.py#AccountService.__init__": [
+      "ff293811",
+      1
+     ],
+     "app/services/account_service.py#AccountService.list_for": [
+      "15006196",
+      1
+     ],
+     "app/services/account_service.py#AccountService.create": [
+      "b8999ab8",
+      1
+     ],
+     "app/services/account_service.py#AccountService.get": [
+      "faaec32e",
+      1
+     ],
+     "app/services/ledger.py#post_transaction": [
+      "56b83749",
+      3
+     ],
+     "app/services/user_service.py#authenticate": [
+      "cb946983",
+      3
+     ],
+     "tests/test_ledger.py#test_post_transaction_exists": [
+      "978f3202",
+      1
+     ],
+     "route:app/main.py#GET /health@10": [
+      "ccdc3b7d",
+      0
+     ],
+     "route:app/routers/accounts.py#GET /api/accounts@11": [
+      "2dcea462",
+      0
+     ],
+     "route:app/routers/accounts.py#POST /api/accounts@16": [
+      "ba7e7b63",
+      0
+     ],
+     "route:app/routers/accounts.py#GET /api/accounts/:account_id@21": [
+      "1314cbd9",
+      0
+     ],
+     "route:app/routers/auth.py#POST /api/auth/token@9": [
+      "ca7fc9cd",
+      0
+     ],
+     "route:app/routers/transactions.py#POST /api/transactions@11": [
+      "928f86ac",
+      0
+     ]
+    },
+    "cycles": [],
+    "totals": {
+     "files": 17,
+     "loc": 204,
+     "edges": 74
+    }
+   },
+   {
+    "id": "2026-12-20T12-55-18-784Z",
+    "createdAt": "2026-12-20T12:55:18.784Z",
+    "score": 89,
+    "files": {
+     "app/__init__.py": [
+      "da39a3ee5e6b",
+      1,
+      0
+     ],
+     "app/db.py": [
+      "5037381eb471",
+      18,
+      1
+     ],
+     "app/main.py": [
+      "72fd6520add2",
+      13,
+      1
+     ],
+     "app/models.py": [
+      "64d7aee8eafc",
+      28,
+      0
+     ],
+     "app/routers/__init__.py": [
+      "da39a3ee5e6b",
+      1,
+      0
+     ],
+     "app/routers/accounts.py": [
+      "2346e66645f4",
+      24,
+      1
+     ],
+     "app/routers/auth.py": [
+      "2c59c9347bc8",
+      12,
+      1
+     ],
+     "app/routers/transactions.py": [
+      "a809b660bc58",
+      16,
+      1
+     ],
+     "app/schemas.py": [
+      "8a94c13027df",
+      11,
+      0
+     ],
+     "app/security.py": [
+      "35674dbc36cc",
+      15,
+      2
+     ],
+     "app/services/__init__.py": [
+      "da39a3ee5e6b",
+      1,
+      0
+     ],
+     "app/services/account_service.py": [
+      "2f10788b82c5",
+      19,
+      1
+     ],
+     "app/services/ledger.py": [
+      "63041458d49c",
+      14,
+      3
+     ],
+     "app/services/user_service.py": [
+      "aee88b3e088c",
+      12,
+      3
+     ],
+     "app/tasks.py": [
+      "d01c466b34cb",
+      15,
+      2
+     ],
+     "pyproject.toml": [
+      "26f4969178fe",
+      5,
+      0
+     ],
+     "requirements.txt": [
+      "6e798a9bdd66",
+      11,
+      0
+     ],
+     "tests/test_ledger.py": [
+      "094cecdd6266",
+      6,
+      1
+     ]
+    },
+    "modules": [
+     "Backend:app",
+     "API:app",
+     "Database:app",
+     "API:app/routers",
+     "Authentication:app/routers",
+     "Utilities:app",
+     "Authentication:app",
+     "Services:app/services",
+     "Authentication:app/services",
+     "Background Jobs:app",
+     "Configuration:",
+     "Testing:tests"
+    ],
+    "deps": [
+     "app/main.py->app/routers/__init__.py",
+     "app/main.py->app/routers/accounts.py",
+     "app/main.py->app/routers/transactions.py",
+     "app/main.py->app/routers/auth.py",
+     "app/models.py->app/db.py",
+     "app/routers/accounts.py->app/db.py",
+     "app/routers/accounts.py->app/schemas.py",
+     "app/routers/accounts.py->app/security.py",
+     "app/routers/accounts.py->app/services/account_service.py",
+     "app/routers/auth.py->app/db.py",
+     "app/routers/auth.py->app/services/__init__.py",
+     "app/routers/auth.py->app/services/user_service.py",
+     "app/routers/transactions.py->app/db.py",
+     "app/routers/transactions.py->app/schemas.py",
+     "app/routers/transactions.py->app/services/ledger.py",
+     "app/routers/transactions.py->app/tasks.py",
+     "app/services/account_service.py->app/models.py",
+     "app/services/ledger.py->app/models.py",
+     "app/services/user_service.py->app/models.py",
+     "app/tasks.py->app/db.py",
+     "app/tasks.py->app/models.py",
+     "tests/test_ledger.py->app/services/ledger.py"
+    ],
+    "symbols": {
+     "app/db.py#Base": [
+      "2487cdc7",
+      0
+     ],
+     "app/db.py#get_db": [
+      "60c4038a",
+      1
+     ],
+     "app/main.py#health": [
+      "84923969",
+      1
+     ],
+     "app/models.py#User": [
+      "7b9ed732",
+      0
+     ],
+     "app/models.py#Account": [
+      "a9462117",
+      0
+     ],
+     "app/models.py#Transaction": [
+      "8bdc2eb3",
+      0
+     ],
+     "app/routers/accounts.py#list_accounts": [
+      "d0cff3d5",
+      1
+     ],
+     "app/routers/accounts.py#create_account": [
+      "88466353",
+      1
+     ],
+     "app/routers/accounts.py#get_account": [
+      "2c52d79b",
+      1
+     ],
+     "app/routers/auth.py#login": [
+      "526ff654",
+      1
+     ],
+     "app/routers/transactions.py#create_transaction": [
+      "9909834f",
+      1
+     ],
+     "app/schemas.py#AccountIn": [
+      "526da93a",
+      0
+     ],
+     "app/schemas.py#TransactionIn": [
+      "f9ac119c",
+      0
+     ],
+     "app/security.py#get_current_user": [
+      "cde92a31",
+      2
+     ],
+     "app/services/account_service.py#AccountService": [
+      "6babf049",
+      4
+     ],
+     "app/services/account_service.py#AccountService.__init__": [
+      "ff293811",
+      1
+     ],
+     "app/services/account_service.py#AccountService.list_for": [
+      "15006196",
+      1
+     ],
+     "app/services/account_service.py#AccountService.create": [
+      "b8999ab8",
+      1
+     ],
+     "app/services/account_service.py#AccountService.get": [
+      "faaec32e",
+      1
+     ],
+     "app/services/ledger.py#post_transaction": [
+      "56b83749",
+      3
+     ],
+     "app/services/user_service.py#authenticate": [
+      "cb946983",
+      3
+     ],
+     "app/tasks.py#reconcile_account": [
+      "79afe657",
+      2
+     ],
+     "tests/test_ledger.py#test_post_transaction_exists": [
+      "978f3202",
+      1
+     ],
+     "route:app/main.py#GET /health@10": [
+      "ccdc3b7d",
+      0
+     ],
+     "route:app/routers/accounts.py#GET /api/accounts@11": [
+      "2dcea462",
+      0
+     ],
+     "route:app/routers/accounts.py#POST /api/accounts@16": [
+      "ba7e7b63",
+      0
+     ],
+     "route:app/routers/accounts.py#GET /api/accounts/:account_id@21": [
+      "1314cbd9",
+      0
+     ],
+     "route:app/routers/auth.py#POST /api/auth/token@9": [
+      "ca7fc9cd",
+      0
+     ],
+     "route:app/routers/transactions.py#POST /api/transactions@11": [
+      "928f86ac",
+      0
+     ]
+    },
+    "cycles": [],
+    "totals": {
+     "files": 18,
+     "loc": 222,
+     "edges": 81
+    }
+   }
+  ],
+  "currentId": "2026-12-20T12-55-18-784Z"
+ }
+}

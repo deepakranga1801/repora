@@ -1,0 +1,4 @@
+[project]
+name = "ledger-api"
+version = "1.4.0"
+description = "Ledger accounting API built with FastAPI"

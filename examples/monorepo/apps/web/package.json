@@ -1,0 +1,1 @@
+{ "name": "@acme/web", "version": "1.0.0", "dependencies": { "react": "^18.3.0", "react-dom": "^18.3.0", "react-router-dom": "^6.26.0", "@acme/shared": "*" } }
