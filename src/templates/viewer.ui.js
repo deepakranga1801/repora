@@ -135,6 +135,7 @@ function setDensity(d) {
 const KEEPS_OPEN = new Set(['filters', 'guide', 'plan']);
 function setView(v, opts = {}) {
   const prev = STATE.view;
+  hideCode();
   STATE.view = v;
   if (v === 'hierarchy' && prev !== v && STATE.focus) openInColumns(STATE.focus);
   if (v === 'change') computeChange();
@@ -318,6 +319,7 @@ function reveal(id) {
 }
 function navigateTo(id, opts = {}) {
   if (!CUR.byId.has(id)) return;
+  if (codeOpen()) { if (openCode(id)) return; hideCode(); }
   let view = opts.view || STATE.view;
   if (view === 'flow' && !opts.view) { if (RENDER.lanes && RENDER.lanes.has(id)) RENDER.lanes.S.follow = id; else if (![...RENDER.items.values()].some((it) => it.nodeId === id)) view = 'universe'; }
   if (view === 'deps' && !opts.view && RENDER.lanes && centreOn(id)) { /* the lanes show it */ }
@@ -596,6 +598,7 @@ document.addEventListener('keydown', (ev) => {
   if (ev.key === '/') { ev.preventDefault(); openPalette(); return; }
   if (ev.key === 'Escape') {
     if (!$('popover').classList.contains('hidden')) { $('popover').classList.add('hidden'); return; }
+    if (codeOpen()) { closeCode(); return; }
     if (STATE.selected.length) { clearSelection(); return; }
     if (STATE.isolate) { STATE.isolate = null; render(); return; }
     if (RENDER.neural && STATE.within) { keepWithin(null); return; }
@@ -603,6 +606,7 @@ document.addEventListener('keydown', (ev) => {
     return;
   }
   if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
+  if (codeOpen() && codeKey(ev.key)) return;
   const k = ev.key.toLowerCase();
   const v = VIEWS.find((x) => x[2] === ev.key);
   if (v) { setView(v[0]); return; }
@@ -613,11 +617,17 @@ document.addEventListener('keydown', (ev) => {
   else if (k === 'a') $('activity-btn').click();
   else if (k === 'g') $('guide-btn').click();
   else if (k === 'b') goBack();
+  else if (k === 'c' && STATE.focus) { if (!openCode(STATE.focus)) toast(projectCode() ? 'The page has no code for this' : 'This page holds no source code'); }
   else if (k === 'p') { $('plan-btn').click(); ev.preventDefault(); }
   else if (ev.key.startsWith('Arrow') && (ev.target === stage || ev.target === document.body)) { arrowKey(ev.key); ev.preventDefault(); }
   else if (k === ' ' && STATE.view === 'neural' && ev.target.tagName !== 'BUTTON') { fireOnRequest(); ev.preventDefault(); }
   else if (k === ' ' && STATE.view === 'orbital') { STATE.settings.playing = !STATE.settings.playing; buildViewControls(); ev.preventDefault(); }
 });
+/** Keys while code is open: B goes back, the numbers open a view, and the rest is left to the browser, which scrolls. */
+function codeKey(key) {
+  if (key.toLowerCase() === 'b') codeBack();
+  return !VIEWS.some((v) => v[2] === key);
+}
 function arrowKey(key) {
   if (RENDER.columns) { columnKey(key); return; }
   const dx = { ArrowLeft: 1, ArrowRight: -1 }[key] || 0, dy = { ArrowUp: 1, ArrowDown: -1 }[key] || 0;
@@ -655,6 +665,7 @@ function addressOf() {
   if (PROJECTS.length > 1) parts.push(['project', CUR.G.project.name]);
   if (STATE.focus) parts.push(['at', STATE.focus]);
   else if (STATE.inside && INSIDE_VIEWS.has(STATE.view)) parts.push(['in', STATE.inside]);
+  if (codeOpen()) parts.push(['code', codeNow().id]);
   if (sel && (sel.flow || sel.journey)) parts.push(['flow', (sel.flow || sel.journey).id]);
   return parts.map(([key, value]) => `${key}=${encodeURIComponent(value)}`).join('&');
 }
@@ -681,7 +692,8 @@ function goToPlace(asked) {
   if (flow || journey) { STATE.flowSel = flow ? { kind: 'flow', flow } : { kind: 'journey', journey }; buildViewControls(); renderPanel(); render(); }
   if (node) { if (STATE.view === 'deps') STATE.depFocus = node.id; navigateTo(node.id, { view: STATE.view }); }
   else if (asked.in && CUR.byId.has(asked.in) && INSIDE_VIEWS.has(STATE.view)) enterPart(asked.in);
-  return !!(node || flow || journey || asked.in);
+  const read = !!asked.code && openCode(asked.code);
+  return !!(node || flow || journey || asked.in || read);
 }
 const projectNamed = (name) => Math.max(0, PROJECTS.findIndex((g) => g.project && g.project.name === name));
 const isView = (id) => VIEWS.some((v) => v[0] === id);
@@ -689,6 +701,7 @@ const isView = (id) => VIEWS.some((v) => v[0] === id);
 function followAddress() {
   const asked = readAddress();
   if (location.hash.replace(/^#/, '') === addressNoted || !isView(asked.view)) return;
+  hideCode();
   if (asked.project && projectNamed(asked.project) !== STATE.pi) selectProject(projectNamed(asked.project));
   clearSelection(); STATE.inside = null;
   setView(asked.view);

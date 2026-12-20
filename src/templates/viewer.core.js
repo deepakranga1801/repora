@@ -85,6 +85,7 @@ function loadEmbedded() {
   try { raw = JSON.parse($('repora-data').textContent || '{}'); } catch (e) { raw = {}; }
   const list = Array.isArray(raw.projects) ? raw.projects : raw && Array.isArray(raw.nodes) ? [raw] : [];
   EMBED_SETTINGS = raw && raw.settings && typeof raw.settings === 'object' ? raw.settings : {};
+  list.forEach((g, i) => { const code = Array.isArray(raw.code) && raw.code[i]; if (validGraph(g) && code && code.files) CODE_OF.set(g, code); });
   return list.filter(validGraph);
 }
 function validGraph(g) { return g && typeof g === 'object' && Array.isArray(g.nodes) && Array.isArray(g.edges) && g.nodes.some((n) => n && n.kind === 'project'); }

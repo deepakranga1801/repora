@@ -24,6 +24,7 @@ import { checkRules, parseRules, RULES_FILE } from '../graph/rules.js';
 import { readRules } from '../scanner/rules-file.js';
 import { rulesMarkdown, rulesSarif, rulesText } from '../renderer/rules.js';
 import { generateHtml } from '../renderer/html.js';
+import { collectCode } from '../scanner/source-code.js';
 import { generateSvg } from '../renderer/svg.js';
 import { architectureReport, dependencyReport, diffReport, flowReport, healthReport, textSummary } from '../renderer/markdown.js';
 import { ALL_FORMATS, prepareOutputDir, renderFormat, writeExports, type ExportFormat, type ExportResult } from '../renderer/exporter.js';
@@ -40,13 +41,14 @@ export type { GuideArea, GuideChapter, GuideStop, ProjectGuide } from '../graph/
 export type { ChangeKind, PlanRequest, PlanResult, PlanStep } from '../graph/plan.js';
 export type { ImpactFile, ImpactItem, ImpactOptions, ImpactPage, ImpactResult, ImpactStep, ImpactTest } from '../graph/impact.js';
 export type { ChangeReview } from '../graph/review.js';
+export type { CodeOptions, ProjectCode } from '../scanner/source-code.js';
 export type { WatchOptions } from '../scanner/watch.js';
 export type { ChangedFile, DiffFile, DiffImpact } from '../graph/diff-impact.js';
 export type { QueryResult } from '../graph/query-language.js';
 export type { AccessRule, ArchitectureRule, CheckOptions, CycleRule, DependencyRule, ForbidRule, HealthRule } from '../graph/rules.js';
 export type { ExportFormat, ExportResult } from '../renderer/exporter.js';
 export {
-  scanProject, TOOL_VERSION, generateHtml, generateSvg, architectureReport, dependencyReport, healthReport, flowReport, diffReport, textSummary,
+  scanProject, TOOL_VERSION, collectCode, generateHtml, generateSvg, architectureReport, dependencyReport, healthReport, flowReport, diffReport, textSummary,
   searchGraph, traceDependencyPath, changeImpact, hierarchy, moduleHealth, resolveNodeRef, pruneGraph, diffSnapshots, makeSnapshot, writeExports, renderFormat, ALL_FORMATS,
   queryGraph, isQuery, diffImpact, parseDiff, checkRules, parseRules, readRules, rulesText, rulesMarkdown, rulesSarif, RULES_FILE,
   reviewChange, reviewMarkdown, watchProject, projectFingerprint,

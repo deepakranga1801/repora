@@ -18,7 +18,7 @@ const VALUE_PATTERNS: RegExp[] = [
 ];
 
 // user:password@ inside URLs
-const URL_CREDENTIALS = /(\b[a-z][a-z0-9+.-]*:\/\/)([^/\s:@]+):([^/\s@]+)@/gi;
+const URL_CREDENTIALS = /(\b[a-z][a-z0-9+.-]{0,30}:\/\/)([^/\s:@]{1,256}):([^/\s@]{1,512})@/gi;
 
 export const SECRET_NAME = /(pass(?:word|wd|phrase)?|secret|token|api[_-]?key|apikey|private[_-]?key|access[_-]?key|client[_-]?secret|auth[_-]?key|credential|signing[_-]?key|encryption[_-]?key|dsn)/i;
 
@@ -85,4 +85,64 @@ export function sanitizeUrl(u: string): string {
   let s = u.replace(URL_CREDENTIALS, '$1');
   s = s.split('#')[0].split('?')[0];
   return redactString(s);
+}
+
+// ---------------------------------------------------------------- whole source files
+
+const REDACTED = '[REDACTED]';
+/** A replacement that keeps the line breaks, so that line numbers stay true. */
+const blank = (s: string): string => REDACTED + '\n'.repeat(s.split('\n').length - 1);
+
+const STRONG_NAME = String.raw`pass(?:word|wd|phrase|code)|pwd|secret|api[_-]?key|private[_-]?key|access[_-]?key|auth[_-]?key|signing[_-]?key|encryption[_-]?key|credential|connection[_-]?string|salt`;
+const WEAK_NAME = String.raw`token|dsn|bearer|jwt|cookie|license[_-]?key`;
+/** A text in quotes: three double or single ones, or one of either kind or a backtick. */
+const LITERAL = String.raw`"""[\s\S]*?"""|'''[\s\S]*?'''|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|${'`'}(?:\\[\s\S]|[^${'`'}\\])*${'`'}`;
+/** What may stand between a name and its value: a closing quote or bracket, a type, and a sign or an opening bracket. */
+const BETWEEN = String.raw`["'${'`'}]?\]?[ \t]{0,8}(?:\[\w{0,8}\][ \t]{0,8})?(?::[ \t]{0,8}[\w&<>\[\]|?.*' ]{1,40}(?==))?(?:=>|={1,3}|!={1,2}|:=|\?\?=?|:|,|\()\s{0,40}(?:[a-zA-Z@$&]{1,3}(?=["']))?`;
+const named = (names: string): RegExp => new RegExp(String.raw`((?:${names})[\w$-]{0,60}${BETWEEN})(${LITERAL})`, 'gi');
+const STRONG_VALUE = named(STRONG_NAME), WEAK_VALUE = named(WEAK_NAME);
+const ANY_LITERAL = new RegExp(LITERAL, 'g');
+/** Without quotes: in a comment, "# password: hunter2", or in a longer text. */
+const UNQUOTED = new RegExp(String.raw`((?:${STRONG_NAME}|(?:api|private|access) key)[\w-]{0,20}[ \t]{0,4}[:=][ \t]{0,4})([^\s"'${'`'},;]{4,})`, 'gi');
+const COMMENT_MARK = /\/\/|#|^\s*\*|\/\*|--/;
+/** Laravel's rules for a form field, such as 'required|string|min:6'. */
+const VALIDATION = /^(?:required|nullable|sometimes|string|confirmed)(?:\||$)/;
+const TYPE_WORD = /^(?:string|str|text|varchar|bytes|boolean|bool|true|false|null|none|undefined|optional|any)\b/i;
+const AUTH_HEADER = /\b(Bearer|Basic)([ \t]+)([A-Za-z0-9+/_.=-]{12,})/g;
+
+const insideOfLiteral = (literal: string): [string, string] => { const q = /^("""|'''|["'`])/.exec(literal)![0]; return [q, literal.slice(q.length, -q.length)]; };
+/** Words such as 'identifier' or 'access-token' after a name like "token" are kinds of things, not secrets. */
+const isPlainWords = (v: string): boolean => /\s/.test(v) || /^[A-Za-z]{1,16}(?:[._:/-][A-Za-z]{1,16}){0,4}$/.test(v);
+/** A long run of mixed letters and digits, as keys and hashes are. */
+function looksRandom(v: string): boolean {
+  if (!/^[A-Za-z0-9+/=_-]{24,}$/.test(v)) return false;
+  if (/^[0-9a-f]+$/i.test(v)) return shannonEntropy(v) >= 3;
+  // paths and names change between small, capital and digit only where a word starts; keys do so all the time
+  const turns = v.match(/[a-z](?=[A-Z0-9])|[A-Z](?=[0-9])|[0-9](?=[A-Za-z])/g)?.length ?? 0;
+  return /[A-Za-z]/.test(v) && /[0-9]/.test(v) && turns / v.length >= 0.2 && shannonEntropy(v) >= 3.5;
+}
+
+/**
+ * Removes secrets from the text of a source file. In doubt it removes: a text beside a name like "password" goes even if it
+ * may be a label. Every line keeps its number.
+ */
+export function redactCode(source: string): { text: string; removed: number } {
+  let removed = 0, text = source;
+  const gone = (s: string): string => { removed++; return blank(s); };
+  for (const re of VALUE_PATTERNS) text = text.replace(re, gone);
+  text = text.replace(URL_CREDENTIALS, (_, scheme) => `${scheme}${gone('')}@`);
+  const literal = (whole: string, secret: (value: string) => boolean): string => {
+    const [q, value] = insideOfLiteral(whole);
+    return value.includes(REDACTED) || !secret(value) ? whole : q + gone(value) + q;
+  };
+  text = text.replace(STRONG_VALUE, (_, before, value) => before + literal(value, (v) => v.length >= 4 && !VALIDATION.test(v)));
+  text = text.replace(WEAK_VALUE, (_, before, value) => before + literal(value, (v) => v.length >= 8 && !isPlainWords(v)));
+  text = text.replace(ANY_LITERAL, (value) => literal(value, (v) => looksRandom(v)));
+  text = text.replace(UNQUOTED, (whole, before: string, value: string, at: number, all: string) => {
+    if (value.includes(REDACTED) || TYPE_WORD.test(value)) return whole;
+    const line = all.slice(Math.max(all.lastIndexOf('\n', at) + 1, at - 400), at);
+    return COMMENT_MARK.test(line) || (/^[^().]{8,}$/.test(value) && /[0-9]/.test(value) && /[a-z]/i.test(value)) ? before + gone(value) : whole;
+  });
+  text = text.replace(AUTH_HEADER, (_, kind, space, value) => kind + space + gone(value));
+  return { text, removed };
 }

@@ -2,8 +2,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { ArchitectureGraph } from '../graph/types.js';
+import type { ProjectCode } from '../scanner/source-code.js';
 
-const SCRIPT_PARTS = ['viewer.core.js', 'viewer.render.js', 'viewer.dial.js', 'viewer.inside.js', 'viewer.orbits.js', 'viewer.neural.js', 'viewer.columns.js', 'viewer.flows.js', 'viewer.links.js', 'viewer.learn.js', 'viewer.lists.js', 'viewer.health.js', 'viewer.changes.js', 'viewer.details.js', 'viewer.search.js', 'viewer.ui.js'];
+const SCRIPT_PARTS = ['viewer.core.js', 'viewer.render.js', 'viewer.dial.js', 'viewer.inside.js', 'viewer.orbits.js', 'viewer.neural.js', 'viewer.columns.js', 'viewer.flows.js', 'viewer.links.js', 'viewer.learn.js', 'viewer.lists.js', 'viewer.health.js', 'viewer.changes.js', 'viewer.details.js', 'viewer.code.js', 'viewer.search.js', 'viewer.ui.js'];
 
 function templateDir(): string {
   const here = path.dirname(fileURLToPath(import.meta.url));
@@ -62,6 +63,8 @@ export interface HtmlOptions {
   view?: string;
   /** The file is written again after every change: the page reads it again when the reader comes back to it. */
   live?: boolean;
+  /** The source code to show, from `collectCode`, in the order of the graphs. Left out by default: whoever gets the file can read it. */
+  code?: ProjectCode | (ProjectCode | undefined)[];
 }
 
 /**
@@ -74,7 +77,7 @@ export function generateHtml(graphs: ArchitectureGraph | ArchitectureGraph[], op
   const t = loadTemplate();
   const title = escapeHtml(opts.title ?? `${list[0].project.name} — Repora`);
   const view = opts.view && /^(neural|universe|orbital|hierarchy|flow|deps|health|change)$/.test(opts.view) ? opts.view : undefined;
-  const data = serializeForScript({ projects: list, settings: { view, live: opts.live } });
+  const data = serializeForScript({ projects: list, settings: { view, live: opts.live }, code: opts.code && [opts.code].flat() });
   // Single pass with a replacer function: "$" sequences are never interpreted and inserted content is never re-scanned.
   const parts: Record<string, string> = { __REPORA_TITLE__: title, '/*__REPORA_CSS__*/': t.css, '/*__REPORA_JS__*/': t.js, __REPORA_DATA__: data };
   return t.html.replace(/__REPORA_TITLE__|\/\*__REPORA_CSS__\*\/|\/\*__REPORA_JS__\*\/|__REPORA_DATA__/g, (m) => parts[m]);

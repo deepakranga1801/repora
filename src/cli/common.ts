@@ -5,9 +5,10 @@ import { spawn } from 'node:child_process';
 import { scanProject, type ScanOptions } from '../scanner/index.js';
 import { defaultDirs } from '../sdk/index.js';
 import type { ArchitectureGraph } from '../graph/types.js';
+import { collectCode, type ProjectCode } from '../scanner/source-code.js';
 import { SecurityError } from '../utils/paths.js';
 
-const BOOL_FLAGS = new Set(['metrics', 'open', 'quiet', 'no-gitignore', 'no-default-ignores', 'follow-symlinks', 'absolute-paths', 'no-cache', 'no-history', 'no-workers', 'help', 'version', 'json', 'global', 'dry-run', 'remove', 'print']);
+const BOOL_FLAGS = new Set(['metrics', 'open', 'quiet', 'no-gitignore', 'no-default-ignores', 'follow-symlinks', 'absolute-paths', 'no-cache', 'no-history', 'no-workers', 'help', 'version', 'json', 'global', 'dry-run', 'remove', 'print', 'include-code']);
 export interface Parsed { cmd: string; pos: string[]; flags: Record<string, string | boolean>; multi: Record<string, string[]> }
 export function parseArgs(argv: string[]): Parsed {
   const out: Parsed = { cmd: '', pos: [], flags: {}, multi: {} };
@@ -67,6 +68,14 @@ export function scanOptions(p: Parsed, projectPath: string): ScanOptions & { out
       process.stderr.write(`\r\x1b[2K  ⋯ ${stage}${detail ? ': ' + String(detail).slice(0, 70) : ''}`);
     },
   };
+}
+/** The code to put into the page, if --include-code asks for it, with a note for whoever is going to share the file. */
+export function codeFor(p: Parsed, opts: ScanOptions, g: ArchitectureGraph): ProjectCode | undefined {
+  return p.flags['include-code'] ? collectCode(opts.projectPath, g, { maxFileSize: opts.maxFileSize }) : undefined;
+}
+export function codeNote(code: ProjectCode): string {
+  const removed = Object.values(code.removed).reduce((a, b) => a + b, 0);
+  return `The page holds the source code of ${count(Object.keys(code.files).length, 'file')}${code.leftOut ? ` (${code.leftOut} left out: settings, data or too large)` : ''}. ${removed ? `${count(removed, 'likely secret')} removed` : 'No secrets were recognised'}; this check cannot find every secret.\n  Share the file only with people who may read the code.`;
 }
 export const doneProgress = (p: Parsed) => { if (!p.flags.quiet) process.stderr.write('\r\x1b[2K'); };
 

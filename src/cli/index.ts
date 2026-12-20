@@ -2,7 +2,7 @@
 /* Repora CLI */
 import path from 'node:path';
 import { TOOL_VERSION } from '../scanner/index.js';
-import { count, list, num, openFile, parseArgs, print, projectPath, readDiff, scanFrom, scanOptions, text, UsageError, wantsJson, writeFileSafe, type Command, type Parsed } from './common.js';
+import { codeFor, codeNote, count, list, num, openFile, parseArgs, print, projectPath, readDiff, scanFrom, scanOptions, text, UsageError, wantsJson, writeFileSafe, type Command, type Parsed } from './common.js';
 import { setupCommand } from './setup.js';
 import { watchCommand } from './watch.js';
 import { reviewCommand } from './review.js';
@@ -84,6 +84,7 @@ Output options:
   --global                   setup: for all projects of the user instead of this one (cursor, gemini, codex)
   --dry-run, --remove        setup: only show what would change; undo an earlier setup
   --print                    setup: print the entry, for a tool that is not listed
+  --include-code             visualize/watch: put the source code into the page, secrets removed (default: no code)
   --open                     visualize/watch: open the HTML in the default browser
 
 Examples:
@@ -160,10 +161,12 @@ const visualizeCommand: Command = async (p) => {
   // the HTML is written here rather than by writeExports so that it can carry the initial view
   const res = writeExports(g, { outputDir, formats: formats.filter((f) => f !== 'html') });
   const htmlPath = path.join(res.outputDir, `${safeFileName(g.project.name)}.repora.html`);
-  if (html) writeFileSafe(htmlPath, generateHtml(g, { view }));
+  const code = html ? codeFor(p, opts, g) : undefined;
+  if (html) writeFileSafe(htmlPath, generateHtml(g, { view, code }));
   console.log(textSummary(g));
   console.log('');
   if (html) console.log(`  ✦ Universe: ${htmlPath}`);
+  if (code) console.log(`  ! ${codeNote(code)}`);
   for (const f of res.files) console.log(`  · ${f.format.padEnd(16)} ${f.path}`);
   if (html && p.flags.open) openFile(htmlPath);
   return 0;

@@ -43,7 +43,7 @@ You can browse the pre-generated examples in [`examples/output/`](examples/outpu
 
 ```
 repora scan <path>        [--format summary|json|md] [--out file]
-repora visualize <path>   [--out dir] [--depth 1-4] [--metrics] [--view MODE] [--formats …] [--open]
+repora visualize <path>   [--out dir] [--depth 1-4] [--metrics] [--view MODE] [--formats …] [--include-code] [--open]
 repora report <path>      [--formats architecture-md,dependencies-md,health-md,flows-md,svg,json,html|all]
 repora compare <path>     [--base <snapshotId>] [--target <snapshotId>] [--format md|json]
 repora snapshots <path>
@@ -57,7 +57,7 @@ repora impact <path> <target>... [--max-distance N] [--limit N] [--format json]
 repora impact <path> --diff <file|-> [--max-distance N] [--limit N] [--format json]
 repora query <path> "<query>"  [--limit N] [--format json]
 repora check <path>       [--rules file] [--baseline file] [--save-baseline file] [--format text|json|md|sarif] [--out file]
-repora watch <path>       [--interval MS] [--open]
+repora watch <path>       [--interval MS] [--include-code] [--open]
 repora review <path> --diff <file|-> [--compare-to dir] [--limit N] [--format text|json|md]
 repora setup [tool…]      [--project dir] [--global] [--dry-run] [--remove] [--print]
 repora mcp                [--allow-root dir]… [--output-dir dir]
@@ -260,7 +260,7 @@ This repository checks itself with its own [`repora.rules.json`](repora.rules.js
 ## SDK
 
 ```js
-import { Repora, searchGraph, traceDependencyPath, changeImpact, diffImpact, queryGraph, checkRules, readRules, generateHtml,
+import { Repora, searchGraph, traceDependencyPath, changeImpact, diffImpact, queryGraph, checkRules, readRules, generateHtml, collectCode,
   explainNode, guideProject, planFor } from 'repora';
 
 const repora = new Repora({ outputDir: './repora-output' });
@@ -277,6 +277,7 @@ guideProject(graph).chapters;                                     // what to rea
 planFor(graph, { text: 'add an endpoint to list invoices' });     // see "Planning a change"
 checkRules(graph, readRules('./repora.rules.json')).violations; // see "Architecture rules"
 repora.export(graph, ['html', 'json', 'svg', 'health-md']);           // writes files
+generateHtml(graph, { code: collectCode('./my-project', graph) });   // a page that also holds the source code
 const { diff, markdown } = repora.compare('./my-project');            // previous vs. latest scan
 ```
 
@@ -303,11 +304,28 @@ Interactions:
 * **Search:** Ctrl+K or `/` opens the palette. Type several words in any order, such as `orders route`: each has to be in the name, the route or the path, and what is used most comes first. Narrow the results by kind or by area; every match can be reached. When nothing has the words, the closest names are offered. Before you type, it lists what you looked at last. Choosing a result flies to the node, highlights its parent chain and edges, and opens the inspector. The palette also takes [queries](#queries) and can show up to 40 matches together on the chart.
 * **Start here** (`G`) opens the tour of the project and **Plan a change** (`P`) the prediction panel, for the selected code if there is any. Both are described under [Understanding a project](#understanding-a-project).
 * **Inspector:** Overview begins with what the code does, in plain words. Tabs for Overview, Metrics, Links, Impact, Code and Health. Links are listed by the file at the other end, and open one by one. Long lists are grouped by area, nothing is cut off, and a tab with many rows has a field to find one. `B` goes back to what was open before. While Impact is open, the chart rings direct users of the node in coral and everything behind them in amber. Actions: copy path, copy symbol, open source, isolate branch, expand dependency graph, trace execution (animated packets along the path), compare with the last scan.
+* **The code itself** (`C`, or **See the code**): the code of a function in the middle, what uses it on the left, and what it uses on the right, each tied to the line where it is named. Click a name to go on to its code, `B` to go back. A file or class shows what is declared in it. The page holds code only when it was made with `--include-code`; see [Source code in the page](#source-code-in-the-page).
 * **Density:** Overview, Standard, Detailed and Deep. The full function graph is never rendered by default. Large graphs render progressively under a node budget, overflow is clustered, and edges are aggregated and capped.
 * **Controls:** project selector, scan status and timestamp, shortcuts to the most used, weakest and most complex code, filters (domains, edge types, confirmed vs. inferred, minimum confidence, externals, tests), activity simulation, settings (stars, motion, labels, curvature), and export (graph JSON, SVG of the current view, Markdown reports; standalone HTML comes from the CLI, SDK and MCP).
 * **Links to a place:** the address always holds the view and what is selected in it. **Copy link** (under More in the details panel, or in the export menu) copies it; it opens the same place for anyone who can open the same file.
 * **Import:** load another `.repora.json` to add a project, or to add snapshots of the same project to the Changes view.
 * **Keyboard:** `1`–`8` switch views, `F` fits, `R` resets, `+`/`-` zoom, `A` toggles activity, `Space` fires a signal in the Neural view and plays or pauses the orbits, `↑`/`↓` pan, `Esc` clears the selection.
+
+### Source code in the page
+
+By default the page holds **no source code**. To read code in it, ask for it:
+
+```bash
+repora visualize ./my-project --include-code
+```
+
+Anyone who gets that file can read the code in it, so share it only with people who may. Before the code goes in:
+
+* Settings, data and shell files, such as `.env`, JSON and YAML, are left out altogether. So are files above the size limit.
+* Likely secrets are replaced by `[REDACTED]`: texts beside names like `password` or `apiKey`, known token formats, private keys, credentials in URLs, and long random keys. The check would rather remove too much, but **it cannot recognise every secret**.
+* Only the HTML page holds the code, never the JSON, the history, the cache or the reports. The MCP server never puts code into a page.
+
+The graph knows which code is linked; the line is then found by name in the text. Where the name does not occur, the link is listed under "Also used" without a line.
 
 ### Signals
 
@@ -352,6 +370,7 @@ The overall score (0–100) is a weighted average of rule-based categories: comp
 * **Secrets:**
   * `.env` files contribute key names only, never values.
   * Hard-coded credentials are reported by location only.
+  * Source code is put into the page only with `--include-code`, with likely secrets removed.
   * URLs with credentials or token query parameters are sanitised.
   * Every string that reaches the graph is passed through a redactor (AWS, GitHub, Slack and Stripe token formats, private keys, high-entropy values assigned to secret-like names).
 * **Generated HTML:**

@@ -5,7 +5,7 @@ import { writeExports } from '../renderer/exporter.js';
 import { relPosix, isWithin, safeFileName } from '../utils/paths.js';
 import { watchProject } from '../scanner/watch.js';
 import type { ArchitectureGraph } from '../graph/types.js';
-import { count, doneProgress, num, openFile, projectPath, scanOptions, text, writeFileSafe, type Command } from './common.js';
+import { codeFor, codeNote, count, doneProgress, num, openFile, projectPath, scanOptions, text, writeFileSafe, type Command } from './common.js';
 
 const signed = (n: number): string => `${n > 0 ? '+' : ''}${n}`;
 
@@ -33,10 +33,12 @@ export const watchCommand: Command = async (p) => {
     onScan: (g, earlier) => {
       doneProgress(p);
       const html = path.join(outputDir, `${safeFileName(g.project.name)}.repora.html`);
-      writeFileSafe(html, generateHtml(g, { view: text(p.flags.view), live: true }));
+      const code = codeFor(p, scan, g);
+      writeFileSafe(html, generateHtml(g, { view: text(p.flags.view), live: true, code }));
       writeExports(g, { outputDir, formats: ['json'] });
       if (earlier) { console.log(`${new Date().toLocaleTimeString()}  ${changeLine(earlier, g)}`); return; }
       console.log(`${g.project.name}: ${count(g.project.totals.files, 'file')}, health ${g.health.score}\n  ${html}\nWatching for changes. The page shows the latest scan whenever you return to it. Press Ctrl+C to stop.`);
+      if (code) console.log(codeNote(code));
       if (p.flags.open) openFile(html);
     },
   });
