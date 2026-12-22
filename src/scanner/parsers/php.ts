@@ -7,7 +7,7 @@ import { parseTree, syntaxErrorNote, type Syn } from './syntax.js';
 
 const PHP_SECURITY: PatternRule[] = [
   { re: /DB::raw\s*\(\s*["'][^"']*\$|whereRaw\s*\(\s*["'][^"']*\$|DB::(select|statement|unprepared)\s*\(\s*["'][^"']*\$/, rule: 'sql-string-interpolation', message: 'Raw SQL with interpolated variables (injection risk)', severity: 'high', category: 'injection' },
-  { re: /\beval\s*\(/, rule: 'dangerous-eval', message: 'eval() executes dynamic code', severity: 'high', category: 'injection' },
+  { re: /(?<!->|::|\$|function\s)\beval\s*\(/, rule: 'dangerous-eval', message: 'eval() executes dynamic code', severity: 'high', category: 'injection' },
   { re: /\b(shell_exec|passthru|proc_open|popen)\s*\(|(?<![\w>:])(exec|system)\s*\(/, rule: 'command-execution', message: 'Executes shell commands', severity: 'medium', category: 'exec' },
   { re: /\bunserialize\s*\(/, rule: 'unsafe-deserialization', message: 'unserialize() of untrusted data is unsafe', severity: 'high', category: 'deserialization' },
   { re: /\b(md5|sha1)\s*\(\s*\$\w*pass/i, rule: 'weak-password-hash', message: 'Weak hash used for passwords', severity: 'high', category: 'crypto' },

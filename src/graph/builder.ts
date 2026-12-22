@@ -1052,7 +1052,7 @@ function addIndirectTests(b: Build, sink: EdgeSink, f: ParsedFile): void {
 /** Base name of the file a test is about: user.test.ts / test_user.py / UserTest.java → user. */
 function testSubject(testPath: string): string {
   return path.posix.basename(testPath)
-    .replace(/\.(test|spec|e2e)\.[a-z]+$/i, '').replace(/^test_/, '').replace(/_(test|spec)\.\w+$/, '').replace(/(Test|Tests|IT)\.\w+$/, '').replace(/\.\w+$/, '')
+    .replace(/\.(test|spec|e2e)\.[a-z]+$/i, '').replace(/^test[-_]/, '').replace(/_(test|spec)\.\w+$/, '').replace(/(Test|Tests|IT)\.\w+$/, '').replace(/\.\w+$/, '')
     .toLowerCase();
 }
 

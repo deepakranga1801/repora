@@ -249,4 +249,4 @@ export function emptyParsed(path: string, language: Language): ParsedFile {
   };
 }
 
-export const PARSER_VERSION = '1.7.0';
+export const PARSER_VERSION = '1.8.0';

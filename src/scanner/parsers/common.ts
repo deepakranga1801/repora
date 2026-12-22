@@ -332,7 +332,7 @@ export function symbolAtLine(symbols: SymbolInfo[], line: number): string | unde
 export function isTestPath(rel: string): boolean {
   return /(^|\/)(__tests__|__mocks__|tests?|spec|specs|e2e|cypress|test_?\w*)\//i.test(rel) ||
     /\.(test|spec|e2e|cy)\.[a-z]+$/i.test(rel) || /(^|\/)test_[^/]+\.py$/.test(rel) || /_(test|unittest)\.(py|go|rb|dart|rs|c|cc|cpp|cxx)$/.test(rel) ||
-    /_spec\.rb$/.test(rel) || /(Test|Tests|IT)\.(java|kt|cs|php|cpp|cc)$/.test(rel) || /(^|\/)(tests?|test_[^/]+)\.(rs|c|cc|cpp)$/.test(rel);
+    /(^|\/)test[-_][^/]+\.[cm]?[jt]s$/.test(rel) || /_spec\.rb$/.test(rel) || /(Test|Tests|IT)\.(java|kt|cs|php|cpp|cc)$/.test(rel) || /(^|\/)(tests?|test_[^/]+)\.(rs|c|cc|cpp)$/.test(rel);
 }
 
 export function attachSymbols(p: ParsedFile): void {
