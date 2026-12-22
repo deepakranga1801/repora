@@ -22,7 +22,7 @@ import { checkRules } from '../graph/rules.js';
 import { readProjectRules } from './rules-file.js';
 import type { ArchitectureGraph, HealthReport } from '../graph/types.js';
 
-export const TOOL_VERSION = '1.0.0';
+export const TOOL_VERSION = '1.0.1';
 
 export interface ScanOptions {
   projectPath: string;

@@ -1,6 +1,6 @@
 {
   "name": "repora",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Software architecture discovery & visualization: scans a repository, builds a real dependency + execution-flow graph, scores architecture health and renders it as an interactive, offline star chart.",
   "type": "module",
   "main": "dist/sdk/index.js",

@@ -109,7 +109,7 @@ jobs:
       - uses: deepakranga1801/repora@v1
 ```
 
-`@v1` always gives the latest 1.x release; name a full version such as `@v1.0.0` to stay on exactly one. The Action is also listed on the [GitHub Marketplace](https://github.com/marketplace?type=actions&query=repora).
+`@v1` always gives the latest 1.x release; name a full version such as `@v1.0.1` to stay on exactly one. The Action is also listed on the [GitHub Marketplace](https://github.com/marketplace?type=actions&query=repora).
 
 The comment names the routes, pages and files that the change can affect, the tests to run, and the architecture rules that it *newly* breaks. It is updated with every push rather than written again. The code of the pull request is only read, never run. The settings are described in [`action.yml`](action.yml), and `repora review . --diff -` gives the same report on your own machine.
 
