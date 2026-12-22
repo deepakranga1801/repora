@@ -8,7 +8,7 @@ const PY_BUILTINS = new Set(['print', 'super', 'isinstance', 'issubclass', 'len'
   'sorted', 'reversed', 'getattr', 'setattr', 'hasattr', 'type', 'bool', 'bytes', 'min', 'max', 'sum', 'any', 'all', 'open', 'format', 'repr', 'iter', 'next', 'abs', 'round', 'id', 'vars', 'callable']);
 
 const PY_SECURITY: PatternRule[] = [
-  { re: /(?<![\w.])eval\s*\(/, rule: 'dangerous-eval', message: 'eval() executes dynamic code', severity: 'high', category: 'injection' },
+  { re: /(?<![\w.]|def\s)eval\s*\(/, rule: 'dangerous-eval', message: 'eval() executes dynamic code', severity: 'high', category: 'injection' },
   { re: /(?<![\w.])exec\s*\(/, rule: 'dangerous-exec', message: 'exec() executes dynamic code', severity: 'high', category: 'injection' },
   { re: /pickle\.loads?\s*\(/, rule: 'unsafe-deserialization', message: 'pickle deserialization of untrusted data is unsafe', severity: 'high', category: 'deserialization' },
   { re: /yaml\.load\s*\((?![^)]*Loader\s*=\s*(yaml\.)?SafeLoader)/, rule: 'unsafe-yaml-load', message: 'yaml.load without SafeLoader', severity: 'medium', category: 'deserialization' },

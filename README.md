@@ -382,7 +382,7 @@ The signal is worked out over all linked code, also over what is behind a “+N 
 
 The overall score (0–100) is a weighted average of rule-based categories: complexity, size, circular dependencies, coupling, dead code, layering, duplication, security patterns and tests. The health panel and `health.md` document the weights and formulas. Every finding carries evidence (file:line and the rule that matched), severity, confidence and a remediation.
 
-**Limits:** this is static analysis. It cannot prove runtime security, performance or real test coverage. "Tests" means test files that reference the code, not executed coverage. Security findings are pattern matches (raw SQL interpolation, unescaped templates, hard-coded credentials, weak hashes, permissive CORS…), not a security audit.
+**Limits:** this is static analysis. It cannot prove runtime security, performance or real test coverage. "Tests" means test files that reference the code, not executed coverage. Security findings are pattern matches (raw SQL interpolation, unescaped templates, hard-coded credentials, weak hashes, permissive CORS…), not a security audit. In JavaScript and TypeScript, SQL that only inserts text fixed in the same file (`${isPg ? 'NOW()' : 'CURRENT_TIMESTAMP'}`, numbered placeholders) is not reported; a value imported from another file still is, because it is not followed there. Scripts named `test-*.js` count as tests.
 
 ## Security & reliability
 

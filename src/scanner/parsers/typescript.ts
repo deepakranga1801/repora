@@ -2,6 +2,7 @@ import ts from 'typescript';
 import type { ParsedFile, SymbolInfo, SymbolKind, ImportRef } from '../ir.js';
 import { LineIndex, normalizeUrl, scanPatterns, type PatternRule } from './common.js';
 import { plainDoc } from './docs.js';
+import { treeMarkers } from './ts-security.js';
 
 const HTTP_METHODS = new Set(['get', 'post', 'put', 'patch', 'delete', 'del', 'options', 'head', 'all']);
 const ROUTER_RECV = /^(app|router|server|api|r|route|routes|fastify|hono|instance|v\d+|[a-z]*Router|[a-z]*router|[a-z]*Routes|apiRouter|authRouter|.*router)$/;
@@ -17,18 +18,18 @@ const DOM_RECV = /^(window|document|el|element|elem|node|target|e\.target|event\
 const AUTH_LIBS = /^(jsonwebtoken|jose|bcrypt|bcryptjs|argon2|passport.*|next-auth.*|@auth\/.*|express-session|cookie-session|@clerk\/.*|lucia|firebase\/auth|@supabase\/auth-helpers.*|otplib|speakeasy)$/;
 
 const TS_SECURITY: PatternRule[] = [
-  { re: /\beval\s*\(/, rule: 'dangerous-eval', message: 'eval() executes dynamic code', severity: 'high', category: 'injection' },
   { re: /\bnew\s+Function\s*\(/, rule: 'dynamic-function', message: 'new Function() builds code from strings', severity: 'medium', category: 'injection' },
   { re: /\.(innerHTML|outerHTML)\s*=[^=]|document\.write\s*\(|insertAdjacentHTML\s*\(/, rule: 'dom-xss-sink', message: 'Raw HTML sink (possible XSS if fed untrusted data)', severity: 'medium', category: 'xss' },
   { re: /dangerouslySetInnerHTML/, rule: 'react-raw-html', message: 'dangerouslySetInnerHTML renders raw HTML', severity: 'medium', category: 'xss' },
   { re: /v-html\s*=/, rule: 'vue-raw-html', message: 'v-html renders raw HTML', severity: 'medium', category: 'xss' },
-  { re: /\.(query|execute|raw|sql)\s*\(\s*`[^`]*\$\{/, rule: 'sql-string-interpolation', message: 'SQL built with string interpolation (injection risk)', severity: 'high', category: 'injection' },
   { re: /\$(queryRawUnsafe|executeRawUnsafe)\s*\(/, rule: 'sql-raw-unsafe', message: 'Prisma raw unsafe query', severity: 'high', category: 'injection' },
   { re: /createHash\(\s*['"](md5|sha1)['"]/, rule: 'weak-hash', message: 'Weak hash algorithm (md5/sha1)', severity: 'low', category: 'crypto' },
   { re: /rejectUnauthorized\s*:\s*false|NODE_TLS_REJECT_UNAUTHORIZED/, rule: 'tls-verification-disabled', message: 'TLS certificate verification disabled', severity: 'high', category: 'config' },
   { re: /origin\s*:\s*['"]\*['"]|Access-Control-Allow-Origin['"]\s*,\s*['"]\*/, rule: 'permissive-cors', message: 'CORS allows any origin', severity: 'low', category: 'config' },
-  { re: /\bjwt\.decode\s*\(/, rule: 'jwt-decode-without-verify', message: 'jwt.decode() does not verify signatures', severity: 'low', category: 'auth' },
 ];
+
+/** Longest text built from constants: `b = a + a; c = b + b; …` would otherwise double without end. */
+const MAX_CONSTANT = 20_000;
 
 function scriptKind(rel: string): ts.ScriptKind {
   if (/\.tsx$/.test(rel)) return ts.ScriptKind.TSX;
@@ -398,7 +399,7 @@ class JsParser {
         let init: ts.Expression = d.initializer;
         if (ts.isBinaryExpression(init) && (init.operatorToken.kind === ts.SyntaxKind.BarBarToken || init.operatorToken.kind === ts.SyntaxKind.QuestionQuestionToken)) init = init.right;
         const v = this.literalText(init);
-        if (v !== null) this.consts.set(d.name.text, v);
+        if (v !== null && v.length <= MAX_CONSTANT) this.consts.set(d.name.text, v);
       }
     }
   }
@@ -411,14 +412,14 @@ class JsParser {
     if (ts.isStringLiteral(n) || ts.isNoSubstitutionTemplateLiteral(n)) return n.text;
     if (ts.isTemplateExpression(n)) {
       let s = n.head.text;
-      for (const sp of n.templateSpans) s += (ts.isIdentifier(sp.expression) && this.consts.has(sp.expression.text) ? this.consts.get(sp.expression.text)! : '${p}') + sp.literal.text;
+      for (const sp of n.templateSpans) if (s.length <= MAX_CONSTANT) s += (ts.isIdentifier(sp.expression) && this.consts.has(sp.expression.text) ? this.consts.get(sp.expression.text)! : '${p}') + sp.literal.text;
       return s;
     }
     if (ts.isBinaryExpression(n) && n.operatorToken.kind === ts.SyntaxKind.PlusToken) {
       const l = this.literalText(n.left);
       const r = this.literalText(n.right);
       if (l === null && r === null) return null;
-      return (l ?? '${p}') + (r ?? '${p}');
+      return (l?.length ?? 0) + (r?.length ?? 0) > MAX_CONSTANT ? null : (l ?? '${p}') + (r ?? '${p}');
     }
     if (ts.isIdentifier(n) && this.consts.has(n.text)) return this.consts.get(n.text)!;
     if (ts.isParenthesizedExpression(n) || ts.isAsExpression(n)) return this.literalText(n.expression);
@@ -1195,6 +1196,7 @@ class JsParser {
     // match against code only: comments, regex literals and long string contents are blanked so that
     // documentation, messages and pattern definitions never trigger rules (short literals like 'md5' or '*' stay)
     const codeOnly = maskLiterals(this.sf, this.text);
+    for (const { at, ...m } of treeMarkers(this.sf)) out.security.push({ ...m, line: this.lineOf(at) });
     for (const m of scanPatterns(codeOnly, li, TS_SECURITY)) out.security.push({ ...m, line: m.line + this.lineOffset });
     if (this.importedLibs.has('child_process') || this.importedLibs.has('node:child_process')) {
       for (const m of scanPatterns(codeOnly, li, [{ re: /\b(exec|execSync|spawn|spawnSync|execFile|execFileSync)\s*\(/, rule: 'command-execution', message: 'Spawns OS processes (validate any user-controlled arguments)', severity: 'medium', category: 'exec' }])) out.security.push({ ...m, line: m.line + this.lineOffset });
